@@ -1,6 +1,6 @@
 {
   "name": "baby-game-box",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "离线幼儿启蒙游戏盒（防误触外壳 + 模块化小游戏 + Capacitor 自动编译安卓 APK）",
   "private": false,
   "license": "MIT",
