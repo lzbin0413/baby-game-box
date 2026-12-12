@@ -1,42 +1,51 @@
-# 宝宝游戏盒（Baby Game Box v1.5.0）
+# 宝宝游戏盒（Baby Game Box v1.6.0）
 
 面向 2–5 岁幼儿的**纯离线、零广告、防误触**开源亲子启蒙游戏盒。  
-架构：**原生零依赖前端 + Capacitor 安卓原生封壳 + GitHub Actions 自动烘焙中文语音并编译 APK**。
+仓库地址：`https://github.com/lzbin0413/baby-game-box`
 
-## v1.5.0 核心内容
+## v1.6.0 新增：每次打开自动检查更新
 
-- **60 张原创 SVG 卡片（6 大类）**：动物 12 张、水果美食 12 张、交通工具 10 张、生活自然 10 张、图形 8 张、颜色 8 张，每张均配趣味拟声/短语与右上角 `🔊` 提示。
-- **点正面随时读出声音**：无论在认牌阶段、猜牌已翻开状态还是通关结束后，点任意卡片正面都会立刻弹跳、冒星光并读出中文（并修复了移动端快速连点被吞事件及浏览器语音切句吞音问题）。
-- **每张卡背面各不相同**：8 套独立花纹与可爱图案卡背（小太阳/小云朵/小树叶/小花朵/小星星/小彩虹/小爱心/小月亮），同轮每张不重样。
-- **100% 离线中文语音包自动打包**：GitHub Actions 编译 APK 时自动执行 `scripts/gen_audio.py --engine auto --mode full --require-audio`（微软 `edge-tts` 温柔女声优先，遇限流自动降级 `gTTS`），共烘焙 312 条离线中文 MP3 并写入 `www/audio/manifest.js`，装进平板零依赖必发声。
+- **后台静默检测（离线零打扰）**：每次打开游戏大厅自动检测 `lzbin0413/baby-game-box` 最新 GitHub Release；断网或无法直连时静默跳过，绝不弹窗打扰宝宝。
+- **防宝宝误触的更新入口**：检测到新版本后，大厅右上角会出现 `⬆️ vX.X.X` 提示按钮（需**家长长按 1.2 秒**才会打开更新弹窗），也可长按「🔒 家长说明」随时手动点击「检查更新」。
+- **应用内一键下载并拉起安装**：安卓 APK 内置原生下载器（支持自动跟随 GitHub 重定向、显示下载进度、引导开启「允许安装未知应用」权限并在返回后自动续装），同时提供「浏览器下载」兜底。
+- **版本号自动同步**：打 `vX.Y.Z` 标签推送时，CI 会自动将版本号同步到 `package.json`、`www/shared/app-config.js` 和安卓 `versionName` / `versionCode`。
 
-## 本地预览（电脑 / 局域网）
+> **重要提示（实现无卸载直接覆盖更新）**：若未配置签名密钥，GitHub Actions 每次编 Debug APK 会生成随机签名，安卓会提示签名冲突需先卸载旧版。只需按下方步骤一次性配置 4 个签名 Secret，以后即可在平板内直接覆盖安装更新。
+
+## 一次性配置固定签名（强烈推荐，支持直接覆盖更新）
+
+在 Mac 终端生成一次密钥（妥善本地保存，勿提交进仓库）：
+
+```bash
+keytool -genkey -v -keystore release.keystore -alias babygamebox -keyalg RSA -keysize 2048 -validity 10000
+base64 -i release.keystore | pbcopy
+```
+
+打开仓库 **Settings → Secrets and variables → Actions → New repository secret**，添加 4 个变量：
+- `ANDROID_KEYSTORE_BASE64`（刚复制的 Base64）
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`（`babygamebox`）
+- `ANDROID_KEY_PASSWORD`
+
+## 推送更新并发布新版本（触发平板自动更新）
 
 ```bash
 cd baby-game-box
-# 可选：先在本地烘焙温柔离线 MP3 语音包（不跑也能走浏览器自带中文语音）
-pip3 install edge-tts gTTS
-python3 scripts/gen_audio.py
-# 启动预览
+git add .
+git commit -m "feat: baby game box v1.6.0 自动检查更新"
+git push origin main
+git tag v1.6.0
+git push origin v1.6.0
+```
+
+以后每次发新版本，只需把 tag 递增（如 `git tag v1.6.1 && git push origin v1.6.1`），CI 跑完自动发布 Release，平板下次打开就会提示升级。
+
+## 本地预览
+
+```bash
+cd baby-game-box
 python3 -m http.server 8080 --directory www
 ```
-
-浏览器打开 `http://localhost:8080`；同 Wi-Fi 下手机/平板访问 `http://电脑IP:8080`。
-
-## 建仓库 & 自动编译含语音包 APK
-
-```bash
-cd baby-game-box
-git init
-git add .
-git commit -m "feat: baby game box v1.5.0"
-git branch -M main
-gh repo create baby-game-box --public --source=. --remote=origin --push
-git tag v1.5.0
-git push origin v1.5.0
-```
-
-等待 GitHub **Actions → Build Android APK** 跑绿（约 3–5 分钟），在 **Releases** 或 **Artifacts** 下载 `baby-game-box.apk` 传到平板安装即可。
 
 ## 开源协议
 

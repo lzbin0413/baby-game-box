@@ -57,6 +57,22 @@
       font-weight: 600;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .update-badge-btn {
+      border-color: rgba(72, 199, 142, 0.55);
+      background: #E9FAF2;
+      color: #1F7A52;
+    }
+
+    .update-badge-btn.hidden {
+      display: none;
+    }
+
     .games-stage {
       flex: 1;
       display: flex;
@@ -138,9 +154,24 @@
       font-size: 15px;
     }
 
-    .info-actions {
-      margin-top: 20px;
+    .version-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg-warm);
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .info-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 10px;
     }
@@ -152,6 +183,79 @@
       color: #FFF;
       font-size: 15px;
       font-weight: 800;
+    }
+
+    .btn-green {
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--green);
+      color: #FFF;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .btn-soft {
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-warm);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .btn-primary:disabled, .btn-green:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .update-notes {
+      margin: 12px 0 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #FFF9F0;
+      border: 1.5px solid #FFE2BE;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .progress-wrap {
+      margin: 12px 0;
+      display: none;
+    }
+
+    .progress-wrap.show {
+      display: block;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #F1E6D8;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #48C78E, #2FA871);
+      transition: width 0.18s ease;
+    }
+
+    .update-status {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
@@ -172,9 +276,15 @@
         </div>
       </div>
 
-      <button id="parentInfoBtn" class="hold-btn" type="button">
-        <span class="hold-label">🔒 家长说明</span>
-      </button>
+      <div class="top-actions">
+        <button id="updateBadgeBtn" class="hold-btn update-badge-btn hidden" type="button">
+          <span id="updateBadgeText" class="hold-label">⬆️ 新版本</span>
+        </button>
+
+        <button id="parentInfoBtn" class="hold-btn" type="button">
+          <span class="hold-label">🔒 家长说明</span>
+        </button>
+      </div>
     </header>
 
     <main class="games-stage">
@@ -190,20 +300,52 @@
         <button id="closeModalBtn" class="modal-close" type="button">✕</button>
       </div>
       <ul class="info-list">
-        <li><strong>离线运行：</strong>所有图案与音效均内嵌在本地，外出断网可放心给宝宝玩。</li>
-        <li><strong>防误触保护：</strong>已锁定双指缩放与误触返回；「返回大厅」「家长设置」均需长按 1.2 秒才会触发。</li>
-        <li><strong>替换爸妈录音：</strong>在项目 <code>www/audio/</code> 目录放入对应词条的 MP3 文件后重新打包，即可播报爸妈真实声音。</li>
-        <li><strong>扩展新游戏：</strong>在 <code>www/games/</code> 新增模块并在 <code>registry.js</code> 注册一行即可自动出现在大厅。</li>
+        <li><strong>离线运行：</strong>所有图案与语音均内嵌在本地，外出断网可放心给宝宝玩。</li>
+        <li><strong>自动检查更新：</strong>每次打开大厅会在后台静默检测 GitHub 新版本，有更新时会在右上角出现「⬆️ 新版本」长按入口，不打扰宝宝。</li>
+        <li><strong>防误触保护：</strong>已锁定双指缩放与误触返回；「返回大厅」「家长设置」「更新」均需长按 1.2 秒解锁。</li>
+        <li><strong>替换爸妈录音：</strong>在项目 <code>www/audio/</code> 放入对应 <code>{id}.mp3</code> 后运行 <code>gen_audio.py --manifest-only</code> 重新打包即可生效。</li>
       </ul>
+      <div class="version-bar">
+        <span id="currentVersionLabel">当前版本：v1.6.0</span>
+        <span id="checkStatusText"></span>
+      </div>
       <div class="info-actions">
+        <button id="manualCheckBtn" class="btn-soft" type="button">检查更新</button>
         <button id="testVoiceBtn" class="btn-primary" type="button">测试离线语音</button>
       </div>
     </div>
   </div>
 
+  <!-- 发现新版本弹窗（仅家长长按或手动检查后弹出） -->
+  <div id="updateModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="updateModalTitle" class="modal-title">发现新版本</h2>
+        <button id="closeUpdateBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div id="updateVersionSummary" style="font-size:15px;font-weight:800;color:#2FA871;"></div>
+      <div id="updateNotes" class="update-notes"></div>
+
+      <div id="updateProgressWrap" class="progress-wrap">
+        <div class="progress-track">
+          <div id="updateProgressFill" class="progress-fill"></div>
+        </div>
+        <div id="updateStatusMsg" class="update-status"></div>
+      </div>
+
+      <div class="info-actions">
+        <button id="openPermBtn" class="btn-primary hidden" type="button">去开启安装权限</button>
+        <button id="browserDownloadBtn" class="btn-soft" type="button">浏览器下载</button>
+        <button id="startDownloadBtn" class="btn-green" type="button">立即下载更新</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shared/app-config.js"></script>
   <script src="./audio/manifest.js"></script>
   <script src="./shared/toddler-guard.js"></script>
   <script src="./shared/sound-engine.js"></script>
+  <script src="./shared/updater.js"></script>
   <script src="./games/registry.js"></script>
   <script>
     ToddlerGuard.init();
@@ -235,21 +377,135 @@
     const closeBtn = document.getElementById('closeModalBtn');
     const parentBtn = document.getElementById('parentInfoBtn');
     const testVoiceBtn = document.getElementById('testVoiceBtn');
+    const currentVersionLabel = document.getElementById('currentVersionLabel');
+    const checkStatusText = document.getElementById('checkStatusText');
+    const manualCheckBtn = document.getElementById('manualCheckBtn');
+
+    const updateBadgeBtn = document.getElementById('updateBadgeBtn');
+    const updateBadgeText = document.getElementById('updateBadgeText');
+    const updateModal = document.getElementById('updateModal');
+    const closeUpdateBtn = document.getElementById('closeUpdateBtn');
+    const updateModalTitle = document.getElementById('updateModalTitle');
+    const updateVersionSummary = document.getElementById('updateVersionSummary');
+    const updateNotes = document.getElementById('updateNotes');
+    const updateProgressWrap = document.getElementById('updateProgressWrap');
+    const updateProgressFill = document.getElementById('updateProgressFill');
+    const updateStatusMsg = document.getElementById('updateStatusMsg');
+    const openPermBtn = document.getElementById('openPermBtn');
+    const browserDownloadBtn = document.getElementById('browserDownloadBtn');
+    const startDownloadBtn = document.getElementById('startDownloadBtn');
+
+    currentVersionLabel.textContent = '当前版本：v' + AppUpdater.getCurrentVersion();
+
+    function openUpdateModal(info) {
+      if (!info) return;
+      updateModalTitle.textContent = `发现新版本 v${info.latestVersion}`;
+      updateVersionSummary.textContent = `当前 v${info.currentVersion} → 最新 v${info.latestVersion}`;
+      updateNotes.textContent = info.notes || '包含最新游戏内容与优化改进。';
+      updateProgressWrap.classList.remove('show');
+      updateProgressFill.style.width = '0%';
+      updateStatusMsg.textContent = '';
+      openPermBtn.classList.add('hidden');
+      startDownloadBtn.disabled = false;
+      startDownloadBtn.textContent = AppUpdater.isAndroidNative() && info.apkUrl ? '立即下载更新' : '前往下载新版';
+      modal.classList.remove('open');
+      updateModal.classList.add('open');
+    }
+
+    AppUpdater.configure({
+      onStatus: (text) => {
+        checkStatusText.textContent = text;
+      },
+      onUpdateFound: (info, openImmediately) => {
+        updateBadgeText.textContent = `⬆️ v${info.latestVersion}`;
+        updateBadgeBtn.classList.remove('hidden');
+        if (openImmediately) {
+          openUpdateModal(info);
+        }
+      },
+      onDownloadStart: () => {
+        startDownloadBtn.disabled = true;
+        openPermBtn.classList.add('hidden');
+        updateProgressWrap.classList.add('show');
+        updateProgressFill.style.width = '4%';
+        updateStatusMsg.textContent = '正在连接下载安装包…';
+      },
+      onProgress: (pct) => {
+        updateProgressWrap.classList.add('show');
+        if (pct >= 0) {
+          updateProgressFill.style.width = pct + '%';
+          updateStatusMsg.textContent = pct >= 100 ? '下载完成，正在拉起安装…' : `正在下载安装包：${pct}%`;
+        } else {
+          updateProgressFill.style.width = '60%';
+          updateStatusMsg.textContent = '正在下载安装包…';
+        }
+      },
+      onNeedPermission: () => {
+        startDownloadBtn.disabled = false;
+        openPermBtn.classList.remove('hidden');
+        updateStatusMsg.textContent = '安装包已下好！请点「去开启安装权限」允许安装后自动继续。';
+      },
+      onInstallLaunched: () => {
+        startDownloadBtn.disabled = false;
+        updateStatusMsg.textContent = '已拉起系统安装界面。如提示签名冲突，请先卸载旧版或给仓库配置正式签名密钥。';
+      },
+      onError: (msg) => {
+        startDownloadBtn.disabled = false;
+        updateProgressWrap.classList.add('show');
+        updateStatusMsg.textContent = `应用内下载失败：${msg}（可点「浏览器下载」）`;
+      }
+    });
 
     ToddlerGuard.bindLongPress(parentBtn, {
       duration: 1200,
       hint: '家长说明：请按住不放 1 秒打开',
-      onTrigger: () => modal.classList.add('open')
+      onTrigger: () => {
+        checkStatusText.textContent = '';
+        modal.classList.add('open');
+      }
+    });
+
+    ToddlerGuard.bindLongPress(updateBadgeBtn, {
+      duration: 1200,
+      hint: '家长更新：请按住不放 1 秒查看新版本',
+      onTrigger: () => openUpdateModal(AppUpdater.getLatestInfo())
     });
 
     closeBtn.addEventListener('click', () => modal.classList.remove('open'));
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.classList.remove('open');
     });
+
+    closeUpdateBtn.addEventListener('click', () => updateModal.classList.remove('open'));
+    updateModal.addEventListener('click', (e) => {
+      if (e.target === updateModal) updateModal.classList.remove('open');
+    });
+
     testVoiceBtn.addEventListener('click', () => {
       SoundEngine.playSuccess();
       SoundEngine.speak('你好呀宝宝，欢迎来到宝宝游戏盒', 'welcome.mp3');
     });
+
+    manualCheckBtn.addEventListener('click', () => {
+      AppUpdater.checkForUpdate({ silent: false });
+    });
+
+    startDownloadBtn.addEventListener('click', () => {
+      AppUpdater.startDownload();
+    });
+
+    browserDownloadBtn.addEventListener('click', () => {
+      AppUpdater.openInBrowser();
+    });
+
+    openPermBtn.addEventListener('click', () => {
+      AppUpdater.openPermissionSettings();
+    });
+
+    // 每次打开大厅静默检查更新（延迟 1.2s，不阻塞画面渲染，离线静默跳过）
+    setTimeout(() => {
+      AppUpdater.checkForUpdate({ silent: true });
+    }, 1200);
   </script>
 </body>
 </html>

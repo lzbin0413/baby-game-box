@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Python (for offline Chinese MP3 voice pack baking)
+      - name: Setup Python (for voice baking & Android manifest/version sync)
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -33,6 +33,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Sync version from Git tag or package.json
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            python3 scripts/sync_version.py "${GITHUB_REF_NAME}"
+          else
+            python3 scripts/sync_version.py
+          fi
+
       - name: Bake offline Chinese MP3 voice pack into www/audio/
         run: |
           pip install --quiet edge-tts gTTS
@@ -41,17 +49,23 @@ jobs:
       - name: Install Node dependencies
         run: npm install
 
-      - name: Add Android platform, apply native bridge, TTS queries & custom icons/splash
+      - name: Add Android platform, apply native bridges, auto-updater & custom icons/splash
         run: |
           npx cap add android
           cp android-overrides/MainActivity.java android/app/src/main/java/com/babygamebox/app/MainActivity.java
+          cp android-overrides/UpdateFileProvider.java android/app/src/main/java/com/babygamebox/app/UpdateFileProvider.java
           python3 scripts/patch_android_manifest.py
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            python3 scripts/sync_version.py "${GITHUB_REF_NAME}"
+          else
+            python3 scripts/sync_version.py
+          fi
           rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
           rm -f android/app/src/main/res/drawable/ic_launcher_foreground.xml
           cp -r android-overrides/res/* android/app/src/main/res/
           npx cap sync android
 
-      - name: Build Signed Release APK (when keystore secrets are configured)
+      - name: Build Signed Release APK (recommended for seamless in-app overwrite updates)
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
