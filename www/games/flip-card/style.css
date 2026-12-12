@@ -1,18 +1,78 @@
 .game-shell {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px 22px 22px;
-  background: radial-gradient(circle at 50% 0%, #FFFDF8 0%, #FFF6E6 65%, #FFEBD1 100%);
+  padding: 14px 20px 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFFBF2 0%, #FFF4E2 60%, #FFE8CC 100%);
+}
+
+/* 柔和绘本漂浮装饰气泡 */
+.bg-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+.deco-1 {
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, #FFE0B2, transparent 70%);
+  top: -70px; left: -60px;
+}
+.deco-2 {
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, #FFCCBC, transparent 70%);
+  bottom: -90px; right: -70px;
+}
+.deco-3 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, #C8E6C9, transparent 70%);
+  top: 26%; right: 6%;
+}
+
+.top-bar, .quick-bar, .cards-area, .bottom-bar {
+  position: relative;
+  z-index: 2;
 }
 
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
+}
+
+.top-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(255, 159, 67, 0.3);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(138, 97, 56, 0.1);
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.icon-pill-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-pill-btn.is-muted {
+  background: #F3EAE0;
+  opacity: 0.72;
 }
 
 .step-banner {
@@ -20,26 +80,85 @@
   text-align: center;
   padding: 10px 18px;
   border-radius: var(--radius-pill);
-  background: #FFFFFF;
-  border: 3px solid #FFE0B2;
-  font-size: clamp(18px, 2.5vw, 26px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 3px solid #FFD8A8;
+  font-size: clamp(17px, 2.3vw, 25px);
   font-weight: 900;
   color: var(--text-main);
   box-shadow: 0 6px 16px rgba(138, 97, 56, 0.08);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.14s ease, border-color 0.2s ease;
 }
 
 .step-banner.can-replay {
   cursor: pointer;
-  border-color: #FFBE76;
-  background: #FFFDF8;
+  border-color: #FF9F43;
 }
 
 .step-banner.can-replay:active {
   transform: scale(0.97);
+}
+
+/* 顶部家长快捷调节栏 */
+.quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(255, 183, 77, 0.28);
+  flex-shrink: 0;
+}
+
+.quick-bar.hidden {
+  display: none;
+}
+
+.quick-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.quick-divider {
+  width: 2px;
+  height: 20px;
+  background: rgba(138, 97, 56, 0.16);
+  margin: 0 4px;
+}
+
+.q-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: #FFF6E8;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 800;
+  border: 1.5px solid transparent;
+  transition: all 0.14s ease;
+}
+
+.q-chip:active {
+  transform: scale(0.94);
+}
+
+.q-chip.active {
+  background: #FF9F43;
+  color: #FFF;
+  border-color: #EE8022;
+  box-shadow: 0 3px 8px rgba(255, 159, 67, 0.28);
+}
+
+.q-chip.q-lock {
+  background: #EFE7DE;
+  color: #7D6450;
 }
 
 .cards-area {
@@ -47,7 +166,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px 8px;
+  padding: 14px 6px;
   min-height: 0;
 }
 
@@ -56,34 +175,33 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(16px, 3vw, 32px);
+  gap: clamp(16px, 2.8vw, 30px);
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
 }
 
 /* 3D 翻牌容器 */
 .card-slot {
   position: relative;
-  width: clamp(138px, 25vw, 220px);
-  height: clamp(180px, 32vw, 282px);
-  perspective: 1000px;
+  width: clamp(138px, 24vw, 218px);
+  height: clamp(182px, 31vw, 282px);
+  perspective: 1100px;
 }
 
-/* 2 张起步模式：卡片更大更醒目，方便低龄宝宝点按 */
 .cards-row.count-2 .card-slot {
-  width: clamp(152px, 31vw, 248px);
-  height: clamp(198px, 39vw, 316px);
+  width: clamp(154px, 30vw, 246px);
+  height: clamp(202px, 38vw, 314px);
 }
 
-/* 卡片较多时自适应缩小，保证 11 寸平板横屏一排或两排不溢出 */
 .cards-row.count-4 .card-slot {
-  width: clamp(120px, 20vw, 196px);
-  height: clamp(156px, 26vw, 250px);
+  width: clamp(122px, 19.5vw, 194px);
+  height: clamp(160px, 25.5vw, 252px);
 }
+
 .cards-row.count-5 .card-slot,
 .cards-row.count-6 .card-slot {
-  width: clamp(112px, 16vw, 174px);
-  height: clamp(146px, 21vw, 224px);
+  width: clamp(110px, 15.5vw, 172px);
+  height: clamp(146px, 20.5vw, 224px);
 }
 
 .next-badge {
@@ -95,7 +213,7 @@
   color: #FFF;
   padding: 5px 14px;
   border-radius: var(--radius-pill);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   white-space: nowrap;
   box-shadow: 0 6px 14px rgba(255, 123, 84, 0.35);
@@ -120,7 +238,7 @@
   height: 100%;
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.54s cubic-bezier(0.34, 1.45, 0.64, 1);
+  transition: transform 0.56s cubic-bezier(0.34, 1.45, 0.64, 1);
   cursor: pointer;
 }
 
@@ -129,62 +247,67 @@
 }
 
 .card-slot.bounce .card-inner {
-  animation: cardPop 0.42s ease;
+  animation: cardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .card-slot.shake .card-inner {
-  animation: cardWiggle 0.42s ease;
+  animation: cardWiggle 0.44s ease;
 }
 
 @keyframes cardPop {
   0% { transform: scale(1); }
-  40% { transform: scale(1.08); }
+  40% { transform: scale(1.09) translateY(-6px); }
   100% { transform: scale(1); }
 }
 
 @keyframes cardWiggle {
   0%, 100% { transform: rotateY(180deg) translateX(0); }
-  25% { transform: rotateY(180deg) translateX(-8px) rotate(-2deg); }
-  75% { transform: rotateY(180deg) translateX(8px) rotate(2deg); }
+  25% { transform: rotateY(180deg) translateX(-8px) rotate(-2.5deg); }
+  75% { transform: rotateY(180deg) translateX(8px) rotate(2.5deg); }
 }
 
 .card-face {
   position: absolute;
   inset: 0;
-  border-radius: 26px;
+  border-radius: 28px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-card);
-  border: 5px solid #FFFFFF;
+  box-shadow: 0 14px 28px rgba(120, 82, 42, 0.16);
+  border: 6px solid #FFFFFF;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
 }
 
+/* ==================== 卡片正面 ==================== */
 .card-front {
   background: #FFFFFF;
-  padding: 14px 12px 16px;
-  gap: 8px;
+  padding: 14px 12px 14px;
+  gap: 6px;
 }
 
-/* 听音找藏图：找对时的柔和绿色光环 */
+.card-slot.is-reading .card-front {
+  border-color: #FFB74D;
+  box-shadow: 0 0 0 8px rgba(255, 183, 77, 0.38), 0 16px 30px rgba(120, 82, 42, 0.18);
+}
+
 .card-slot.is-found .card-front {
   border-color: #48C78E;
-  box-shadow: 0 0 0 6px rgba(72, 199, 142, 0.28), var(--shadow-card);
+  box-shadow: 0 0 0 7px rgba(72, 199, 142, 0.34), 0 16px 30px rgba(47, 168, 113, 0.18);
 }
 
-/* 听音找藏图：点错自动露脸 1 秒时的温和提示边框（不用刺眼红色） */
 .card-slot.is-peek-wrong .card-front {
   border-color: #FFD166;
-  box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.42), var(--shadow-card);
+  box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.48), 0 14px 28px rgba(120, 82, 42, 0.16);
 }
 
 .card-art {
   width: 78%;
   aspect-ratio: 1 / 1;
-  border-radius: 20px;
+  border-radius: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -194,122 +317,243 @@
 .card-art svg {
   width: 100%;
   height: 100%;
+  filter: drop-shadow(0 4px 6px rgba(74, 55, 40, 0.08));
 }
 
 .card-name {
-  font-size: clamp(20px, 2.5vw, 28px);
+  font-size: clamp(19px, 2.4vw, 27px);
   font-weight: 900;
   color: var(--text-main);
   letter-spacing: 2px;
+  line-height: 1.15;
+}
+
+.card-sound-tag {
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 800;
+  color: #D47A20;
+  background: #FFF3E0;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
 }
 
 .card-order-dot {
   position: absolute;
   top: 10px;
   left: 10px;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: #FFE5C2;
   color: #B85D00;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* 卡背基础样式（通过每轮切换主题色，视觉隔离上一轮记忆、防串场） */
+/* ==================== 卡片背面（每张卡独立色彩 + 独立花纹 + 独立可爱徽章） ==================== */
 .card-back {
   transform: rotateY(180deg);
-  border: 6px solid #FFFDF8;
-  background: repeating-linear-gradient(
+  border: 6px solid #FFFDF9;
+  padding: 12px;
+  gap: 6px;
+}
+
+.back-corner-num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--back-accent, #E67E22);
+  font-size: 17px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(74, 55, 40, 0.16);
+}
+
+.back-emblem {
+  width: 62%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12%;
+  box-shadow: 0 8px 18px rgba(74, 55, 40, 0.16);
+}
+
+.back-emblem svg {
+  width: 100%;
+  height: 100%;
+}
+
+.back-tag {
+  margin-top: 2px;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-size: clamp(13px, 1.5vw, 16px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px rgba(74, 55, 40, 0.26);
+}
+
+/* 8 种完全不同的卡背风格 */
+.back-style-sun {
+  --back-accent: #E67E22;
+  background-color: #FFA94D;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.34) 22%, transparent 24%);
+  background-size: 26px 26px;
+}
+
+.back-style-cloud {
+  --back-accent: #1E88E5;
+  background-color: #5CACEE;
+  background-image: repeating-linear-gradient(
     -45deg,
-    var(--back-stripe-a, #FFB74D),
-    var(--back-stripe-a, #FFB74D) 14px,
-    var(--back-stripe-b, #FFA726) 14px,
-    var(--back-stripe-b, #FFA726) 28px
+    rgba(255, 255, 255, 0.2) 0px,
+    rgba(255, 255, 255, 0.2) 12px,
+    transparent 12px,
+    transparent 24px
   );
 }
 
-/* 5 套柔和卡背主题色：暖橙 / 天蓝 / 嫩绿 / 樱粉 / 淡紫 */
-.cards-row.back-theme-0 {
-  --back-stripe-a: #FFB74D;
-  --back-stripe-b: #FFA726;
-  --back-num-color: #E67E22;
+.back-style-clover {
+  --back-accent: #2E7D32;
+  background-color: #52C48A;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 50%, transparent 50%),
+    linear-gradient(rgba(255, 255, 255, 0.18) 50%, transparent 50%);
+  background-size: 26px 26px;
 }
-.cards-row.back-theme-1 {
-  --back-stripe-a: #64B5F6;
-  --back-stripe-b: #42A5F5;
-  --back-num-color: #1976D2;
+
+.back-style-flower {
+  --back-accent: #D81B60;
+  background-color: #F48FB1;
+  background-image:
+    radial-gradient(circle at 8px 8px, rgba(255, 255, 255, 0.36) 4px, transparent 5px),
+    radial-gradient(circle at 22px 22px, rgba(255, 255, 255, 0.24) 6px, transparent 7px);
+  background-size: 30px 30px;
 }
-.cards-row.back-theme-2 {
-  --back-stripe-a: #66BB6A;
-  --back-stripe-b: #4CAF50;
-  --back-num-color: #2E7D32;
+
+.back-style-star {
+  --back-accent: #6A1B9A;
+  background-color: #A78BFA;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.18) 0px,
+    rgba(255, 255, 255, 0.18) 10px,
+    transparent 10px,
+    transparent 22px
+  );
 }
-.cards-row.back-theme-3 {
-  --back-stripe-a: #F48FB1;
-  --back-stripe-b: #EC709B;
-  --back-num-color: #C2185B;
+
+.back-style-rainbow {
+  --back-accent: #00838F;
+  background-color: #4DD0E1;
+  background-image: repeating-radial-gradient(
+    circle at 0 0,
+    transparent 0,
+    rgba(255, 255, 255, 0.18) 10px,
+    transparent 20px
+  );
 }
-.cards-row.back-theme-4 {
-  --back-stripe-a: #B39DDB;
-  --back-stripe-b: #9575CD;
-  --back-num-color: #5E35B1;
+
+.back-style-heart {
+  --back-accent: #E53935;
+  background-color: #FF8A80;
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%);
+  background-size: 24px 24px;
+}
+
+.back-style-moon {
+  --back-accent: #F57F17;
+  background-color: #FFD54F;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.45) 18%, transparent 20%);
+  background-size: 22px 22px;
+}
+
+.back-style-moon .back-tag {
+  background: rgba(168, 92, 0, 0.22);
 }
 
 .card-slot.is-target .card-back {
-  border-color: #FFD54F;
-  box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.55), var(--shadow-card);
-  animation: pulseGlow 1.3s ease-in-out infinite;
+  border-color: #FFE066;
+  box-shadow: 0 0 0 7px rgba(255, 209, 60, 0.62), 0 14px 28px rgba(120, 82, 42, 0.18);
+  animation: pulseGlow 1.25s ease-in-out infinite;
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 201, 60, 0.45), var(--shadow-card); }
-  50% { box-shadow: 0 0 0 11px rgba(255, 201, 60, 0.78), var(--shadow-card); }
+  0%, 100% { box-shadow: 0 0 0 5px rgba(255, 209, 60, 0.48), 0 14px 28px rgba(120, 82, 42, 0.18); }
+  50% { box-shadow: 0 0 0 12px rgba(255, 209, 60, 0.85), 0 14px 28px rgba(120, 82, 42, 0.18); }
 }
 
-.back-num {
-  width: 74px;
-  height: 74px;
+/* 点击星光飞溅粒子 */
+.tap-spark {
+  position: fixed;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: #FFFDF8;
-  color: var(--back-num-color, #E67E22);
-  font-size: 38px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 14px rgba(74, 55, 40, 0.18);
+  pointer-events: none;
+  z-index: 950;
+  animation: sparkFly 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
 }
 
-.back-q {
-  margin-top: 10px;
-  color: #FFFDF8;
-  font-size: 16px;
-  font-weight: 800;
-  text-shadow: 0 2px 4px rgba(74, 55, 40, 0.25);
+@keyframes sparkFly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
 }
 
 .bottom-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   flex-shrink: 0;
-  min-height: 68px;
+  min-height: 64px;
+}
+
+.sub-action-btn {
+  padding: 13px 24px;
+  border-radius: var(--radius-pill);
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 900;
+  color: #D47A20;
+  background: #FFFFFF;
+  border: 3px solid #FFD8A8;
+  box-shadow: 0 8px 16px rgba(138, 97, 56, 0.12);
+  transition: transform 0.14s ease;
+}
+
+.sub-action-btn:active {
+  transform: scale(0.95);
+}
+
+.sub-action-btn.hidden {
+  display: none;
 }
 
 .big-action-btn {
-  padding: 15px 40px;
+  padding: 14px 36px;
   border-radius: var(--radius-pill);
-  font-size: clamp(20px, 2.4vw, 26px);
+  font-size: clamp(19px, 2.3vw, 25px);
   font-weight: 900;
   color: #FFF;
   background: linear-gradient(135deg, #FF9F43, #FF7B54);
   box-shadow: 0 10px 20px rgba(255, 123, 84, 0.34);
-  transition: transform 0.15s ease;
+  transition: transform 0.14s ease;
 }
 
 .big-action-btn.green {
@@ -358,4 +602,20 @@
   background: #FF9F43;
   color: #FFF;
   border-color: #EE8022;
+}
+
+/* 卡片正面右上角小喇叭标识：直观提示点正面就能发声 */
+.card-speak-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFF3E0;
+  color: #E67E22;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

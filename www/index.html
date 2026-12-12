@@ -201,11 +201,13 @@
     </div>
   </div>
 
+  <script src="./audio/manifest.js"></script>
   <script src="./shared/toddler-guard.js"></script>
   <script src="./shared/sound-engine.js"></script>
   <script src="./games/registry.js"></script>
   <script>
     ToddlerGuard.init();
+    SoundEngine.setAudioBase('./audio/');
 
     const grid = document.getElementById('gamesGrid');
     const games = window.GAME_REGISTRY || [];
@@ -246,7 +248,7 @@
     });
     testVoiceBtn.addEventListener('click', () => {
       SoundEngine.playSuccess();
-      SoundEngine.speak('你好呀宝宝，欢迎来到宝宝游戏盒');
+      SoundEngine.speak('你好呀宝宝，欢迎来到宝宝游戏盒', 'welcome.mp3');
     });
   </script>
 </body>

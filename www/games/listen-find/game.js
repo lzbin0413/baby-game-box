@@ -1,5 +1,6 @@
 (function () {
   ToddlerGuard.init();
+  SoundEngine.setAudioBase('../../audio/');
 
   const STORAGE_KEY = 'baby_listen_find_settings_v1';
 
@@ -125,7 +126,7 @@
 
     if (state.solved) {
       SoundEngine.playPop();
-      SoundEngine.speak(card.name, `../../audio/${card.id}.mp3`);
+      SoundEngine.speak(`${card.name}，${card.sound || ''}`, `intro_${card.id}.mp3`);
       return;
     }
 
@@ -140,7 +141,7 @@
       promptBanner.textContent = `🎉 真棒！这就是${card.name}！`;
       SoundEngine.playCelebration();
       Confetti.burst();
-      SoundEngine.speak(`真棒，这就是${card.name}`, `../../audio/${card.id}.mp3`);
+      SoundEngine.speak(`真棒，这就是${card.name}`, `intro_${card.id}.mp3`);
 
       if (state.autoNext) {
         schedule(() => startRound(), 1450);

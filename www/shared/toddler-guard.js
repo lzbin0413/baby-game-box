@@ -1,7 +1,7 @@
 /**
  * 宝宝防误触外壳（借鉴开源项目 sofi-games 的低龄幼儿交互防护理念，MIT）
- * 1. 禁止双指缩放、双击放大、长按弹出系统菜单
- * 2. 屏蔽多指同时乱拍造成的连点混乱
+ * 1. 禁止双指缩放、长按弹出系统菜单、误拖拽
+ * 2. 保留单指快速连点响应（不再用 touchend.preventDefault 误杀宝宝连点卡片）
  * 3. 提供「长按 1.2 秒解锁」家长按钮，防止宝宝误点退出或乱改设置
  */
 (function (global) {
@@ -22,12 +22,11 @@
   }
 
   function init() {
-    // 禁用右键和长按菜单
     document.addEventListener('contextmenu', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('selectstart', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('dragstart', (e) => e.preventDefault(), { passive: false });
 
-    // 拦截双指缩放与多指滑动
+    // 仅拦截双指及多指缩放，绝不拦截单指点击卡片
     document.addEventListener('touchstart', (e) => {
       if (e.touches && e.touches.length > 1) {
         e.preventDefault();
@@ -40,22 +39,10 @@
       }
     }, { passive: false });
 
-    // 拦截 Safari / WebView 手势缩放
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
       document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
 
-    // 拦截高频双击放大
-    let lastTouchEnd = 0;
-    document.addEventListener('touchend', (e) => {
-      const now = Date.now();
-      if (now - lastTouchEnd <= 280) {
-        e.preventDefault();
-      }
-      lastTouchEnd = now;
-    }, { passive: false });
-
-    // 浏览器端阻止意外返回
     try {
       history.pushState(null, '', location.href);
       window.addEventListener('popstate', () => {
@@ -64,9 +51,6 @@
     } catch (_) {}
   }
 
-  /**
-   * 给家长按钮绑定长按解锁
-   */
   function bindLongPress(buttonEl, options) {
     const duration = (options && options.duration) || 1200;
     const onTrigger = (options && options.onTrigger) || function () {};

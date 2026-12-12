@@ -1,5 +1,7 @@
 package com.babygamebox.app;
 
+import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
@@ -13,29 +15,50 @@ import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
     private TextToSpeech tts;
-    private boolean ttsReady = false;
+    private volatile boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // 音量键直接调节媒体音量，避免调成铃声音量导致游戏听不到声音
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+
         // 保持屏幕常亮，避免宝宝思考时黑屏
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        // 初始化安卓原生离线语音引擎
+        // 初始化安卓原生离线语音引擎（严格校验中文语音包是否真正可用，避免假可用吞掉回退）
         tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                int res = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
-                ttsReady = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
-                if (!ttsReady) {
+            if (status == TextToSpeech.SUCCESS && tts != null) {
+                Locale[] candidates = new Locale[] {
+                    Locale.SIMPLIFIED_CHINESE,
+                    Locale.CHINA,
+                    Locale.CHINESE,
+                    Locale.TRADITIONAL_CHINESE
+                };
+                boolean supported = false;
+                for (Locale loc : candidates) {
+                    int res = tts.setLanguage(loc);
+                    if (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED) {
+                        supported = true;
+                        break;
+                    }
+                }
+                if (supported) {
+                    tts.setAudioAttributes(
+                        new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    );
+                    tts.setSpeechRate(0.92f);
+                    tts.setPitch(1.06f);
                     ttsReady = true;
                 }
-                tts.setSpeechRate(0.92f);
-                tts.setPitch(1.06f);
             }
         });
 
-        // 注入原生语音桥接给 WebView，绕过安卓 WebView speechSynthesis 容易无声的问题
+        // 配置 WebView：允许自动播放离线 MP3 与音效，并注入原生 TTS 桥接
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView webView = this.bridge.getWebView();
             WebSettings settings = webView.getSettings();
@@ -77,9 +100,11 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        ttsReady = false;
         if (tts != null) {
             tts.stop();
             tts.shutdown();
+            tts = null;
         }
         super.onDestroy();
     }

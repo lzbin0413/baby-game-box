@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 """
-Mac 本地批量生成宝宝温柔中文语音 MP3 脚本
-- 自动解析 www/shared/cards.js（单一真源），生成全部 30 张卡片及相关提示语音到 www/audio/
-- 支持两种模式：
-    1) edge-tts（默认，推荐）：免费微软神经网络中文温柔音色（默认 zh-CN-XiaoyiNeural，活泼亲切）
-    2) macos-say（纯离线兜底）：调用 macOS 自带 say + afconvert/ffmpeg
+批量生成全套离线中文语音 MP3 + 自动刷新 www/audio/manifest.js
+- 自动解析 www/shared/cards.js（60张卡片）及全套系统交互提示音
+- 默认 --engine auto：优先用微软 edge-tts 温柔中文女声（带 3 次重试），遇限流自动降级 gTTS，确保 100% 出声不缺片
+- 默认跳过已存在文件，保护爸爸妈妈自己录制的 MP3
 
-用法示例：
-  pip3 install edge-tts
-  python3 scripts/gen_audio.py                 # 默认生成完整语音包（卡片名 + 提问 + 反馈）
-  python3 scripts/gen_audio.py --mode basic    # 仅生成 30 个卡片词条 MP3
-  python3 scripts/gen_audio.py --engine say    # 纯离线使用 macOS 自带 Tingting 声音
-  python3 scripts/gen_audio.py --force         # 强制覆盖已有文件（默认跳过已存在文件，保护爸妈自录音）
+用法：
+  pip3 install edge-tts gTTS
+  python3 scripts/gen_audio.py                 # 自动生成全套离线中文 MP3 + manifest.js
+  python3 scripts/gen_audio.py --manifest-only # 放入爸妈自录音后刷新索引
+  python3 scripts/gen_audio.py --engine say    # macOS 纯离线兜底
 """
 import argparse
 import asyncio
-import os
+import json
 import re
 import shutil
 import subprocess
@@ -26,11 +24,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CARDS_JS = ROOT / "www" / "shared" / "cards.js"
 AUDIO_DIR = ROOT / "www" / "audio"
+MANIFEST_JS = AUDIO_DIR / "manifest.js"
+
+SYSTEM_PROMPTS = [
+    ("done.mp3", "太棒啦，全部找到啦！"),
+    ("done_guess.mp3", "太棒啦，全部猜完啦！"),
+    ("flip_free.mp3", "翻好啦，猜猜看！"),
+    ("flip_strict.mp3", "翻好啦，先猜第一张！"),
+    ("order_1.mp3", "先猜第一张哦！"),
+    ("order_2.mp3", "先猜第二张哦！"),
+    ("order_3.mp3", "先猜第三张哦！"),
+    ("order_4.mp3", "先猜第四张哦！"),
+    ("order_5.mp3", "先猜第五张哦！"),
+    ("order_6.mp3", "先猜第六张哦！"),
+    ("voice_on.mp3", "声音打开啦！"),
+    ("welcome.mp3", "你好呀宝宝，欢迎来到宝宝游戏盒！"),
+]
 
 
 def parse_cards():
     text = CARDS_JS.read_text(encoding="utf-8")
-    matches = re.findall(r"id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'", text)
+    pattern = re.compile(r"id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'(?:\s*,\s*sound:\s*'([^']*)')?")
+    matches = pattern.findall(text)
     if not matches:
         raise RuntimeError(f"未能从 {CARDS_JS} 解析到卡片数据")
     return matches
@@ -38,51 +53,101 @@ def parse_cards():
 
 def build_tasks(cards, mode):
     tasks = []
-    for cid, name in cards:
+    for cid, name, sound in cards:
         tasks.append((f"{cid}.mp3", name))
+        if sound:
+            tasks.append((f"intro_{cid}.mp3", f"{name}，{sound}"))
         if mode == "full":
             tasks.append((f"find_{cid}.mp3", f"{name}在哪里呀？"))
             tasks.append((f"where_{cid}.mp3", f"{name}藏在哪一张呀？"))
             tasks.append((f"this_{cid}.mp3", f"这是{name}哦"))
     if mode == "full":
-        tasks.append(("done.mp3", "太棒啦，全部找到啦！"))
+        tasks.extend(SYSTEM_PROMPTS)
     return tasks
 
 
-async def gen_with_edge_tts(tasks, voice, rate, pitch, force):
+def write_manifest():
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    files = sorted(p.name for p in AUDIO_DIR.glob("*.mp3") if p.stat().st_size > 0)
+    data = {name: 1 for name in files}
+    content = (
+        "// 自动生成：记录 www/audio/ 中已打包的离线 MP3 文件\n"
+        f"window.AUDIO_MANIFEST = {json.dumps(data, ensure_ascii=False, indent=2)};\n"
+    )
+    MANIFEST_JS.write_text(content, encoding="utf-8")
+    print(f"[manifest] 已写入 {len(files)} 条离线音频索引 -> {MANIFEST_JS}")
+    return len(files)
+
+
+def synth_gtts_sync(text, out_path):
+    from gtts import gTTS
+    tts = gTTS(text=text, lang="zh-CN")
+    tts.save(str(out_path))
+
+
+async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fallback):
+    has_edge = True
     try:
         import edge_tts
     except ImportError:
-        print("未安装 edge-tts，请先运行：pip3 install edge-tts")
-        print("或者使用纯离线模式：python3 scripts/gen_audio.py --engine say")
+        has_edge = False
+
+    has_gtts = True
+    try:
+        import gtts  # noqa: F401
+    except ImportError:
+        has_gtts = False
+
+    if not has_edge and not (allow_gtts_fallback and has_gtts):
+        print("请先安装语音库：pip3 install edge-tts gTTS")
         sys.exit(1)
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    sem = asyncio.Semaphore(4)
     generated = 0
     skipped = 0
+    failed = []
 
-    for filename, text in tasks:
+    async def synth_one(filename, text):
+        nonlocal generated, skipped
         out_path = AUDIO_DIR / filename
-        if out_path.exists() and not force:
+        if out_path.exists() and out_path.stat().st_size > 0 and not force:
             skipped += 1
-            continue
-        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
-        await comm.save(str(out_path))
-        generated += 1
-        print(f"[edge-tts] {filename:22s} <- {text}")
+            return
 
-    print(f"\n完成！新生成 {generated} 个，跳过已有 {skipped} 个（输出目录：{AUDIO_DIR}）")
+        async with sem:
+            if has_edge:
+                for attempt in range(3):
+                    try:
+                        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+                        await comm.save(str(out_path))
+                        if out_path.exists() and out_path.stat().st_size > 0:
+                            generated += 1
+                            return
+                    except Exception:
+                        await asyncio.sleep(0.6 * (attempt + 1))
+
+            if allow_gtts_fallback and has_gtts:
+                for attempt in range(3):
+                    try:
+                        await asyncio.to_thread(synth_gtts_sync, text, out_path)
+                        if out_path.exists() and out_path.stat().st_size > 0:
+                            generated += 1
+                            return
+                    except Exception:
+                        await asyncio.sleep(0.8 * (attempt + 1))
+
+            failed.append(filename)
+
+    await asyncio.gather(*(synth_one(fn, txt) for fn, txt in tasks))
+    print(f"[audio] 新生成 {generated} 个，跳过已有 {skipped} 个，失败 {len(failed)} 个。")
+    if failed:
+        print("[audio] 失败清单（前10个）：", failed[:10])
 
 
 def gen_with_macos_say(tasks, voice, rate_wpm, force):
-    if shutil.which("say") is None:
-        print("当前系统不支持 macOS say 命令，请改用 --engine edge")
-        sys.exit(1)
-
-    has_ffmpeg = shutil.which("ffmpeg") is not None
-    has_afconvert = shutil.which("afconvert") is not None
-    if not has_ffmpeg and not has_afconvert:
-        print("需要 ffmpeg 或 afconvert 来转码音频。")
+    if shutil.which("say") is None or shutil.which("ffmpeg") is None:
+        print("macos-say 模式需要 macOS 的 say 命令和 ffmpeg（brew install ffmpeg）")
         sys.exit(1)
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
@@ -92,53 +157,65 @@ def gen_with_macos_say(tasks, voice, rate_wpm, force):
     with tempfile.TemporaryDirectory() as tmpdir:
         for filename, text in tasks:
             out_path = AUDIO_DIR / filename
-            if out_path.exists() and not force:
+            if out_path.exists() and out_path.stat().st_size > 0 and not force:
                 skipped += 1
                 continue
-
             aiff_path = Path(tmpdir) / "tmp.aiff"
             subprocess.run(["say", "-v", voice, "-r", str(rate_wpm), "-o", str(aiff_path), text], check=True)
-
-            if has_ffmpeg:
-                subprocess.run(
-                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff_path), "-b:a", "64k", str(out_path)],
-                    check=True,
-                )
-            else:
-                # 无 ffmpeg 时使用 afconvert 输出 AAC 到 m4a 再提示
-                m4a_path = out_path.with_suffix(".m4a")
-                subprocess.run(
-                    ["afconvert", "-f", "m4af", "-d", "aac", str(aiff_path), str(m4a_path)],
-                    check=True,
-                )
-                print(f"[提示] 未检测到 ffmpeg，已输出 {m4a_path.name}；推荐 brew install ffmpeg 或用 edge-tts 直接生成 mp3")
-
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff_path), "-b:a", "64k", str(out_path)],
+                check=True,
+            )
             generated += 1
-            print(f"[macos-say] {filename:22s} <- {text}")
-
-    print(f"\n完成！新生成 {generated} 个，跳过已有 {skipped} 个（输出目录：{AUDIO_DIR}）")
+    print(f"[macos-say] 完成！新生成 {generated} 个，跳过已有 {skipped} 个。")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="批量生成宝宝游戏盒离线中文语音 MP3")
-    parser.add_argument("--engine", choices=["edge", "say"], default="edge", help="语音引擎（默认 edge）")
-    parser.add_argument("--mode", choices=["basic", "full"], default="full", help="basic=仅30个词条；full=词条+提问+反馈")
-    parser.add_argument("--voice", default=None, help="音色名（edge 默认 zh-CN-XiaoyiNeural；say 默认 Tingting）")
-    parser.add_argument("--rate", default="-8%", help="edge-tts 语速微调（默认 -8%%）")
-    parser.add_argument("--pitch", default="+4Hz", help="edge-tts 音调微调（默认 +4Hz，更亲切）")
-    parser.add_argument("--force", action="store_true", help="覆盖已存在的音频文件（默认保留爸妈自录音）")
+    parser = argparse.ArgumentParser(description="批量生成宝宝游戏盒离线中文语音 MP3 并更新 manifest.js")
+    parser.add_argument("--engine", choices=["auto", "edge", "gtts", "say"], default="auto")
+    parser.add_argument("--mode", choices=["basic", "full"], default="full")
+    parser.add_argument("--voice", default=None)
+    parser.add_argument("--rate", default="-8%")
+    parser.add_argument("--pitch", default="+5Hz")
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--manifest-only", action="store_true")
+    parser.add_argument("--require-audio", action="store_true", help="若最终离线语音数为0则报错退出（供CI校验）")
     args = parser.parse_args()
+
+    if args.manifest_only:
+        write_manifest()
+        return
 
     cards = parse_cards()
     tasks = build_tasks(cards, args.mode)
-    print(f"已解析 {len(cards)} 张卡片，准备处理 {len(tasks)} 条语音（模式：{args.mode}，引擎：{args.engine}）")
+    print(f"已解析 {len(cards)} 张卡片，准备处理 {len(tasks)} 条离线语音（引擎：{args.engine}）...")
 
-    if args.engine == "edge":
-        voice = args.voice or "zh-CN-XiaoyiNeural"
-        asyncio.run(gen_with_edge_tts(tasks, voice, args.rate, args.pitch, args.force))
+    if args.engine == "say":
+        gen_with_macos_say(tasks, args.voice or "Tingting", 165, args.force)
+    elif args.engine == "gtts":
+        # 仅走 gTTS
+        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+        for fn, txt in tasks:
+            out_path = AUDIO_DIR / fn
+            if out_path.exists() and out_path.stat().st_size > 0 and not args.force:
+                continue
+            synth_gtts_sync(txt, out_path)
     else:
-        voice = args.voice or "Tingting"
-        gen_with_macos_say(tasks, voice, 165, args.force)
+        asyncio.run(
+            gen_with_auto_or_edge(
+                tasks,
+                args.voice or "zh-CN-XiaoyiNeural",
+                args.rate,
+                args.pitch,
+                args.force,
+                allow_gtts_fallback=(args.engine == "auto"),
+            )
+        )
+
+    count = write_manifest()
+    if args.require_audio and count < len(cards):
+        print(f"错误：离线语音包数量不足（{count} < {len(cards)}），中止打包以避免产出静音 APK。")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

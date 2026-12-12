@@ -9,6 +9,11 @@
 </head>
 <body>
   <div class="game-shell">
+    <!-- 柔和绘本漂浮装饰 -->
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+    <div class="bg-deco deco-3" aria-hidden="true"></div>
+
     <header class="top-bar">
       <button id="backHallBtn" class="hold-btn" type="button">
         <span class="hold-label">🏠 大厅</span>
@@ -16,16 +21,42 @@
 
       <div id="stepBanner" class="step-banner" role="button" tabindex="0">点一点卡片，先认一认</div>
 
-      <button id="settingsBtn" class="hold-btn" type="button">
-        <span class="hold-label">⚙️ 设置</span>
-      </button>
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
     </header>
+
+    <!-- 轻量快捷状态栏（未上宝宝锁时可直接点切分类/张数，方便家长随时调） -->
+    <div id="quickBar" class="quick-bar">
+      <div id="quickCatRow" class="quick-group">
+        <button class="q-chip" data-cat="all" type="button">混合</button>
+        <button class="q-chip" data-cat="animals" type="button">动物</button>
+        <button class="q-chip" data-cat="fruits" type="button">水果</button>
+        <button class="q-chip" data-cat="vehicles" type="button">交通</button>
+        <button class="q-chip" data-cat="shapes" type="button">图形</button>
+        <button class="q-chip" data-cat="colors" type="button">颜色</button>
+        <button class="q-chip" data-cat="life" type="button">生活</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickCountRow" class="quick-group">
+        <button class="q-chip" data-count="2" type="button">2张</button>
+        <button class="q-chip" data-count="3" type="button">3张</button>
+        <button class="q-chip" data-count="4" type="button">4张</button>
+        <button class="q-chip" data-count="5" type="button">5张</button>
+        <button class="q-chip" data-count="6" type="button">6张</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
 
     <main class="cards-area">
       <div id="cardsRow" class="cards-row"></div>
     </main>
 
     <footer class="bottom-bar">
+      <button id="readAllBtn" class="sub-action-btn" type="button">🔊 逐张读一遍</button>
       <button id="flipAllBtn" class="big-action-btn" type="button">认好啦，翻过去！ 🔄</button>
       <button id="nextRoundBtn" class="big-action-btn green hidden" type="button">再玩一次 🎉</button>
     </footer>
@@ -54,14 +85,15 @@
           <button class="chip-btn" data-cat="all" type="button">混合</button>
           <button class="chip-btn" data-cat="animals" type="button">动物</button>
           <button class="chip-btn" data-cat="fruits" type="button">水果</button>
-          <button class="chip-btn" data-cat="shapes" type="button">图形</button>
           <button class="chip-btn" data-cat="vehicles" type="button">交通</button>
+          <button class="chip-btn" data-cat="shapes" type="button">图形</button>
           <button class="chip-btn" data-cat="colors" type="button">颜色</button>
+          <button class="chip-btn" data-cat="life" type="button">生活</button>
         </div>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">卡片数量（起步推荐 2 张）</span>
+        <span class="setting-label">卡片数量</span>
         <div id="countChips" class="chip-row">
           <button class="chip-btn" data-count="2" type="button">2 张</button>
           <button class="chip-btn" data-count="3" type="button">3 张</button>
@@ -72,15 +104,18 @@
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">声音与换牌</span>
+        <span class="setting-label">声音与防误触</span>
         <div class="chip-row">
           <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="funSoundToggleBtn" class="chip-btn active" type="button">趣味拟声词：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
           <button id="newDealBtn" class="chip-btn" type="button">立即换一批卡片</button>
         </div>
       </div>
     </div>
   </div>
 
+  <script src="../../audio/manifest.js"></script>
   <script src="../../shared/toddler-guard.js"></script>
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>

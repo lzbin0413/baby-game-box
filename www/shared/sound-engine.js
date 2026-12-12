@@ -1,77 +1,158 @@
 /**
- * 离线三级音频引擎（100% 离线可用，零外链依赖）
- * 语音优先级：
- *   1. 本地自定义音频（如 audio/apple.mp3，方便替换成爸妈录音）
- *   2. 安卓原生离线 TTS（Capacitor MainActivity 注入的 window.AndroidTTS）
- *   3. 浏览器内置 Web Speech API（桌面或手机浏览器预览时生效）
- * 音效：全部由 Web Audio API 实时合成，无需任何音频文件。
+ * 宝宝游戏盒 · 离线高可靠音频引擎 v2.1
+ * 1. Web Audio API 实时合成音效（点击、翻牌、答对、温和提醒、星光、通关），首触自动解锁
+ * 2. 语音三级保障：
+ *    ① 同步查询 window.AUDIO_MANIFEST -> 直接播放打包进 APK 的离线中文 MP3
+ *    ② 回退至安卓原生离线 TTS（window.AndroidTTS）
+ *    ③ 回退至浏览器 Web Speech API（修复 cancel() 后同步 speak() 偶发吞音 Bug）
  */
 (function (global) {
   let audioCtx = null;
   let muted = false;
   let currentAudio = null;
-  const missingAudioCache = new Set();
+  let currentUtterance = null;
+  let ttsTimer = null;
+  let cachedZhVoice = null;
+  let audioBase = '../../audio/';
 
-  function getCtx() {
+  function setAudioBase(path) {
+    if (!path) return;
+    audioBase = path.endsWith('/') ? path : path + '/';
+  }
+
+  function ensureCtx() {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
     return audioCtx;
   }
 
-  function playTone(freq, startOffset, duration, type, volume) {
+  function unlockAudio() {
+    const ctx = ensureCtx();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (_) {}
+      }).catch(() => {});
+    }
+    pickZhVoice();
+  }
+
+  ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
+    document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+  });
+
+  function pickZhVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return cachedZhVoice;
+      const zhVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('zh'));
+      if (!zhVoices.length) return null;
+      const preferred = ['xiaoyi', 'xiaoxiao', 'tingting', 'meijia', 'sinji', '普通话', 'zh-cn', 'zh_cn'];
+      for (const kw of preferred) {
+        const hit = zhVoices.find((v) => (v.name + ' ' + v.lang).toLowerCase().includes(kw));
+        if (hit) {
+          cachedZhVoice = hit;
+          return cachedZhVoice;
+        }
+      }
+      cachedZhVoice = zhVoices[0];
+      return cachedZhVoice;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    pickZhVoice();
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = pickZhVoice;
+    }
+  }
+
+  function scheduleTone(ctx, freq, startOffset, duration, type, volume, endFreq) {
+    try {
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+      gain.gain.setValueAtTime(0.0008, now);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.22, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    } catch (_) {}
+  }
+
+  function playTone(freq, startOffset, duration, type, volume, endFreq) {
     if (muted) return;
-    const ctx = getCtx();
+    const ctx = ensureCtx();
     if (!ctx) return;
-    const now = ctx.currentTime + startOffset;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(volume || 0.16, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        scheduleTone(ctx, freq, startOffset, duration, type, volume, endFreq);
+      }).catch(() => {});
+    } else {
+      scheduleTone(ctx, freq, startOffset, duration, type, volume, endFreq);
+    }
   }
 
   function playPop() {
-    playTone(520, 0, 0.09, 'sine', 0.16);
-    playTone(720, 0.04, 0.09, 'sine', 0.12);
+    playTone(460, 0, 0.09, 'sine', 0.24, 780);
+    playTone(920, 0.04, 0.08, 'triangle', 0.12);
   }
 
   function playFlip() {
-    playTone(340, 0, 0.08, 'triangle', 0.12);
-    playTone(460, 0.05, 0.09, 'triangle', 0.10);
+    playTone(320, 0, 0.09, 'triangle', 0.18, 560);
+    playTone(620, 0.05, 0.08, 'sine', 0.12, 420);
   }
 
   function playSuccess() {
-    playTone(523.25, 0, 0.14, 'sine', 0.16);     // C5
-    playTone(659.25, 0.09, 0.15, 'sine', 0.16);  // E5
-    playTone(783.99, 0.18, 0.24, 'sine', 0.18);  // G5
+    playTone(523.25, 0, 0.16, 'sine', 0.24);
+    playTone(659.25, 0.08, 0.16, 'sine', 0.24);
+    playTone(783.99, 0.16, 0.26, 'sine', 0.26);
+    playTone(1046.5, 0.24, 0.28, 'triangle', 0.16);
   }
 
   function playGentleRemind() {
-    // 温和可爱的木琴双音，不吓到宝宝
-    playTone(392.0, 0, 0.12, 'triangle', 0.14);
-    playTone(329.63, 0.11, 0.16, 'triangle', 0.12);
+    playTone(440.0, 0, 0.12, 'triangle', 0.18, 370);
+    playTone(349.23, 0.11, 0.16, 'triangle', 0.16, 310);
+  }
+
+  function playSparkle() {
+    playTone(880, 0, 0.08, 'sine', 0.14);
+    playTone(1174.66, 0.06, 0.10, 'sine', 0.14);
+    playTone(1567.98, 0.12, 0.16, 'sine', 0.12);
   }
 
   function playCelebration() {
-    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-    const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+    const notes = [523.25, 659.25, 783.99, 1046.5, 880.0, 1046.5, 1318.5];
+    const times = [0, 0.09, 0.18, 0.28, 0.42, 0.52, 0.64];
     notes.forEach((n, i) => {
-      playTone(n, times[i], i === notes.length - 1 ? 0.45 : 0.16, 'sine', 0.18);
+      const dur = i === notes.length - 1 ? 0.5 : 0.17;
+      playTone(n, times[i], dur, 'sine', 0.22);
+      playTone(n * 2, times[i], dur * 0.6, 'triangle', 0.06);
     });
   }
 
   function stopSpeech() {
+    if (ttsTimer) {
+      clearTimeout(ttsTimer);
+      ttsTimer = null;
+    }
     if (currentAudio) {
       try {
         currentAudio.pause();
@@ -83,14 +164,18 @@
       try { window.AndroidTTS.stop(); } catch (_) {}
     }
     if ('speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch (_) {}
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
     }
+    currentUtterance = null;
   }
 
-  function speakTTS(text) {
+  function speakTTS(text, hadCancelledWebSpeech) {
     if (muted || !text) return;
 
-    // 优先调用安卓原生离线 TTS 桥接
     if (window.AndroidTTS && typeof window.AndroidTTS.isAvailable === 'function') {
       try {
         if (window.AndroidTTS.isAvailable()) {
@@ -100,48 +185,78 @@
       } catch (_) {}
     }
 
-    // 其次回退到浏览器自带朗读
     if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'zh-CN';
-        utter.rate = 0.92;
-        utter.pitch = 1.08;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const zhVoice = voices.find((v) => v.lang && v.lang.toLowerCase().includes('zh'));
-        if (zhVoice) utter.voice = zhVoice;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
+      const doSpeak = () => {
+        try {
+          const synth = window.speechSynthesis;
+          if (synth.paused) synth.resume();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-CN';
+          utter.rate = 0.92;
+          utter.pitch = 1.1;
+          utter.volume = 1.0;
+          const zhVoice = pickZhVoice();
+          if (zhVoice) utter.voice = zhVoice;
+          currentUtterance = utter;
+          utter.onend = () => {
+            if (currentUtterance === utter) currentUtterance = null;
+          };
+          utter.onerror = () => {
+            if (currentUtterance === utter) currentUtterance = null;
+          };
+          synth.speak(utter);
+        } catch (_) {}
+      };
+
+      // Chrome/Safari/WebView 在刚 cancel() 后同一帧调用 speak() 容易静默丢弃，延时 35ms 彻底规避
+      if (hadCancelledWebSpeech) {
+        ttsTimer = setTimeout(() => {
+          ttsTimer = null;
+          doSpeak();
+        }, 35);
+      } else {
+        doSpeak();
+      }
     }
   }
 
-  /**
-   * 播报语音：若传入 audioUrl 且本地文件存在，优先播放本地录音，否则自动降级到离线 TTS
-   */
-  function speak(text, audioUrl) {
+  function resolveManifestKey(audioKeyOrUrl) {
+    if (!audioKeyOrUrl) return null;
+    const filename = audioKeyOrUrl.split('/').pop();
+    const manifest = window.AUDIO_MANIFEST || {};
+    if (manifest && manifest[filename]) {
+      return audioKeyOrUrl.includes('/') ? audioKeyOrUrl : (audioBase + filename);
+    }
+    return null;
+  }
+
+  function speak(text, audioKeyOrUrl) {
     if (muted) return;
+    const wasSpeakingWeb = ('speechSynthesis' in window) &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stopSpeech();
 
-    if (audioUrl && !missingAudioCache.has(audioUrl)) {
-      const audio = new Audio(audioUrl);
+    const validUrl = resolveManifestKey(audioKeyOrUrl);
+    if (validUrl) {
+      const audio = new Audio(validUrl);
+      audio.volume = 1.0;
       currentAudio = audio;
-      audio.addEventListener('error', () => {
-        missingAudioCache.add(audioUrl);
+      let fellBack = false;
+      const fallbackOnce = () => {
+        if (fellBack) return;
+        fellBack = true;
         if (currentAudio === audio) currentAudio = null;
-        speakTTS(text);
-      }, { once: true });
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          missingAudioCache.add(audioUrl);
-          speakTTS(text);
-        });
+        speakTTS(text, wasSpeakingWeb);
+      };
+      audio.addEventListener('error', fallbackOnce, { once: true });
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(fallbackOnce);
       }
       return;
     }
 
-    speakTTS(text);
+    speakTTS(text, wasSpeakingWeb);
   }
 
   function setMuted(flag) {
@@ -153,16 +268,14 @@
     return muted;
   }
 
-  // 预热浏览器语音列表
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.getVoices();
-  }
-
   global.SoundEngine = {
+    setAudioBase,
+    unlockAudio,
     playPop,
     playFlip,
     playSuccess,
     playGentleRemind,
+    playSparkle,
     playCelebration,
     speak,
     stopSpeech,
