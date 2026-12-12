@@ -1,9 +1,14 @@
-# 宝宝游戏盒（Baby Game Box v1.6.0）
+# 宝宝游戏盒（Baby Game Box v1.7.0）
 
 面向 2–5 岁幼儿的**纯离线、零广告、防误触**开源亲子启蒙游戏盒。  
 仓库地址：`https://github.com/lzbin0413/baby-game-box`
 
-## v1.6.0 新增：每次打开自动检查更新
+## v1.7.0 重点优化
+
+- **卡背去具象图案防混杂**：移除背面原本的小太阳/小云朵/小花朵等具象图标，改为 **8 套纯抽象色彩 + 几何底纹 + 居中大号数字**，同桌每张各不相同且绝不与正面图片混淆。
+- **60 张卡片图文与语音 100% 精准对齐**：消除所有歧义命名与描述（如气球卡统一命名为「红色气球 / 黄色气球…」，语音完整播报「这是一个黄色的气球」；同步修正熊猫、彩虹、菱形、椭圆形、雨伞等词条的完整中文描述），CI 会自动重新烘焙全套 312 条离线中文 MP3。
+
+## 自动检查更新（v1.6.0+）
 
 - **后台静默检测（离线零打扰）**：每次打开游戏大厅自动检测 `lzbin0413/baby-game-box` 最新 GitHub Release；断网或无法直连时静默跳过，绝不弹窗打扰宝宝。
 - **防宝宝误触的更新入口**：检测到新版本后，大厅右上角会出现 `⬆️ vX.X.X` 提示按钮（需**家长长按 1.2 秒**才会打开更新弹窗），也可长按「🔒 家长说明」随时手动点击「检查更新」。
@@ -32,10 +37,10 @@ base64 -i release.keystore | pbcopy
 ```bash
 cd baby-game-box
 git add .
-git commit -m "feat: baby game box v1.6.0 自动检查更新"
+git commit -m "feat: baby game box v1.7.0 自动检查更新"
 git push origin main
-git tag v1.6.0
-git push origin v1.6.0
+git tag v1.7.0
+git push origin v1.7.0
 ```
 
 以后每次发新版本，只需把 tag 递增（如 `git tag v1.6.1 && git push origin v1.6.1`），CI 跑完自动发布 Release，平板下次打开就会提示升级。

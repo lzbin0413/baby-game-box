@@ -44,7 +44,7 @@ SYSTEM_PROMPTS = [
 
 def parse_cards():
     text = CARDS_JS.read_text(encoding="utf-8")
-    pattern = re.compile(r"id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'(?:\s*,\s*sound:\s*'([^']*)')?")
+    pattern = re.compile(r"id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'[\s\S]*?speech:\s*'([^']*)'")
     matches = pattern.findall(text)
     if not matches:
         raise RuntimeError(f"未能从 {CARDS_JS} 解析到卡片数据")
@@ -53,10 +53,10 @@ def parse_cards():
 
 def build_tasks(cards, mode):
     tasks = []
-    for cid, name, sound in cards:
+    for cid, name, speech in cards:
         tasks.append((f"{cid}.mp3", name))
-        if sound:
-            tasks.append((f"intro_{cid}.mp3", f"{name}，{sound}"))
+        if speech:
+            tasks.append((f"intro_{cid}.mp3", speech))
         if mode == "full":
             tasks.append((f"find_{cid}.mp3", f"{name}在哪里呀？"))
             tasks.append((f"where_{cid}.mp3", f"{name}藏在哪一张呀？"))
