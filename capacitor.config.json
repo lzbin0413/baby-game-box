@@ -1,0 +1,9 @@
+{
+  "appId": "com.babygamebox.app",
+  "appName": "宝宝游戏盒",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FFF8EE"
+  }
+}

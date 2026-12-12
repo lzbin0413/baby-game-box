@@ -1,0 +1,203 @@
+.game-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 22px 22px;
+  background: radial-gradient(circle at 50% 0%, #F7FFFB 0%, #FFF8EE 65%, #FFEED6 100%);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.prompt-banner {
+  flex: 1;
+  text-align: center;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: #FFFFFF;
+  border: 3px solid #A8E6CF;
+  font-size: clamp(20px, 2.8vw, 28px);
+  font-weight: 900;
+  color: var(--text-main);
+  box-shadow: 0 6px 16px rgba(72, 199, 142, 0.14);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.14s ease;
+}
+
+.prompt-banner:active {
+  transform: scale(0.96);
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 8px;
+  min-height: 0;
+}
+
+.cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.2vw, 34px);
+  width: 100%;
+  max-width: 1120px;
+}
+
+.pic-card {
+  width: clamp(150px, 27vw, 240px);
+  height: clamp(185px, 33vw, 290px);
+  border-radius: 30px;
+  background: #FFFFFF;
+  border: 6px solid #FFFFFF;
+  box-shadow: var(--shadow-card);
+  padding: 16px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+}
+
+.cards-grid.count-2 .pic-card {
+  width: clamp(168px, 34vw, 276px);
+  height: clamp(210px, 42vw, 336px);
+}
+
+.cards-grid.count-4 .pic-card {
+  width: clamp(138px, 21vw, 212px);
+  height: clamp(172px, 26vw, 260px);
+}
+
+.cards-grid.count-6 .pic-card {
+  width: clamp(124px, 17vw, 186px);
+  height: clamp(154px, 22vw, 228px);
+}
+
+.pic-card:active {
+  transform: scale(0.94);
+}
+
+.pic-art {
+  width: 82%;
+  aspect-ratio: 1 / 1;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.pic-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pic-label {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 900;
+  color: var(--text-main);
+  letter-spacing: 2px;
+}
+
+.pic-card.is-correct {
+  border-color: #48C78E;
+  box-shadow: 0 0 0 9px rgba(72, 199, 142, 0.35), var(--shadow-card);
+  animation: joyPop 0.5s ease;
+}
+
+.pic-card.is-dimmed {
+  opacity: 0.48;
+  transform: scale(0.96);
+}
+
+.pic-card.is-wrong {
+  border-color: #FFD166;
+  box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.42), var(--shadow-card);
+  animation: softWiggle 0.42s ease;
+}
+
+@keyframes joyPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.11); }
+  100% { transform: scale(1.04); }
+}
+
+@keyframes softWiggle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-9px) rotate(-2deg); }
+  75% { transform: translateX(9px) rotate(2deg); }
+}
+
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 64px;
+}
+
+.bottom-bar.hidden {
+  display: none;
+}
+
+.big-next-btn {
+  padding: 14px 44px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #48C78E, #2FA871);
+  color: #FFF;
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 900;
+  box-shadow: 0 10px 20px rgba(47, 168, 113, 0.32);
+}
+
+.big-next-btn:active {
+  transform: scale(0.95);
+}
+
+.setting-group {
+  margin-bottom: 18px;
+}
+
+.setting-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-soft);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip-btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-warm);
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 800;
+  border: 2px solid transparent;
+}
+
+.chip-btn.active {
+  background: #48C78E;
+  color: #FFF;
+  border-color: #2FA871;
+}

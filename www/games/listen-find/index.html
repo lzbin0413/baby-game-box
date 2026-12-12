@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>听音找一找</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="promptBanner" class="prompt-banner" role="button" tabindex="0">🔊 准备开始啦…</div>
+
+      <button id="settingsBtn" class="hold-btn" type="button">
+        <span class="hold-label">⚙️ 设置</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <div id="cardsGrid" class="cards-grid"></div>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="nextBtn" class="big-next-btn" type="button">下一题 ▶</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">认知分类</span>
+        <div id="catChips" class="chip-row">
+          <button class="chip-btn" data-cat="all" type="button">混合</button>
+          <button class="chip-btn" data-cat="animals" type="button">动物</button>
+          <button class="chip-btn" data-cat="fruits" type="button">水果</button>
+          <button class="chip-btn" data-cat="colors" type="button">颜色</button>
+          <button class="chip-btn" data-cat="shapes" type="button">图形</button>
+          <button class="chip-btn" data-cat="vehicles" type="button">交通</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">每轮卡片数量（起步推荐 2 张）</span>
+        <div id="countChips" class="chip-row">
+          <button class="chip-btn" data-count="2" type="button">2 张</button>
+          <button class="chip-btn" data-count="3" type="button">3 张</button>
+          <button class="chip-btn" data-count="4" type="button">4 张</button>
+          <button class="chip-btn" data-count="6" type="button">6 张</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">切题节奏</span>
+        <div id="paceChips" class="chip-row">
+          <button class="chip-btn" data-auto="true" type="button">答对自动下一题（推荐）</button>
+          <button class="chip-btn" data-auto="false" type="button">手动点下一题</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">声音与换题</span>
+        <div class="chip-row">
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="newRoundBtn" class="chip-btn" type="button">立即换一题</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../shared/cards.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
