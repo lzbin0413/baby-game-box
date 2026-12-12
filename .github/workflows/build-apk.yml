@@ -55,6 +55,8 @@ jobs:
           cp android-overrides/MainActivity.java android/app/src/main/java/com/babygamebox/app/MainActivity.java
           cp android-overrides/UpdateFileProvider.java android/app/src/main/java/com/babygamebox/app/UpdateFileProvider.java
           python3 scripts/patch_android_manifest.py
+          # Maven Central 对 GitHub Actions 共享 IP 限流(429)，改走 Google 官方镜像
+          grep -rl "mavenCentral()" android --include="*.gradle" | xargs -r sed -i "s#mavenCentral()#maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }#g"
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             python3 scripts/sync_version.py "${GITHUB_REF_NAME}"
           else
