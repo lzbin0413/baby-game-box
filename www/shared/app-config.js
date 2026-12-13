@@ -3,11 +3,11 @@
 //   otaBaseUrl: 'https://cdn.example.com/baby-game-box/www/',
 //   apkBaseUrl: 'https://cdn.example.com/baby-game-box/releases/'
 window.APP_CONFIG = {
-  version: '2.9.2',
+  version: '2.9.3',
   otaBaseUrl: '',
   apkBaseUrl: '',
-  // 完整版激活码核销服务（Cloudflare Workers），部署后填入；留空 = 激活入口提示服务未开通
-  entitlementUrl: '',
+  // 完整版激活码核销服务（Cloudflare Workers），已部署
+  entitlementUrl: 'https://entitlement.ruchengedu.ggff.net',
   repo: 'lzbin0413/baby-game-box',
   apkAssetName: 'baby-game-box.apk'
 };
