@@ -1,9 +1,9 @@
 {
-  "version": "2.9.1",
+  "version": "2.9.2",
   "nativeVersion": "2.8.0",
-  "generatedAt": "2026-12-13T02:42:23Z",
-  "fileCount": 62,
-  "totalBytes": 703047,
+  "generatedAt": "2026-12-13T02:46:47Z",
+  "fileCount": 63,
+  "totalBytes": 717290,
   "files": {
     "core/game-shell.css": {
       "sha256": "76691dca7a5c62fa37887e04f79890c53b4373b058e4bcf9bb0fd50ed1573c92",
@@ -178,8 +178,8 @@
       "size": 6969
     },
     "index.html": {
-      "sha256": "176eccecc41fa6daf509bb1df7d63c9035bb0e2a241801a491dc5e9c528e6a5f",
-      "size": 44554
+      "sha256": "f89abcbe3e351fe12e6959838ed68511eb160f08e4b2fd28e065d1fc4ad92987",
+      "size": 50343
     },
     "plugins/capabilities/cap-camera-motion.js": {
       "sha256": "96e8b6496b4ca22c38a85267f4ab861d836b0201a515687d271f27ab98db065d",
@@ -200,6 +200,10 @@
     "plugins/capabilities/cap-paper-eye.js": {
       "sha256": "23d048a53badac1f1dd22f885921ecb85658dc5599d98233a3acbe656398c732",
       "size": 3861
+    },
+    "plugins/capabilities/cap-parent-voice.js": {
+      "sha256": "38e072cfff3e8978c13fab1fb6b59bf07aa22522a4ddc866832cfa2738aa64fb",
+      "size": 8454
     },
     "plugins/packs/pack-advanced-nature.js": {
       "sha256": "9a7bfe5bf2c0db951b1be4441195d91d5437c4d774c5735ce201774fe00b65fd",
@@ -238,7 +242,7 @@
       "size": 1069
     },
     "shared/app-config.js": {
-      "sha256": "20e13963027e3f0d7c90ad677d9fdb0382db6c7f175da200f97bd0111d776ab2",
+      "sha256": "ee6f0fcebf0663f38692b3582b003b9bb0c3a8a55ea30339fbcd5181eb08a4f6",
       "size": 514
     },
     "shared/cards.js": {

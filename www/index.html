@@ -384,6 +384,72 @@
       color: #FFF;
     }
 
+    .voice-slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .voice-slot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #EFE0CC;
+    }
+
+    .voice-slot-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .voice-slot-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .voice-slot-sample {
+      font-size: 11px;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .voice-slot-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .v-mini-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #FFF3E0;
+      color: #8D5524;
+    }
+
+    .v-mini-btn.is-rec {
+      background: #FF5252;
+      color: #FFFFFF;
+    }
+
+    .v-mini-btn.is-play {
+      background: #E8F9F0;
+      color: #1F7A52;
+    }
+
     .version-bar {
       margin-top: 12px;
       padding: 10px 14px;
@@ -613,17 +679,22 @@
         <div id="lobbyPackChips" class="mini-chip-row"></div>
       </div>
 
-      <!-- 5. 语音包插件 -->
+      <!-- 5. 语音播报与爸妈录音 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>🎙️ 语音播报</span>
-          <span class="plugin-section-sub">离线高清语音</span>
+          <span>🎙️ 语音播报与爸妈录音</span>
+          <span id="parentVoiceCountBadge" class="plugin-section-sub">已录 0 条</span>
         </div>
         <div id="voicePackChips" class="mini-chip-row"></div>
+        <div id="parentVoiceList" class="voice-slot-list"></div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span id="parentVoiceHint" class="age-desc-tip" style="margin-top:0;">点「录音」说一句（最多5秒），游戏里会自动用爸妈声音播报。</span>
+          <button id="clearParentVoicesBtn" class="mini-chip" type="button" style="font-size:12px;">全部恢复默认</button>
+        </div>
       </div>
 
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v2.9.1</span>
+        <span id="currentVersionLabel">当前版本：v2.9.2</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -670,6 +741,7 @@
   <script src="./plugins/capabilities/cap-paper-eye.js"></script>
   <script src="./plugins/capabilities/cap-eye-care.js"></script>
   <script src="./plugins/capabilities/cap-flower-rewards.js"></script>
+  <script src="./plugins/capabilities/cap-parent-voice.js"></script>
   <script src="./plugins/capabilities/cap-camera-motion.js"></script>
   <!-- 语音包插件 -->
   <script src="./plugins/voices/voice-default.js"></script>
@@ -820,6 +892,11 @@
     const lobbyPackChips = document.getElementById('lobbyPackChips');
     const lobbyPackSummary = document.getElementById('lobbyPackSummary');
     const voicePackChips = document.getElementById('voicePackChips');
+    const parentVoiceCountBadge = document.getElementById('parentVoiceCountBadge');
+    const parentVoiceList = document.getElementById('parentVoiceList');
+    const parentVoiceHint = document.getElementById('parentVoiceHint');
+    const clearParentVoicesBtn = document.getElementById('clearParentVoicesBtn');
+    let recordingSlotKey = null;
 
     const updateBadgeBtn = document.getElementById('updateBadgeBtn');
     const updateBadgeText = document.getElementById('updateBadgeText');
@@ -835,6 +912,92 @@
     const startDownloadBtn = document.getElementById('startDownloadBtn');
 
     currentVersionLabel.textContent = '当前版本：v' + AppUpdater.getCurrentVersion();
+
+    function renderParentVoiceStudio() {
+      const pvCap = BabyBox.getCapability('parent-voice');
+      if (!pvCap || !parentVoiceList) return;
+      const recordedCount = pvCap.getRecordedCount();
+      if (parentVoiceCountBadge) {
+        parentVoiceCountBadge.textContent = recordedCount > 0 ? `已录 ${recordedCount} 条` : '默认女声';
+      }
+      parentVoiceList.innerHTML = '';
+      pvCap.slots.forEach((slot) => {
+        const hasRec = !!pvCap.getRecording(slot.key);
+        const isRecNow = recordingSlotKey === slot.key;
+        const row = document.createElement('div');
+        row.className = 'voice-slot-item';
+        row.innerHTML = `
+          <div class="voice-slot-info">
+            <span class="voice-slot-name">${slot.label}${hasRec ? ' · ❤️ 爸妈声' : ''}</span>
+            <span class="voice-slot-sample">参考：“${slot.sampleText}”</span>
+          </div>
+          <div class="voice-slot-actions">
+            <button type="button" class="v-mini-btn rec-btn${isRecNow ? ' is-rec' : ''}">${isRecNow ? '⏹ 完成' : (hasRec ? '重录' : '🎤 录音')}</button>
+            ${hasRec ? '<button type="button" class="v-mini-btn is-play play-btn">▶ 听</button><button type="button" class="v-mini-btn del-btn">删</button>' : ''}
+          </div>
+        `;
+
+        const recBtn = row.querySelector('.rec-btn');
+        recBtn.addEventListener('click', () => {
+          if (recordingSlotKey === slot.key) {
+            pvCap.stopRecording();
+            recordingSlotKey = null;
+            renderParentVoiceStudio();
+            return;
+          }
+          pvCap.startRecording(slot.key, {
+            onStart: () => {
+              recordingSlotKey = slot.key;
+              if (parentVoiceHint) parentVoiceHint.textContent = `正在录「${slot.label}」（最多5秒），说完点「完成」…`;
+              renderParentVoiceStudio();
+            },
+            onSaved: () => {
+              recordingSlotKey = null;
+              if (parentVoiceHint) parentVoiceHint.textContent = `已保存「${slot.label}」的爸妈录音！`;
+              ToddlerGuard.showToast(`已保存「${slot.label}」录音`);
+              renderParentVoiceStudio();
+            },
+            onError: (msg) => {
+              recordingSlotKey = null;
+              if (parentVoiceHint) parentVoiceHint.textContent = msg;
+              ToddlerGuard.showToast(msg);
+              renderParentVoiceStudio();
+            }
+          });
+        });
+
+        const playBtn = row.querySelector('.play-btn');
+        if (playBtn) {
+          playBtn.addEventListener('click', () => {
+            pvCap.playPreview(slot.key);
+          });
+        }
+
+        const delBtn = row.querySelector('.del-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            pvCap.deleteRecording(slot.key);
+            ToddlerGuard.showToast(`已恢复「${slot.label}」默认语音`);
+            renderParentVoiceStudio();
+          });
+        }
+
+        parentVoiceList.appendChild(row);
+      });
+    }
+
+    if (clearParentVoicesBtn) {
+      clearParentVoicesBtn.addEventListener('click', () => {
+        const pvCap = BabyBox.getCapability('parent-voice');
+        if (!pvCap) return;
+        pvCap.stopRecording();
+        recordingSlotKey = null;
+        pvCap.clearAllRecordings();
+        if (parentVoiceHint) parentVoiceHint.textContent = '已全部恢复默认语音播报';
+        ToddlerGuard.showToast('已恢复默认语音');
+        renderParentVoiceStudio();
+      });
+    }
 
     function renderPluginControls() {
       // 1. 年龄档位
@@ -988,7 +1151,8 @@
       });
       lobbyPackSummary.textContent = `当前启用 ${BabyBox.getCards().length} 张 / 共 ${BabyBox.getCards({ respectEnabledPacks: false }).length} 张`;
 
-      // 5. 语音包插件
+      // 5. 语音包与爸妈录音
+      renderParentVoiceStudio();
       voicePackChips.innerHTML = '';
       const activeVp = BabyBox.getActiveVoicePack();
       BabyBox.getVoicePacks().forEach((vp) => {
