@@ -1,9 +1,9 @@
 {
-  "version": "2.8.1",
+  "version": "2.9.1",
   "nativeVersion": "2.8.0",
-  "generatedAt": "2026-12-13T02:36:14Z",
-  "fileCount": 58,
-  "totalBytes": 661643,
+  "generatedAt": "2026-12-13T02:42:23Z",
+  "fileCount": 62,
+  "totalBytes": 703047,
   "files": {
     "core/game-shell.css": {
       "sha256": "76691dca7a5c62fa37887e04f79890c53b4373b058e4bcf9bb0fd50ed1573c92",
@@ -12,6 +12,22 @@
     "core/harness.js": {
       "sha256": "a5baaf5782631afd53b8a58467db860de2f3404ad1d0e3638d8908da7350ae83",
       "size": 26989
+    },
+    "games/count-compare/game.js": {
+      "sha256": "b13b6baaf5f94e3d451ebeada37d9190542f6ddfdaf8789bff41cdafa16c6d2a",
+      "size": 25757
+    },
+    "games/count-compare/index.html": {
+      "sha256": "4b078cb9a856eab13f30d2ca6bf75f21fc0b6c7c8951a92d77b116793b1b0bd5",
+      "size": 5965
+    },
+    "games/count-compare/manifest.js": {
+      "sha256": "7596103a65b9f348e8c989587aa1a6ae054833b14fc9a8e8d729e77f8d115702",
+      "size": 1449
+    },
+    "games/count-compare/style.css": {
+      "sha256": "9bc0bacb0a63edca90305a1ff5c39b317394085b912f545984ba32dd75d90403",
+      "size": 6977
     },
     "games/drum-freeze/game.js": {
       "sha256": "0a1a4a7670dbbbca70c1f9f96da9b8680ebac177a95d21c76f178f963323d587",
@@ -162,8 +178,8 @@
       "size": 6969
     },
     "index.html": {
-      "sha256": "0156a84646f1fea6557b779f5d6b6cfa079596c4655a584cc585cd7f4d273864",
-      "size": 43298
+      "sha256": "176eccecc41fa6daf509bb1df7d63c9035bb0e2a241801a491dc5e9c528e6a5f",
+      "size": 44554
     },
     "plugins/capabilities/cap-camera-motion.js": {
       "sha256": "96e8b6496b4ca22c38a85267f4ab861d836b0201a515687d271f27ab98db065d",
@@ -222,7 +238,7 @@
       "size": 1069
     },
     "shared/app-config.js": {
-      "sha256": "d1d60eed6a18ea7062b581e5d69479c4b3d09449bce5af142e9db3652909777e",
+      "sha256": "20e13963027e3f0d7c90ad677d9fdb0382db6c7f175da200f97bd0111d776ab2",
       "size": 514
     },
     "shared/cards.js": {

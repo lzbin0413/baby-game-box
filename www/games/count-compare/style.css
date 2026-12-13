@@ -1,0 +1,340 @@
+/**
+ * 小碗数数乐 · 3岁数感与比较启蒙样式
+ */
+.count-shell {
+  background: linear-gradient(180deg, #FFFBF2 0%, #FFF1DC 60%, #FFE4C2 100%);
+}
+
+.count-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.mode-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-stage.hidden {
+  display: none;
+}
+
+/* ==================== 模式 1：按数喂食 ==================== */
+.feed-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 44px);
+  width: 100%;
+  max-width: 900px;
+  padding: 8px 14px;
+}
+
+.animal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 4px solid #FFD8A8;
+  box-shadow: 0 10px 22px rgba(138, 97, 56, 0.12);
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+}
+
+.animal-card.is-happy {
+  border-color: #48C78E;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 8px rgba(72, 199, 142, 0.28);
+}
+
+.animal-svg-box {
+  width: clamp(92px, 16vh, 134px);
+  height: clamp(92px, 16vh, 134px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.animal-svg-box svg {
+  width: 96%;
+  height: 96%;
+}
+
+.animal-need-badge {
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: #FF9F43;
+  color: #FFFFFF;
+  font-size: clamp(15px, 2vw, 20px);
+  font-weight: 900;
+}
+
+.bowl-zone {
+  flex: 1;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bowl-items {
+  min-height: clamp(86px, 15vh, 122px);
+  width: 92%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px 2px;
+}
+
+.bowl-food-item {
+  width: clamp(54px, 8vw, 76px);
+  height: clamp(54px, 8vw, 76px);
+  animation: foodDropIn 0.32s cubic-bezier(.34,1.56,.64,1);
+}
+
+.bowl-food-item svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes foodDropIn {
+  0% { transform: translateY(-28px) scale(0.6); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.bowl-rim {
+  width: 100%;
+  height: clamp(54px, 9vh, 72px);
+  border-radius: 14px 14px 48px 48px;
+  background: linear-gradient(180deg, #FFD54F 0%, #F9A825 100%);
+  border: 5px solid #FFFFFF;
+  box-shadow: 0 12px 24px rgba(180, 110, 20, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bowl-count-pill {
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #8D5524;
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 900;
+}
+
+.food-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.4vw, 24px);
+  width: 100%;
+  max-width: 920px;
+  padding: 12px 16px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 3px solid #FFE0B2;
+}
+
+.food-btn {
+  width: clamp(82px, 13vw, 116px);
+  height: clamp(82px, 13vw, 116px);
+  border-radius: 24px;
+  background: #FFFFFF;
+  border: 4px solid #FFE2BE;
+  box-shadow: 0 8px 18px rgba(138, 97, 56, 0.14);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s cubic-bezier(.34,1.56,.64,1), opacity 0.2s ease;
+}
+
+.food-btn:active {
+  transform: scale(0.9);
+}
+
+.food-btn.is-picked {
+  opacity: 0.2;
+  pointer-events: none;
+  transform: scale(0.84);
+}
+
+.food-btn svg {
+  width: 94%;
+  height: 94%;
+}
+
+/* ==================== 模式 2：大小/高矮/长短/多少比较 ==================== */
+.compare-cards-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 56px);
+  width: 100%;
+  max-width: 940px;
+}
+
+.compare-card {
+  width: clamp(180px, 34vw, 310px);
+  height: clamp(190px, 44vh, 300px);
+  border-radius: 34px;
+  background: #FFFFFF;
+  border: 6px solid #FFE0B2;
+  box-shadow: 0 14px 28px rgba(138, 97, 56, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  gap: 8px;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.compare-card:active {
+  transform: scale(0.95);
+}
+
+.compare-card.is-correct {
+  border-color: #48C78E;
+  box-shadow: 0 0 0 9px rgba(72, 199, 142, 0.34), 0 16px 32px rgba(47, 168, 113, 0.22);
+  transform: scale(1.05);
+}
+
+.compare-card.is-wrong {
+  border-color: #FFD166;
+  animation: countShake 0.4s ease;
+}
+
+@keyframes countShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px) rotate(-2deg); }
+  75% { transform: translateX(8px) rotate(2deg); }
+}
+
+.compare-card svg {
+  width: 88%;
+  height: 82%;
+}
+
+.compare-sub-tag {
+  font-size: 16px;
+  font-weight: 900;
+  color: #7D5836;
+}
+
+/* ==================== 模式 3：数实物找数字 ==================== */
+.plate-stage {
+  width: min(680px, 92vw);
+  min-height: clamp(150px, 32vh, 224px);
+  border-radius: 36px;
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFF8EC 78%, #FFEBD0 100%);
+  border: 6px solid #FFFFFF;
+  box-shadow: 0 12px 26px rgba(138, 97, 56, 0.15), inset 0 0 16px rgba(255, 183, 77, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 22px;
+}
+
+.plate-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.5vw, 24px);
+}
+
+.plate-item-btn {
+  width: clamp(68px, 11vw, 96px);
+  height: clamp(68px, 11vw, 96px);
+  border-radius: 20px;
+  background: transparent;
+  padding: 4px;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+}
+
+.plate-item-btn:active,
+.plate-item-btn.is-counted {
+  transform: scale(1.16);
+}
+
+.plate-item-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.num-choices-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3.6vw, 34px);
+  padding-bottom: 6px;
+}
+
+.num-card {
+  width: clamp(106px, 17vw, 152px);
+  height: clamp(120px, 21vh, 168px);
+  border-radius: 28px;
+  background: #FFFFFF;
+  border: 5px solid #FFD8A8;
+  box-shadow: 0 12px 24px rgba(138, 97, 56, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease;
+}
+
+.num-card:active {
+  transform: scale(0.93);
+}
+
+.num-card.is-correct {
+  border-color: #48C78E;
+  background: #E8F9F0;
+  box-shadow: 0 0 0 8px rgba(72, 199, 142, 0.34);
+}
+
+.num-card.is-wrong {
+  border-color: #FFD166;
+  animation: countShake 0.4s ease;
+}
+
+.num-big {
+  font-size: clamp(42px, 6vw, 62px);
+  font-weight: 900;
+  line-height: 1;
+  color: #E67E22;
+}
+
+.num-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.num-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #48C78E;
+}

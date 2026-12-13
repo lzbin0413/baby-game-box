@@ -3,7 +3,7 @@
 //   otaBaseUrl: 'https://cdn.example.com/baby-game-box/www/',
 //   apkBaseUrl: 'https://cdn.example.com/baby-game-box/releases/'
 window.APP_CONFIG = {
-  version: '2.8.1',
+  version: '2.9.1',
   otaBaseUrl: '',
   apkBaseUrl: '',
   repo: 'lzbin0413/baby-game-box',

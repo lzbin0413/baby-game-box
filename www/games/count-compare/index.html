@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小碗数数乐</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell count-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">点一点食物，给小动物数着喂吧！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar">
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="feed" type="button">🥕 按数喂食</button>
+        <button class="q-chip" data-mode="compare" type="button">🔍 大小高矮比一比</button>
+        <button class="q-chip" data-mode="match" type="button">🔢 数一数找数字</button>
+      </div>
+      <div id="quickMaxDivider" class="quick-divider"></div>
+      <div id="quickMaxRow" class="quick-group">
+        <button class="q-chip" data-max="3" type="button">1~3 (入门)</button>
+        <button class="q-chip" data-max="5" type="button">1~5 (3岁推荐)</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <main class="count-stage">
+      <!-- 模式 1：按数喂小动物 -->
+      <section id="feedStage" class="mode-stage">
+        <div class="feed-top">
+          <div id="animalCard" class="animal-card">
+            <div id="animalSvgBox" class="animal-svg-box"></div>
+            <div id="animalNeedBadge" class="animal-need-badge">想吃 3 个</div>
+          </div>
+
+          <div class="bowl-zone">
+            <div id="bowlItems" class="bowl-items" aria-live="polite"></div>
+            <div class="bowl-rim">
+              <span id="bowlCountPill" class="bowl-count-pill">碗里有 0 个</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="foodTray" class="food-tray"></div>
+      </section>
+
+      <!-- 模式 2：大小 / 高矮 / 长短 / 多少 直观比较 -->
+      <section id="compareStage" class="mode-stage hidden">
+        <div id="compareCardsRow" class="compare-cards-row"></div>
+      </section>
+
+      <!-- 模式 3：数实物找数字朋友 -->
+      <section id="matchStage" class="mode-stage hidden">
+        <div id="plateStage" class="plate-stage" aria-live="polite">
+          <div id="plateItems" class="plate-items"></div>
+        </div>
+        <div id="numChoicesRow" class="num-choices-row"></div>
+      </section>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="nextBtn" class="big-action-btn green" type="button">下一题 🎉</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">小碗数数乐 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">数感启蒙模式</span>
+        <div id="modeChips" class="chip-row">
+          <button class="chip-btn" data-mode="feed" type="button">🥕 按数喂小动物（1~5按数取物，3岁最爱）</button>
+          <button class="chip-btn" data-mode="compare" type="button">🔍 直观比一比（大小/高矮/长短/多少）</button>
+          <button class="chip-btn" data-mode="match" type="button">🔢 数一数找数字（实物对应数字点卡）</button>
+        </div>
+      </div>
+
+      <div id="maxSettingGroup" class="setting-group">
+        <span class="setting-label">点数范围</span>
+        <div id="maxChips" class="chip-row">
+          <button class="chip-btn" data-max="3" type="button">1 ~ 3（2.5~3岁入门）</button>
+          <button class="chip-btn" data-max="5" type="button">1 ~ 5（3~4岁标准）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">切题与声音</span>
+        <div class="chip-row">
+          <button id="autoNextToggleBtn" class="chip-btn active" type="button">答对自动下一题：开</button>
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心底座与能力插件 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
