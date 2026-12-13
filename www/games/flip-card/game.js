@@ -2,8 +2,9 @@
   ToddlerGuard.init();
   SoundEngine.setAudioBase('../../audio/');
 
-  const STORAGE_KEY = 'baby_flip_card_settings_v5';
-  const VALID_MODES = ['find', 'free', 'strict'];
+  const STORAGE_KEY = 'baby_flip_card_settings_v6';
+  const LEGACY_STORAGE_KEY = 'baby_flip_card_settings_v5';
+  const VALID_MODES = ['strict', 'free', 'find'];
   const CN_NUM = ['一', '二', '三', '四', '五', '六'];
 
   // 8 套纯抽象色彩 + 几何底纹卡背（无具象图案，绝不与正面图片混淆，每轮同桌绝不重样）
@@ -21,7 +22,7 @@
   const SPARK_COLORS = ['#FF9F43', '#48C78E', '#FF7B7B', '#FFD54F', '#54A0FF', '#F48FB1'];
 
   const state = {
-    mode: 'find',          // find（听音找藏图）| free（自由翻猜）| strict（按顺序猜）
+    mode: 'strict',        // strict（按顺序猜，默认）| free（自由翻猜）| find（听音找藏图）
     category: 'all',
     count: 3,              // 默认 3 张，顶部快捷栏一键切 2~6 张
     muted: false,
@@ -55,15 +56,25 @@
     return id;
   }
 
-  // 读取家长偏好
+  // 读取家长偏好（从 v5 迁移时保留分类/数量/音量设置，默认切为「按顺序猜」）
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    if (VALID_MODES.includes(saved.mode)) state.mode = saved.mode;
-    if (saved.category) state.category = saved.category;
-    if (saved.count >= 2 && saved.count <= 6) state.count = saved.count;
-    if (typeof saved.muted === 'boolean') state.muted = saved.muted;
-    if (typeof saved.fullSpeech === 'boolean') state.fullSpeech = saved.fullSpeech;
-    if (typeof saved.showQuickBar === 'boolean') state.showQuickBar = saved.showQuickBar;
+    const rawV6 = localStorage.getItem(STORAGE_KEY);
+    if (rawV6) {
+      const saved = JSON.parse(rawV6);
+      if (VALID_MODES.includes(saved.mode)) state.mode = saved.mode;
+      if (saved.category) state.category = saved.category;
+      if (saved.count >= 2 && saved.count <= 6) state.count = saved.count;
+      if (typeof saved.muted === 'boolean') state.muted = saved.muted;
+      if (typeof saved.fullSpeech === 'boolean') state.fullSpeech = saved.fullSpeech;
+      if (typeof saved.showQuickBar === 'boolean') state.showQuickBar = saved.showQuickBar;
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
+      if (legacy.category) state.category = legacy.category;
+      if (legacy.count >= 2 && legacy.count <= 6) state.count = legacy.count;
+      if (typeof legacy.muted === 'boolean') state.muted = legacy.muted;
+      if (typeof legacy.fullSpeech === 'boolean') state.fullSpeech = legacy.fullSpeech;
+      if (typeof legacy.showQuickBar === 'boolean') state.showQuickBar = legacy.showQuickBar;
+    }
   } catch (_) {}
 
   SoundEngine.setMuted(state.muted);
@@ -166,7 +177,20 @@
     quickVoiceBtn.textContent = state.muted ? '🔇' : '🔊';
     quickVoiceBtn.classList.toggle('is-muted', state.muted);
 
-    document.querySelectorAll('#quickCatRow .q-chip').forEach((btn) => {
+    document.querySelectorAll('#quickModeRow .q-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    });
+    document.querySelectorAll('#quickModeRow .q-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SoundEngine.playPop();
+      state.mode = btn.dataset.mode;
+      saveSettings();
+      renderSettingsUI();
+      startNewRound();
+    });
+  });
+
+  document.querySelectorAll('#quickCatRow .q-chip').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.cat === state.category);
     });
     document.querySelectorAll('#quickCountRow .q-chip').forEach((btn) => {
@@ -210,7 +234,7 @@
       slot.className = 'card-slot';
       slot.dataset.index = String(idx);
       slot.innerHTML = `
-        <div class="next-badge">先猜这张 👇</div>
+        <div class="next-badge">猜猜这张 👇</div>
         <div class="card-3d">
           <div class="card-inner">
             <div class="card-face card-front" style="background:${card.bg}">
@@ -371,8 +395,8 @@
         SoundEngine.playGentleRemind();
         triggerAnim(slot, 'shake');
         const cn = CN_NUM[state.nextIndex] || (state.nextIndex + 1);
-        updateBanner(`先猜第 ${state.nextIndex + 1} 张哦！`, false);
-        SoundEngine.speak(`先猜第${cn}张哦`, `order_${state.nextIndex + 1}.mp3`);
+        updateBanner(`从第 ${state.nextIndex + 1} 张开始猜哦！`, false);
+        SoundEngine.speak(`从第${cn}张开始猜哦`, `order_${state.nextIndex + 1}.mp3`);
         return;
       }
 
@@ -467,11 +491,11 @@
         state.findPointer = 0;
         announceFindTarget(true);
       } else if (state.mode === 'strict') {
-        updateBanner('先猜第 1 张是什么？', false);
+        updateBanner('猜猜第 1 张是什么？', false);
         syncTargetHighlight();
-        SoundEngine.speak('翻好啦，先猜第一张', 'flip_strict.mp3');
+        SoundEngine.speak('翻好啦，猜猜第一张是什么', 'flip_strict.mp3');
       } else {
-        updateBanner('想先猜哪张就点哪张！', false);
+        updateBanner('想猜哪张就点哪张！', false);
         SoundEngine.speak('翻好啦，猜猜看', 'flip_free.mp3');
       }
     }, slots.length * 140 + 400);

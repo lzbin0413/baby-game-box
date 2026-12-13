@@ -29,8 +29,14 @@
       </div>
     </header>
 
-    <!-- 轻量快捷状态栏（未上宝宝锁时可直接点切分类/张数，方便家长随时调） -->
+    <!-- 轻量快捷状态栏（未上宝宝锁时可直接点切模式/分类/张数，方便家长随时调） -->
     <div id="quickBar" class="quick-bar">
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="strict" type="button">按顺序猜</button>
+        <button class="q-chip" data-mode="free" type="button">自由翻猜</button>
+        <button class="q-chip" data-mode="find" type="button">听音找图</button>
+      </div>
+      <div class="quick-divider"></div>
       <div id="quickCatRow" class="quick-group">
         <button class="q-chip" data-cat="all" type="button">混合</button>
         <button class="q-chip" data-cat="animals" type="button">动物</button>
@@ -73,9 +79,9 @@
       <div class="setting-group">
         <span class="setting-label">玩法模式</span>
         <div id="modeChips" class="chip-row">
-          <button class="chip-btn" data-mode="find" type="button">听音找藏图（推荐）</button>
+          <button class="chip-btn" data-mode="strict" type="button">按顺序猜（推荐）</button>
           <button class="chip-btn" data-mode="free" type="button">自由翻猜（亲子口头猜）</button>
-          <button class="chip-btn" data-mode="strict" type="button">按顺序猜（进阶）</button>
+          <button class="chip-btn" data-mode="find" type="button">听音找藏图（自主点选）</button>
         </div>
       </div>
 
