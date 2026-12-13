@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>甲骨寻宝记</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell oracle-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">看看石碑上的图画，找出藏在甲骨里的汉字吧！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar">
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="pic2oracle" type="button">🖼️ 一阶·看画寻甲骨</button>
+        <button class="q-chip" data-mode="char2oracle" type="button">✍️ 二阶·认楷书寻甲骨</button>
+        <button class="q-chip" data-mode="museum" type="button">🏛️ 汉字演变馆</button>
+      </div>
+      <div id="quickCountDivider" class="quick-divider"></div>
+      <div id="quickCountRow" class="quick-group">
+        <button class="q-chip" data-count="2" type="button">2选1</button>
+        <button class="q-chip" data-count="3" type="button">3选1</button>
+        <button class="q-chip" data-count="4" type="button">4选1</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <main class="oracle-stage">
+      <!-- 答题演变主台（一阶/二阶） -->
+      <div id="quizStage" class="quiz-stage">
+        <div id="evolutionRibbon" class="evolution-ribbon" aria-live="polite">
+          <div class="evo-box">
+            <div id="evoPicBox" class="evo-tile"></div>
+            <span class="evo-lbl">自然图画</span>
+          </div>
+          <span class="evo-arrow">➜</span>
+          <div class="evo-box">
+            <div id="evoOracleBox" class="evo-tile is-shell">?</div>
+            <span class="evo-lbl">古代甲骨文</span>
+          </div>
+          <span class="evo-arrow">➜</span>
+          <div class="evo-box">
+            <div id="evoModernBox" class="evo-tile is-hanzi">?</div>
+            <span id="evoPinyinLbl" class="evo-lbl">现代汉字</span>
+          </div>
+        </div>
+
+        <div id="oracleChoicesRow" class="cards-row oracle-choices"></div>
+      </div>
+
+      <!-- 汉字演变馆（自由点看全部12个象形字） -->
+      <div id="museumStage" class="museum-stage hidden">
+        <div id="museumGrid" class="museum-grid"></div>
+      </div>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="nextBtn" class="big-action-btn green" type="button">探索下一个字 🐢</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">甲骨寻宝记 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">探索模式</span>
+        <div id="modeChips" class="chip-row">
+          <button class="chip-btn" data-mode="pic2oracle" type="button">🖼️ 一阶 · 看图画找甲骨文（3~4岁推荐）</button>
+          <button class="chip-btn" data-mode="char2oracle" type="button">✍️ 二阶 · 看楷书找甲骨文（4~6岁识字进阶）</button>
+          <button class="chip-btn" data-mode="museum" type="button">🏛️ 汉字演变馆（自由点击欣赏三态演变）</button>
+        </div>
+      </div>
+
+      <div id="countSettingGroup" class="setting-group">
+        <span class="setting-label">龟甲石片数量</span>
+        <div id="countChips" class="chip-row">
+          <button class="chip-btn" data-count="2" type="button">2 选 1</button>
+          <button class="chip-btn" data-count="3" type="button">3 选 1</button>
+          <button class="chip-btn" data-count="4" type="button">4 选 1</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">切题与声音</span>
+        <div class="chip-row">
+          <button id="autoNextToggleBtn" class="chip-btn active" type="button">演变讲完自动下一题：开</button>
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心底座与象形字内容包 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
+  <script src="../../plugins/packs/pack-oracle-chars.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

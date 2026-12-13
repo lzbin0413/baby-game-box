@@ -9,6 +9,7 @@
     title: '五音小乐师',
     subtitle: '编钟古筝五音 · 听声仿敲练乐感',
     age: '2~5岁',
+    minAge: 2,
     entry: './games/pentatonic-music/index.html',
     tier: 'free',
     permissions: ['audio'],

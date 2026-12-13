@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>四季小院排排队</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell story-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">按「先 → 再 → 最后」的顺序，把小故事排好吧！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar">
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="guided" type="button">🌱 引导排序（3岁）</button>
+        <button class="q-chip" data-mode="free" type="button">📜 自由排卷轴（4~5岁）</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickThemeRow" class="quick-group">
+        <button class="q-chip" data-theme="all" type="button">全部故事</button>
+        <button class="q-chip" data-theme="nature" type="button">四季自然</button>
+        <button class="q-chip" data-theme="life" type="button">生活好习惯</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <main class="story-stage">
+      <!-- 故事卷轴标题 -->
+      <div class="story-title-bar">
+        <span id="storyTitleBadge" class="story-title-badge">🌸 小花成长记</span>
+      </div>
+
+      <!-- 上方国风三连画卷轴槽位：① 先 -> ② 再 -> ③ 最后 -->
+      <div id="scrollSlotsRow" class="scroll-slots-row" aria-live="polite"></div>
+
+      <!-- 下方乱序待排故事卡 -->
+      <div id="storyTrayRow" class="cards-row story-tray-row"></div>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="replayStoryBtn" class="sub-action-btn" type="button">🔊 再听一遍故事</button>
+      <button id="nextStoryBtn" class="big-action-btn green" type="button">下一个小故事 📜</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">四季小院排排队 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">排序难度</span>
+        <div id="modeChips" class="chip-row">
+          <button class="chip-btn" data-mode="guided" type="button">🌱 引导排序（按先→再→最后逐步填，3岁推荐）</button>
+          <button class="chip-btn" data-mode="free" type="button">📜 自由排卷轴（任意拖拽三格再揭晓，4~5岁进阶）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">故事主题</span>
+        <div id="themeChips" class="chip-row">
+          <button class="chip-btn" data-theme="all" type="button">全部 8 个小故事</button>
+          <button class="chip-btn" data-theme="nature" type="button">四季与自然生长</button>
+          <button class="chip-btn" data-theme="life" type="button">日常好习惯与手工</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">声音与防误触</span>
+        <div class="chip-row">
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+          <button id="newStoryBtn" class="chip-btn" type="button">立即换一个故事</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心底座与能力插件 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@
     title: '多宝阁分一分',
     subtitle: '归类整理 · 摇铃变规则 · 灵活小大脑',
     age: '2.5~5岁',
+    minAge: 3,
     entry: './games/treasure-sort/index.html',
     tier: 'free',
     permissions: ['audio'],

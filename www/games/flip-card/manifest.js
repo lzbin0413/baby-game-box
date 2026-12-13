@@ -9,6 +9,7 @@
     title: '宝宝翻翻乐',
     subtitle: '顺序翻猜 · 移动盯牌 · 专注力启蒙',
     age: '2~4岁',
+    minAge: 2,
     entry: './games/flip-card/index.html',
     tier: 'free',
     permissions: ['audio'],

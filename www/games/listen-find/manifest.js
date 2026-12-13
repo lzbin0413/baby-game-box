@@ -9,6 +9,7 @@
     title: '听音找一找',
     subtitle: '听名认物 · 用途猜谜 · 卡片互动反应',
     age: '2~5岁',
+    minAge: 2,
     entry: './games/listen-find/index.html',
     tier: 'free',
     permissions: ['audio'],

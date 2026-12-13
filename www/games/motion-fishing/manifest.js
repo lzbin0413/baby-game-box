@@ -9,6 +9,7 @@
     title: '体感小渔夫',
     subtitle: '挥手移鱼钩 · 抬手钓大鱼 · 护眼动起来',
     age: '2.5~5岁',
+    minAge: 3,
     entry: './games/motion-fishing/index.html',
     tier: 'free',
     permissions: ['audio', 'camera'],

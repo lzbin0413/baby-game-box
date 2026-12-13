@@ -1,0 +1,200 @@
+/**
+ * 四季小院排排队 · 国风连环画卷轴排序样式
+ */
+.story-shell {
+  background: linear-gradient(180deg, #FBF9F1 0%, #F1F6E8 58%, #E3EED6 100%);
+}
+
+.story-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px;
+}
+
+.story-title-bar {
+  flex-shrink: 0;
+}
+
+.story-title-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: #FFFDF8;
+  border: 2.5px solid #A5D6A7;
+  color: #2E7D32;
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.12);
+}
+
+/* 三连画卷轴槽位 */
+.scroll-slots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+  width: 100%;
+  max-width: 920px;
+  padding: 14px 18px 12px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF7 0%, #F9F1DF 100%);
+  border: 5px solid #C67D3B;
+  box-shadow: inset 0 4px 12px rgba(141, 85, 36, 0.12), 0 10px 24px rgba(109, 67, 39, 0.14);
+}
+
+.scroll-arrow {
+  font-size: clamp(20px, 2.8vw, 30px);
+  font-weight: 900;
+  color: #D4883A;
+  flex-shrink: 0;
+}
+
+.scroll-slot {
+  flex: 1;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.scroll-slot-box {
+  width: clamp(106px, 16vw, 162px);
+  height: clamp(114px, 18vh, 168px);
+  border-radius: 22px;
+  border: 3.5px dashed #D4883A;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6%;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scroll-slot-box.is-target {
+  border-color: #FF9F43;
+  background: #FFF9EC;
+  box-shadow: 0 0 0 6px rgba(255, 183, 77, 0.34);
+}
+
+.scroll-slot-box.is-hot {
+  border-color: #48C78E;
+  transform: scale(1.05);
+  box-shadow: 0 0 0 7px rgba(72, 199, 142, 0.3);
+}
+
+.scroll-slot-box.is-filled {
+  border-style: solid;
+  border-color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(109, 67, 39, 0.14);
+}
+
+.scroll-slot-box.is-narrating {
+  border-style: solid;
+  border-color: #48C78E;
+  box-shadow: 0 0 0 8px rgba(72, 199, 142, 0.4), 0 12px 24px rgba(47, 168, 113, 0.22);
+  transform: scale(1.08);
+}
+
+.scroll-slot-box.is-wrong {
+  border-color: #FF7043;
+  animation: slotShake 0.4s ease;
+}
+
+@keyframes slotShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+.scroll-slot-box svg {
+  width: 94%;
+  height: 94%;
+}
+
+.slot-num-hint {
+  font-size: 28px;
+  font-weight: 900;
+  color: #D4883A;
+}
+
+.slot-step-label {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #FFF3E0;
+  color: #8D5524;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* 下方乱序待选故事卡 */
+.story-tray-row {
+  min-height: clamp(134px, 21vh, 186px);
+}
+
+.story-card {
+  width: clamp(118px, 19vw, 174px);
+  height: clamp(128px, 20vh, 182px);
+  border-radius: 26px;
+  border: 5px solid #FFFFFF;
+  box-shadow: 0 12px 24px rgba(109, 67, 39, 0.16);
+  padding: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.story-card:active {
+  transform: scale(0.94);
+}
+
+.story-card.is-used {
+  opacity: 0.2;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+
+.story-card.is-dragging {
+  opacity: 0.3;
+  transform: scale(0.92);
+}
+
+.story-card.is-wrong {
+  border-color: #FFD166;
+  animation: slotShake 0.4s ease;
+}
+
+.story-card svg {
+  width: 94%;
+  height: 94%;
+}
+
+.story-drag-ghost {
+  position: fixed;
+  z-index: 960;
+  pointer-events: none;
+  border-radius: 24px;
+  border: 5px solid #FFFFFF;
+  box-shadow: 0 20px 38px rgba(74, 55, 40, 0.28);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.story-drag-ghost svg {
+  width: 92%;
+  height: 92%;
+}

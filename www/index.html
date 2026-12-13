@@ -80,6 +80,51 @@
       display: none;
     }
 
+    .flower-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 12px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px solid #FFD8A8;
+      box-shadow: 0 6px 14px rgba(138, 97, 56, 0.08);
+      flex-shrink: 0;
+    }
+
+    .flower-bar.is-full {
+      background: linear-gradient(135deg, #FFF5F7, #FFF8E1);
+      border-color: #FF80AB;
+    }
+
+    .flower-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flower-slot {
+      font-size: 22px;
+      line-height: 1;
+      opacity: 0.22;
+      filter: grayscale(1);
+      transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .flower-slot.lit {
+      opacity: 1;
+      filter: none;
+      transform: scale(1.12);
+    }
+
+    .flower-text {
+      font-size: 14px;
+      font-weight: 900;
+      color: #6D4327;
+    }
+
     .games-stage {
       flex: 1;
       display: flex;
@@ -516,6 +561,11 @@
       </div>
     </header>
 
+    <div id="flowerBar" class="flower-bar" aria-live="polite">
+      <div id="flowerSlots" class="flower-slots"></div>
+      <span id="flowerText" class="flower-text">今日小红花 0 / 5</span>
+    </div>
+
     <main class="games-stage">
       <div id="gamesGrid" class="games-grid"></div>
     </main>
@@ -542,6 +592,16 @@
           <button class="mini-chip" data-age="5" type="button">5岁档</button>
         </div>
         <div id="ageDescTip" class="age-desc-tip"></div>
+      </div>
+
+      <!-- 1.5 大厅适龄精简与玩法开关 -->
+      <div class="plugin-section">
+        <div class="plugin-section-title">
+          <span>🎯 大厅玩法精简（减少 3 岁宝宝分心）</span>
+          <button id="ageFilterToggleBtn" class="mirror-toggle-btn active" type="button">仅显适龄：开</button>
+        </div>
+        <div id="lobbyGameToggleChips" class="mini-chip-row"></div>
+        <div class="age-desc-tip">开启「仅显适龄」时，3岁档自动隐藏4岁+玩法；也可点上方按钮只保留宝宝最近爱玩的 3~5 款。</div>
       </div>
 
       <!-- 2. 拟书化护眼与硬件显示 -->
@@ -618,7 +678,7 @@
       <div id="pluginInventoryBox" class="plugin-inventory"></div>
 
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v2.5.0</span>
+        <span id="currentVersionLabel">当前版本：v2.7.0</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -666,15 +726,18 @@
   <script src="./plugins/capabilities/cap-entitlement.js"></script>
   <script src="./plugins/capabilities/cap-paper-eye.js"></script>
   <script src="./plugins/capabilities/cap-eye-care.js"></script>
+  <script src="./plugins/capabilities/cap-flower-rewards.js"></script>
   <script src="./plugins/capabilities/cap-camera-motion.js"></script>
   <!-- 语音包插件 -->
   <script src="./plugins/voices/voice-default.js"></script>
   <!-- 内容包与互动反应插件 -->
   <script src="./plugins/packs/pack-basic-daily.js"></script>
+  <script src="./plugins/packs/pack-body-habits.js"></script>
   <script src="./plugins/packs/pack-advanced-nature.js"></script>
   <script src="./plugins/packs/pack-numbers-10.js"></script>
   <script src="./plugins/packs/pack-letters-az.js"></script>
   <script src="./plugins/packs/pack-shapes-plus.js"></script>
+  <script src="./plugins/packs/pack-oracle-chars.js"></script>
   <script src="./plugins/packs/pack-reactions.js"></script>
   <!-- 玩法插件清单 -->
   <script src="./games/flip-card/manifest.js"></script>
@@ -684,6 +747,8 @@
   <script src="./games/treasure-sort/manifest.js"></script>
   <script src="./games/pentatonic-music/manifest.js"></script>
   <script src="./games/shadow-puppet/manifest.js"></script>
+  <script src="./games/oracle-chars/manifest.js"></script>
+  <script src="./games/seasons-story/manifest.js"></script>
   <script src="./games/registry.js"></script>
 
   <script>
@@ -697,6 +762,11 @@
     const brandSubText = document.getElementById('brandSubText');
     const ageBadgeBtn = document.getElementById('ageBadgeBtn');
     const ageBadgeText = document.getElementById('ageBadgeText');
+    const flowerBar = document.getElementById('flowerBar');
+    const flowerSlots = document.getElementById('flowerSlots');
+    const flowerText = document.getElementById('flowerText');
+    const ageFilterToggleBtn = document.getElementById('ageFilterToggleBtn');
+    const lobbyGameToggleChips = document.getElementById('lobbyGameToggleChips');
     const grid = document.getElementById('gamesGrid');
 
     function syncHeaderAge() {
@@ -706,9 +776,27 @@
     }
     syncHeaderAge();
 
+    function renderFlowerBar() {
+      const fCap = BabyBox.getCapability('flower-rewards');
+      if (!fCap || !flowerSlots) return;
+      const st = fCap.getStats();
+      flowerSlots.innerHTML = '';
+      for (let i = 0; i < st.dailyGoal; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'flower-slot' + (i < st.todayCount ? ' lit' : '');
+        sp.textContent = '🌺';
+        flowerSlots.appendChild(sp);
+      }
+      flowerBar.classList.toggle('is-full', st.goalReached);
+      flowerText.textContent = st.goalReached
+        ? `🎉 今日集满 ${st.todayCount} 朵小红花（累计 ${st.totalCount} 朵）· 小眼睛真棒！`
+        : `今日小红花 ${st.todayCount} / ${st.dailyGoal}（集满5朵就是今日小达人）`;
+    }
+    renderFlowerBar();
+
     function renderGames() {
       grid.innerHTML = '';
-      BabyBox.getGames().forEach((game) => {
+      BabyBox.getVisibleGames().forEach((game) => {
         const unlocked = BabyBox.entitlement.isUnlocked(game);
         const badge = BabyBox.entitlement.getBadge(game);
         const card = document.createElement('button');
@@ -797,6 +885,35 @@
         btn.classList.toggle('active', Number(btn.dataset.age) === prof.age);
       });
 
+      // 1.5 大厅适龄精简与单款玩法开关
+      const lPrefs = BabyBox.getLobbyPrefs();
+      ageFilterToggleBtn.classList.toggle('active', lPrefs.filterByAge);
+      ageFilterToggleBtn.textContent = lPrefs.filterByAge ? '仅显适龄：开' : '仅显适龄：关(全显示)';
+      lobbyGameToggleChips.innerHTML = '';
+      BabyBox.getGames().forEach((g) => {
+        const isHidden = !!(lPrefs.hiddenGames && lPrefs.hiddenGames[g.id]);
+        const ageBlocked = lPrefs.filterByAge && (g.minAge || 2) > prof.age;
+        const active = !isHidden && !ageBlocked;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-chip' + (active ? ' active' : '');
+        btn.textContent = (active ? '✓ ' : (ageBlocked ? '🔒 ' : '+ ')) + g.title;
+        btn.addEventListener('click', () => {
+          if (ageBlocked) {
+            ToddlerGuard.showToast(`${g.title}建议 ${g.minAge} 岁以上玩，可切高年龄档或关闭「仅显适龄」`);
+            return;
+          }
+          const ok = BabyBox.setGameHidden(g.id, !isHidden);
+          if (!ok) {
+            ToddlerGuard.showToast('大厅至少需要保留 1 款游戏哦');
+            return;
+          }
+          renderGames();
+          renderPluginControls();
+        });
+        lobbyGameToggleChips.appendChild(btn);
+      });
+
       // 2. 拟书化护眼显示
       const paperCap = BabyBox.getCapability('paper-eye');
       if (paperCap) {
@@ -858,7 +975,9 @@
         const tsR = st.roundsByGame['treasure-sort'] || 0;
         const pmR = st.roundsByGame['pentatonic-music'] || 0;
         const spR = st.roundsByGame['shadow-puppet'] || 0;
-        roundsSummaryText.textContent = `今日完成：翻翻 ${fcR} · 找图 ${lfR} · 钓鱼 ${mfR} · 木头人 ${dfR} · 多宝阁 ${tsR} · 五音 ${pmR} · 皮影 ${spR}`;
+        const ocR = st.roundsByGame['oracle-chars'] || 0;
+        const ssR = st.roundsByGame['seasons-story'] || 0;
+        roundsSummaryText.textContent = `今日完成：翻翻 ${fcR} · 找图 ${lfR} · 钓鱼 ${mfR} · 木头人 ${dfR} · 多宝阁 ${tsR} · 五音 ${pmR} · 皮影 ${spR} · 甲骨 ${ocR} · 四季 ${ssR}`;
 
         const mistakes = usageCap.getTopMistakes(5);
         mistakesBox.innerHTML = '';
@@ -938,9 +1057,17 @@
         const age = Number(btn.dataset.age);
         const prof = BabyBox.setAgeLevel(age);
         SoundEngine.playPop();
+        renderGames();
         renderPluginControls();
         ToddlerGuard.showToast(`已切换至「${prof.label}」，词库与难度已联动`);
       });
+    });
+
+    ageFilterToggleBtn.addEventListener('click', () => {
+      const cur = BabyBox.getLobbyPrefs();
+      BabyBox.setLobbyPrefs({ filterByAge: !cur.filterByAge });
+      renderGames();
+      renderPluginControls();
     });
 
     // 绑定拟书护眼设置
@@ -996,6 +1123,9 @@
     resetStatsBtn.addEventListener('click', () => {
       const usageCap = BabyBox.getCapability('usage-guard');
       if (usageCap) usageCap.resetStats();
+      const fCap = BabyBox.getCapability('flower-rewards');
+      if (fCap) fCap.resetToday();
+      renderFlowerBar();
       renderPluginControls();
       ToddlerGuard.showToast('已重置本地使用时长与错题统计');
     });

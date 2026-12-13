@@ -457,3 +457,34 @@ html.paper-mode-soft #babybox-paper-veil {
 .eyecare-math-btn:active {
   transform: scale(0.94);
 }
+
+/* ==================== 3岁小红花印章奖励浮条 ==================== */
+.flower-award-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9850;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFFDF8, #FFF0F3);
+  border: 3px solid #FF80AB;
+  color: #C2185B;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 10px 24px rgba(194, 24, 91, 0.22);
+  pointer-events: none;
+  animation: flowerPopIn 0.38s cubic-bezier(.34,1.56,.64,1);
+}
+
+.flower-award-toast.is-goal {
+  background: linear-gradient(135deg, #FF7043, #FF5277);
+  border-color: #FFF59D;
+  color: #FFFFFF;
+  font-size: 18px;
+}
+
+@keyframes flowerPopIn {
+  0% { transform: translateX(-50%) translateY(-14px) scale(0.8); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}

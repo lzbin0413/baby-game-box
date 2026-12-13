@@ -9,6 +9,7 @@
     title: '皮影找影子',
     subtitle: '皮影剪影配对 · 双拼还原练空间',
     age: '2.5~5岁',
+    minAge: 3,
     entry: './games/shadow-puppet/index.html',
     tier: 'free',
     permissions: ['audio'],

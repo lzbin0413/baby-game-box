@@ -9,6 +9,7 @@
   const AGE_STATE_KEY = 'babybox_age_level_v2';
   const PACK_STATE_KEY = 'babybox_pack_states_v2';
   const VOICE_STATE_KEY = 'babybox_active_voice_v2';
+  const LOBBY_PREFS_KEY = 'babybox_lobby_prefs_v2';
 
   const AGE_PROFILES = {
     2: {
@@ -16,68 +17,80 @@
       short: '2岁档',
       label: '2岁 · 感官认物',
       desc: '高频动物果蔬生活基础卡，听名点图、2张自由翻牌',
-      defaultPacks: ['basic-daily'],
+      defaultPacks: ['basic-daily', 'body-habits'],
       usageLimits: { sessionMins: 10, dailyMins: 20, cooldownMins: 5 },
       flipCard: { count: 2, mode: 'free' },
       listenFind: { count: 2, stage: 'name' },
       drumFreeze: { holdSecs: 2, rounds: 3 },
       treasureSort: { mode: 'category', binCount: 2, totalItems: 5 },
       pentatonicMusic: { mode: 'free', seqLen: 2 },
-      shadowPuppet: { mode: 'match', count: 2 }
+      shadowPuppet: { mode: 'match', count: 2 },
+      oracleChars: { mode: 'museum', count: 2 },
+      seasonsStory: { mode: 'guided' }
     },
     3: {
       age: 3,
       short: '3岁档',
       label: '3岁 · 生活与数感',
-      desc: '115张日常卡 + 数字1~10具象点卡，开启顺序翻猜与听用途猜谜',
-      defaultPacks: ['basic-daily', 'numbers-10'],
+      desc: '日常115卡 + 身体情绪自理24卡 + 数字1~10，自动聚焦3岁适龄玩法',
+      defaultPacks: ['basic-daily', 'body-habits', 'numbers-10'],
       usageLimits: { sessionMins: 10, dailyMins: 25, cooldownMins: 5 },
       flipCard: { count: 3, mode: 'strict' },
       listenFind: { count: 3, stage: 'clue' },
       drumFreeze: { holdSecs: 3, rounds: 4 },
       treasureSort: { mode: 'category', binCount: 2, totalItems: 6 },
       pentatonicMusic: { mode: 'echo', seqLen: 2 },
-      shadowPuppet: { mode: 'match', count: 3 }
+      shadowPuppet: { mode: 'match', count: 3 },
+      oracleChars: { mode: 'pic2oracle', count: 2 },
+      seasonsStory: { mode: 'guided' }
     },
     4: {
       age: 4,
       short: '4岁档',
       label: '4岁 · 自然与符号',
       desc: '解锁自然探索、字母A~Z与进阶图形，开启移动盯牌与卡片互动反应',
-      defaultPacks: ['basic-daily', 'numbers-10', 'advanced-nature', 'letters-az', 'shapes-plus'],
+      defaultPacks: ['basic-daily', 'body-habits', 'numbers-10', 'advanced-nature', 'letters-az', 'shapes-plus', 'oracle-chars'],
       usageLimits: { sessionMins: 15, dailyMins: 35, cooldownMins: 5 },
       flipCard: { count: 4, mode: 'shuffle' },
       listenFind: { count: 3, stage: 'reaction' },
       drumFreeze: { holdSecs: 3, rounds: 5 },
       treasureSort: { mode: 'switch', binCount: 2, totalItems: 6 },
       pentatonicMusic: { mode: 'echo', seqLen: 3 },
-      shadowPuppet: { mode: 'puzzle', count: 3 }
+      shadowPuppet: { mode: 'puzzle', count: 3 },
+      oracleChars: { mode: 'pic2oracle', count: 3 },
+      seasonsStory: { mode: 'free' }
     },
     5: {
       age: 5,
       short: '5岁档',
       label: '5岁 · 逻辑与衔接',
-      desc: '全量186张词库 + 4~5张专注力追踪与复杂因果互动挑战',
-      defaultPacks: ['basic-daily', 'numbers-10', 'advanced-nature', 'letters-az', 'shapes-plus'],
+      desc: '全量222张词库 + 4~5张专注力追踪与复杂因果互动挑战',
+      defaultPacks: ['basic-daily', 'body-habits', 'numbers-10', 'advanced-nature', 'letters-az', 'shapes-plus', 'oracle-chars'],
       usageLimits: { sessionMins: 15, dailyMins: 40, cooldownMins: 5 },
       flipCard: { count: 5, mode: 'shuffle' },
       listenFind: { count: 4, stage: 'reaction' },
       drumFreeze: { holdSecs: 4, rounds: 5 },
       treasureSort: { mode: 'reverse', binCount: 2, totalItems: 6 },
       pentatonicMusic: { mode: 'echo', seqLen: 4 },
-      shadowPuppet: { mode: 'puzzle', count: 4 }
+      shadowPuppet: { mode: 'puzzle', count: 4 },
+      oracleChars: { mode: 'char2oracle', count: 4 },
+      seasonsStory: { mode: 'free' }
     }
   };
 
   const CATEGORIES = [
     { id: 'all',      short: '混合', label: '混合' },
     { id: 'animals',  short: '动物', label: '动物' },
+    { id: 'body',     short: '五官', label: '身体五官' },
+    { id: 'emotion',  short: '情绪', label: '小情绪' },
+    { id: 'habits',   short: '自理', label: '卫生与安全' },
     { id: 'fruits',   short: '水果', label: '果蔬美食' },
     { id: 'vehicles', short: '交通', label: '交通工具' },
     { id: 'shapes',   short: '图形', label: '图形' },
     { id: 'colors',   short: '颜色', label: '颜色气球' },
     { id: 'numbers',  short: '数字', label: '数字 1~10' },
     { id: 'letters',  short: '字母', label: '字母 A~Z' },
+    { id: 'oracle',   short: '甲骨', label: '甲骨象形' },
     { id: 'life',     short: '生活', label: '生活与自然' }
   ];
 
@@ -217,7 +230,7 @@
   function registerGame(manifest) {
     if (!manifest || !manifest.id) return null;
     const normalized = Object.assign({
-      version: '2.5.0',
+      version: '2.7.0',
       tier: 'free',
       permissions: ['audio'],
       requiresPacks: false,
@@ -241,10 +254,65 @@
     return gameList.find((g) => g.id === id) || null;
   }
 
+  let lobbyPrefs = storage.get(LOBBY_PREFS_KEY, { filterByAge: true, hiddenGames: {} });
+  if (!lobbyPrefs.hiddenGames || typeof lobbyPrefs.hiddenGames !== 'object') {
+    lobbyPrefs.hiddenGames = {};
+  }
+
+  function getLobbyPrefs() {
+    return {
+      filterByAge: lobbyPrefs.filterByAge !== false,
+      hiddenGames: Object.assign({}, lobbyPrefs.hiddenGames)
+    };
+  }
+
+  function setLobbyPrefs(patch) {
+    if (patch && typeof patch.filterByAge === 'boolean') {
+      lobbyPrefs.filterByAge = patch.filterByAge;
+    }
+    if (patch && patch.hiddenGames && typeof patch.hiddenGames === 'object') {
+      lobbyPrefs.hiddenGames = Object.assign({}, patch.hiddenGames);
+    }
+    storage.set(LOBBY_PREFS_KEY, lobbyPrefs);
+    emit('lobby:prefs_changed', getLobbyPrefs());
+    return getLobbyPrefs();
+  }
+
+  function isGameVisibleInLobby(game) {
+    if (!game) return false;
+    if (lobbyPrefs.hiddenGames && lobbyPrefs.hiddenGames[game.id]) return false;
+    if (lobbyPrefs.filterByAge !== false) {
+      const minAge = typeof game.minAge === 'number' ? game.minAge : 2;
+      if (minAge > currentAge) return false;
+    }
+    return true;
+  }
+
+  function setGameHidden(gameId, hidden) {
+    const nextHidden = Object.assign({}, lobbyPrefs.hiddenGames, { [gameId]: !!hidden });
+    // 保证至少保留 1 款可见玩法
+    const visibleCount = gameList.filter((g) => {
+      if (nextHidden[g.id]) return false;
+      if (lobbyPrefs.filterByAge !== false && (g.minAge || 2) > currentAge) return false;
+      return true;
+    }).length;
+    if (visibleCount === 0) return false;
+    lobbyPrefs.hiddenGames = nextHidden;
+    storage.set(LOBBY_PREFS_KEY, lobbyPrefs);
+    emit('lobby:prefs_changed', getLobbyPrefs());
+    return true;
+  }
+
+  function getVisibleGames() {
+    const list = getGames().filter(isGameVisibleInLobby);
+    return list.length ? list : getGames();
+  }
+
+
   function registerPack(pack) {
     if (!pack || !pack.id || !Array.isArray(pack.cards)) return null;
     const normalized = Object.assign({
-      version: '2.5.0',
+      version: '2.7.0',
       tier: 'free',
       minAge: 2,
       defaultEnabled: true
@@ -344,7 +412,7 @@
   function registerVoicePack(voicePack) {
     if (!voicePack || !voicePack.id) return null;
     const normalized = Object.assign({
-      version: '2.5.0',
+      version: '2.7.0',
       tier: 'free',
       baseRelPath: 'audio/'
     }, voicePack);
@@ -381,7 +449,7 @@
   function registerCapability(cap) {
     if (!cap || !cap.id) return null;
     const normalized = Object.assign({
-      version: '2.5.0',
+      version: '2.7.0',
       tier: 'free'
     }, cap);
 
@@ -677,7 +745,7 @@
 
   // ---------------- 8. 暴露微内核 API ----------------
   const api = {
-    version: '2.5.0',
+    version: '2.7.0',
     AGE_PROFILES,
     CATEGORIES,
     on,
@@ -692,6 +760,11 @@
     registerGame,
     getGames,
     getGame,
+    getLobbyPrefs,
+    setLobbyPrefs,
+    isGameVisibleInLobby,
+    setGameHidden,
+    getVisibleGames,
     registerPack,
     getPacks,
     isPackEnabled,

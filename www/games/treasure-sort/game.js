@@ -12,6 +12,9 @@
 
   const CATEGORY_BINS = {
     animals:  { id: 'animals',  icon: '🐾', title: '小动物格', hint: '会跑会游的小动物', accent: '#FF9F43', accentBg: '#FFF3E0' },
+    body:     { id: 'body',     icon: '👀', title: '身体五官格', hint: '眼睛耳朵小小手',   accent: '#FF8A65', accentBg: '#FBE9E7' },
+    emotion:  { id: 'emotion',  icon: '😊', title: '小情绪格', hint: '开心生气和害羞',   accent: '#FFB300', accentBg: '#FFFDE7' },
+    habits:   { id: 'habits',   icon: '🧼', title: '生活自理格', hint: '洗手睡觉和安全',   accent: '#26C6DA', accentBg: '#E0F7FA' },
     fruits:   { id: 'fruits',   icon: '🍎', title: '果蔬食盒', hint: '好吃的水果食物',   accent: '#FF6B6B', accentBg: '#FFEBEE' },
     vehicles: { id: 'vehicles', icon: '🚗', title: '交通驿站', hint: '车船飞机交通工具', accent: '#42A5F5', accentBg: '#E3F2FD' },
     shapes:   { id: 'shapes',   icon: '🔷', title: '图形宝格', hint: '各种有趣的图形',   accent: '#AB47BC', accentBg: '#F3E5F5' },
@@ -37,6 +40,7 @@
     'car', 'bus', 'firetruck', 'balloon_air', 'excavator', 'scooter',
     'square', 'star', 'heart', 'moon', 'rectangle', 'hexagon', 'cross_shape',
     'red', 'yellow', 'pink', 'orange_color',
+    'body_ear', 'body_nose', 'body_mouth', 'body_hand', 'body_foot', 'body_cheek', 'emo_happy', 'emo_angry', 'emo_shy', 'habit_towel', 'habit_soap',
     'flower', 'sunflower', 'mushroom', 'sun', 'fire', 'umbrella', 'house', 'ball', 'candle', 'lamp', 'bell', 'key', 'clock', 'mirror', 'drum', 'shoe', 'hat', 'chair', 'lotus', 'wheat', 'bonfire', 'volcano', 'sand', 'crown', 'gold_coin'
   ]);
 
@@ -46,6 +50,7 @@
     'plane', 'boat', 'truck', 'helicopter',
     'circle', 'triangle', 'diamond', 'oval', 'pentagon', 'semicircle', 'trapezoid', 'spiral',
     'blue', 'green', 'purple',
+    'body_eye', 'body_tooth', 'emo_sad', 'emo_scared', 'habit_wash', 'habit_potty', 'habit_kettle', 'habit_pillow',
     'tree', 'grass', 'leaf', 'sprout', 'mountain', 'sea', 'rain', 'snow', 'cup', 'toothbrush', 'backpack', 'tshirt', 'pine', 'willow', 'bamboo', 'clover', 'cactus', 'river', 'waterfall', 'spring', 'breeze', 'field', 'island'
   ]);
 

@@ -1,5 +1,5 @@
 /**
- * 互动反应配方插件：日常因果、动物喂养与三原色混色（16 组）
+ * 互动反应配方插件：日常因果、动物喂养与三原色混色（24 组，含8组3岁生活与情绪专属互动）
  * 供《听音找一找》三阶「卡片互动反应」模式调用，可独立扩充新配方。
  */
 (function (global) {
@@ -195,6 +195,102 @@
       effect: 'mix',
       resultColor: '#AB47BC',
       resultEmoji: '🔴🔵→🟣'
+    },
+    {
+      id: 'hand_soap',
+      subjectId: 'body_hand',
+      answerId: 'habit_soap',
+      distractorIds: ['book', 'car', 'ball', 'shoe'],
+      prompt: '小小手玩完泥巴脏脏啦！拿什么搓出泡泡把小手洗干净呀？',
+      resultTitle: '搓出白泡泡，小手变干净啦 🧼✨',
+      resultSpeech: '用香香皂搓出白泡泡，小小手变得干干净净啦',
+      effect: 'sparkle',
+      resultColor: '#E1F5FE',
+      resultEmoji: '🖐️🧼✨'
+    },
+    {
+      id: 'hand_towel',
+      subjectId: 'habit_wash',
+      answerId: 'habit_towel',
+      distractorIds: ['cake', 'drum', 'apple', 'clock'],
+      prompt: '小手刚洗完湿漉漉的！用什么把水珠擦干干呀？',
+      resultTitle: '擦干干暖呼呼，真舒服 🧣✨',
+      resultSpeech: '用软软的擦手巾把小手擦干干，真舒服呀',
+      effect: 'sparkle',
+      resultColor: '#FFF3E0',
+      resultEmoji: '💧➡️✨'
+    },
+    {
+      id: 'tooth_brush',
+      subjectId: 'body_tooth',
+      answerId: 'toothbrush',
+      distractorIds: ['spoon', 'scissors', 'ball', 'hat'],
+      prompt: '吃完饭小牙齿上有食物残渣啦！用什么帮它刷白白呀？',
+      resultTitle: '刷刷刷！小牙齿亮晶晶啦 🦷✨',
+      resultSpeech: '拿着小牙刷认真刷刷牙，小牙齿变得亮晶晶啦',
+      effect: 'sparkle',
+      resultColor: '#E0F7FA',
+      resultEmoji: '🦷🪥✨'
+    },
+    {
+      id: 'sleepy_pillow',
+      subjectId: 'emo_sleepy',
+      answerId: 'habit_pillow',
+      distractorIds: ['drum', 'bike', 'car', 'scissors'],
+      prompt: '宝宝困困打哈欠啦！躺下枕着什么甜甜睡大觉呀？',
+      resultTitle: '盖好小被子，甜甜睡大觉 💤🌙',
+      resultSpeech: '头枕软软的小枕头，乖乖闭上眼睛睡大觉啦',
+      effect: 'love',
+      resultColor: '#EDE7F6',
+      resultEmoji: '😴🌙✨'
+    },
+    {
+      id: 'mouth_kettle',
+      subjectId: 'body_mouth',
+      answerId: 'habit_kettle',
+      distractorIds: ['shoe', 'stone', 'book', 'key'],
+      prompt: '跑完步小嘴巴干干口渴啦！拿什么喝口暖暖温水呀？',
+      resultTitle: '咕嘟咕嘟喝温水，真解渴 💧❤️',
+      resultSpeech: '打开保温水壶喝口暖暖的温水，真解渴呀',
+      effect: 'love',
+      resultColor: '#E3F2FD',
+      resultEmoji: '👄💧❤️'
+    },
+    {
+      id: 'traffic_crosswalk',
+      subjectId: 'habit_traffic',
+      answerId: 'habit_crosswalk',
+      distractorIds: ['bed', 'cake', 'duck', 'mirror'],
+      prompt: '看到绿灯亮起要过马路啦！我们要牵着大人的手走在哪里呀？',
+      resultTitle: '绿灯行，走斑马线最安全 🚦🚶',
+      resultSpeech: '红灯停，绿灯行，牵着大人走斑马线真安全',
+      effect: 'shield',
+      resultColor: '#E8F5E9',
+      resultEmoji: '🚦🦓✅'
+    },
+    {
+      id: 'sad_heart',
+      subjectId: 'emo_sad',
+      answerId: 'heart',
+      distractorIds: ['scissors', 'stone', 'fire', 'car'],
+      prompt: '好朋友伤心掉眼泪啦！送给他什么，抱一抱让他开心起来呀？',
+      resultTitle: '抱一抱，伤心变成大笑脸 ❤️😊',
+      resultSpeech: '送上一颗温暖的爱心抱一抱，好朋友马上开心笑起来啦',
+      effect: 'love',
+      resultColor: '#FCE4EC',
+      resultEmoji: '😢➡️😊❤️'
+    },
+    {
+      id: 'ear_drum',
+      subjectId: 'body_ear',
+      answerId: 'drum',
+      distractorIds: ['carrot', 'habit_pillow', 'tshirt', 'shoe'],
+      prompt: '小耳朵竖起来想听好听的节奏！敲一敲哪个东西会咚咚响呀？',
+      resultTitle: '咚咚咚！小耳朵听到鼓声啦 👂🥁',
+      resultSpeech: '敲响小花鼓咚咚咚，小耳朵听得真开心呀',
+      effect: 'sparkle',
+      resultColor: '#FFF3E0',
+      resultEmoji: '👂🥁🎵'
     }
   ];
 

@@ -9,6 +9,7 @@
     title: '击鼓木头人',
     subtitle: '鼓响跳舞 · 灯红定身 · 练自控专注',
     age: '2.5~5岁',
+    minAge: 3,
     entry: './games/drum-freeze/index.html',
     tier: 'free',
     permissions: ['audio', 'camera'],

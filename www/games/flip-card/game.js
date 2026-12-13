@@ -6,7 +6,7 @@
   const { storage, utils, ui } = window.BabyBox;
   const STORAGE_KEY = 'baby_flip_card_v2';
   const VALID_MODES = ['strict', 'free', 'find', 'shuffle'];
-  const VALID_CATS = ['all', 'animals', 'fruits', 'vehicles', 'shapes', 'colors', 'numbers', 'letters', 'life'];
+  const VALID_CATS = ['all', 'animals', 'body', 'emotion', 'habits', 'fruits', 'vehicles', 'shapes', 'colors', 'numbers', 'letters', 'life'];
   const VALID_SPEEDS = ['slow', 'medium', 'fast'];
   const VALID_SHUFFLE_QUIZ = ['find', 'free'];
   const CN_NUM = ['一', '二', '三', '四', '五', '六'];
