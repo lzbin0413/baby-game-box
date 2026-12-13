@@ -8,11 +8,11 @@
   const STORAGE_KEY = 'baby_pentatonic_music_v1';
 
   const NOTES = [
-    { idx: 0, char: '宫', solfege: '1 Do',  bg: 'linear-gradient(180deg, #FFD54F, #F9A825)', glow: 'rgba(255, 213, 79, 0.58)',  height: 'clamp(196px, 34vh, 258px)', color: '#F57F17' },
-    { idx: 1, char: '商', solfege: '2 Re',  bg: 'linear-gradient(180deg, #FF8A65, #E64A19)', glow: 'rgba(255, 138, 101, 0.58)', height: 'clamp(182px, 31vh, 238px)', color: '#D84315' },
-    { idx: 2, char: '角', solfege: '3 Mi',  bg: 'linear-gradient(180deg, #66BB6A, #2E7D32)', glow: 'rgba(102, 187, 106, 0.55)', height: 'clamp(168px, 28vh, 218px)', color: '#2E7D32' },
-    { idx: 3, char: '徵', solfege: '5 Sol', bg: 'linear-gradient(180deg, #42A5F5, #1565C0)', glow: 'rgba(66, 165, 245, 0.55)',  height: 'clamp(154px, 25vh, 198px)', color: '#1565C0' },
-    { idx: 4, char: '羽', solfege: '6 La',  bg: 'linear-gradient(180deg, #AB47BC, #6A1B9A)', glow: 'rgba(171, 71, 188, 0.55)',  height: 'clamp(140px, 22vh, 180px)', color: '#6A1B9A' }
+    { idx: 0, char: '宫', icon: '🐣', solfege: '1 Do',  bg: 'linear-gradient(180deg, #FFD54F, #F9A825)', glow: 'rgba(255, 213, 79, 0.58)',  height: 'clamp(196px, 34vh, 258px)', color: '#F57F17' },
+    { idx: 1, char: '商', icon: '🦊', solfege: '2 Re',  bg: 'linear-gradient(180deg, #FF8A65, #E64A19)', glow: 'rgba(255, 138, 101, 0.58)', height: 'clamp(182px, 31vh, 238px)', color: '#D84315' },
+    { idx: 2, char: '角', icon: '🐸', solfege: '3 Mi',  bg: 'linear-gradient(180deg, #66BB6A, #2E7D32)', glow: 'rgba(102, 187, 106, 0.55)', height: 'clamp(168px, 28vh, 218px)', color: '#2E7D32' },
+    { idx: 3, char: '徵', icon: '🐳', solfege: '5 Sol', bg: 'linear-gradient(180deg, #42A5F5, #1565C0)', glow: 'rgba(66, 165, 245, 0.55)',  height: 'clamp(154px, 25vh, 198px)', color: '#1565C0' },
+    { idx: 4, char: '羽', icon: '🦋', solfege: '6 La',  bg: 'linear-gradient(180deg, #AB47BC, #6A1B9A)', glow: 'rgba(171, 71, 188, 0.55)',  height: 'clamp(140px, 22vh, 180px)', color: '#6A1B9A' }
   ];
 
   // 《茉莉花》经典五音启蒙乐句（索引对应 0宫 1商 2角 3徵 4羽）
@@ -34,7 +34,7 @@
       ? saved.seqLen
       : (ageProfile.pentatonicMusic ? ageProfile.pentatonicMusic.seqLen : 2),
     muted: !!saved.muted,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     sequence: [],
     inputIndex: 0,
     phase: 'free', // free | demo | listening | input | done
@@ -64,7 +64,8 @@
       instrument: state.instrument,
       seqLen: state.seqLen,
       muted: state.muted,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 
@@ -118,8 +119,8 @@
         <button class="chime-btn" data-idx="${n.idx}" type="button"
           style="--chime-bg:${n.bg};--chime-glow:${n.glow};--chime-h:${n.height}">
           <span class="chime-band" aria-hidden="true"></span>
-          <span class="chime-char">${n.char}</span>
-          <span class="chime-solfege">${n.solfege}</span>
+          <span class="chime-char">${BabyBox.getAgeLevel() <= 3 ? n.icon : n.char}</span>
+          <span class="chime-solfege">${BabyBox.getAgeLevel() <= 3 ? "♪" : n.solfege}</span>
         </button>
       `;
       const btn = unit.querySelector('.chime-btn');

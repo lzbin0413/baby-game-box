@@ -4,11 +4,12 @@
 (function (global) {
   const manifest = {
     id: 'emotion-soup',
-    order: 6,
+    order: 11,
     version: '2.2.0',
     title: '静心小汤锅',
     subtitle: '说出小情绪 · 煮汤吹吹气 · 学会平静表达',
     age: '2.5~6岁',
+    minAge: 3,
     entry: './games/emotion-soup/index.html',
     tier: 'free',
     permissions: ['audio'],

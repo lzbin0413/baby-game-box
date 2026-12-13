@@ -28,7 +28,7 @@
     roundsGoal: (ageProfile.drumFreeze ? ageProfile.drumFreeze.rounds : 4),
     tolerance: ['relaxed', 'normal', 'strict'].includes(saved.tolerance) ? saved.tolerance : 'relaxed',
     muted: !!saved.muted,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     showPip: typeof saved.showPip === 'boolean' ? saved.showPip : true,
     phase: 'idle', // idle | dance | freeze | round_pass | done
     passedCount: 0
@@ -80,6 +80,7 @@
       tolerance: state.tolerance,
       muted: state.muted,
       showQuickBar: state.showQuickBar,
+      qbV296: true,
       showPip: state.showPip
     });
   }
@@ -167,7 +168,7 @@
       drumCenterLabel.textContent = state.controlMode === 'camera' ? '咚咚咚！' : '快拍大鼓！';
     } else if (phase === 'freeze') {
       signalLantern.classList.add('is-freeze');
-      lanternWord.textContent = '定';
+      lanternWord.textContent = '✋';
       lanternSub.textContent = `稳住 ${state.holdSecs} 秒`;
       mascotBox.classList.add('is-frozen');
       mascotEmoji.textContent = '🗿';
@@ -180,7 +181,7 @@
       drumCenterLabel.textContent = '太棒啦！';
     } else {
       signalLantern.classList.add('is-idle');
-      lanternWord.textContent = '备';
+      lanternWord.textContent = '🥁';
       lanternSub.textContent = '准备开始';
       mascotEmoji.textContent = '🐻';
       drumCenterLabel.textContent = '点我开始';

@@ -31,7 +31,7 @@
     <div id="quickBar" class="quick-bar">
       <div id="quickModeRow" class="quick-group">
         <button class="q-chip" data-mode="guided" type="button">🌱 引导排序（3岁）</button>
-        <button class="q-chip" data-mode="free" type="button">📜 自由排卷轴（4~5岁）</button>
+        <button data-min-age="4" class="q-chip" data-mode="free" type="button">📜 自由排卷轴（4~5岁）</button>
       </div>
       <div class="quick-divider"></div>
       <div id="quickThemeRow" class="quick-group">
@@ -73,7 +73,7 @@
         <span class="setting-label">排序难度</span>
         <div id="modeChips" class="chip-row">
           <button class="chip-btn" data-mode="guided" type="button">🌱 引导排序（按先→再→最后逐步填，3岁推荐）</button>
-          <button class="chip-btn" data-mode="free" type="button">📜 自由排卷轴（任意拖拽三格再揭晓，4~5岁进阶）</button>
+          <button data-min-age="4" class="chip-btn" data-mode="free" type="button">📜 自由排卷轴（任意拖拽三格再揭晓，4~5岁进阶）</button>
         </div>
       </div>
 
@@ -103,11 +103,11 @@
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
   <script src="../../core/harness.js"></script>
-  <script src="../../plugins/voices/voice-default.js"></script>
-  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
-  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
-  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
-  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

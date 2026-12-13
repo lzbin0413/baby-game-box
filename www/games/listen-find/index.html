@@ -32,8 +32,8 @@
     <div id="quickBar" class="quick-bar">
       <div id="quickStageRow" class="quick-group">
         <button class="q-chip" data-stage="name" type="button">一阶·听名</button>
-        <button class="q-chip" data-stage="clue" type="button">二阶·用途猜谜</button>
-        <button class="q-chip" data-stage="reaction" type="button">✨ 三阶·互动反应</button>
+        <button data-min-age="3" class="q-chip" data-stage="clue" type="button">二阶·用途猜谜</button>
+        <button data-min-age="4" class="q-chip" data-stage="reaction" type="button">✨ 三阶·互动反应</button>
       </div>
       <div id="quickCatDivider" class="quick-divider"></div>
       <div id="quickCatRow" class="quick-group"></div>
@@ -41,9 +41,9 @@
       <div id="quickCountRow" class="quick-group">
         <button class="q-chip" data-count="2" type="button">2张</button>
         <button class="q-chip" data-count="3" type="button">3张</button>
-        <button class="q-chip" data-count="4" type="button">4张</button>
-        <button class="q-chip" data-count="5" type="button">5张</button>
-        <button class="q-chip" data-count="6" type="button">6张</button>
+        <button data-min-age="3" class="q-chip" data-count="4" type="button">4张</button>
+        <button data-min-age="4" class="q-chip" data-count="5" type="button">5张</button>
+        <button data-min-age="5" class="q-chip" data-count="6" type="button">6张</button>
       </div>
       <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
     </div>
@@ -90,8 +90,8 @@
         <span class="setting-label">玩法进阶阶段（随年龄档自动推荐）</span>
         <div id="stageChips" class="chip-row">
           <button class="chip-btn" data-stage="name" type="button">一阶 · 听名找图（2岁）</button>
-          <button class="chip-btn" data-stage="clue" type="button">二阶 · 听用途/特征猜谜（3岁）</button>
-          <button class="chip-btn" data-stage="reaction" type="button">✨ 三阶 · 卡片互动反应（4~5岁）</button>
+          <button data-min-age="3" class="chip-btn" data-stage="clue" type="button">二阶 · 听用途/特征猜谜（3岁）</button>
+          <button data-min-age="4" class="chip-btn" data-stage="reaction" type="button">✨ 三阶 · 卡片互动反应（4~5岁）</button>
         </div>
       </div>
 
@@ -110,9 +110,9 @@
         <div id="countChips" class="chip-row">
           <button class="chip-btn" data-count="2" type="button">2 张</button>
           <button class="chip-btn" data-count="3" type="button">3 张</button>
-          <button class="chip-btn" data-count="4" type="button">4 张</button>
-          <button class="chip-btn" data-count="5" type="button">5 张</button>
-          <button class="chip-btn" data-count="6" type="button">6 张</button>
+          <button data-min-age="3" class="chip-btn" data-count="4" type="button">4 张</button>
+          <button data-min-age="4" class="chip-btn" data-count="5" type="button">5 张</button>
+          <button data-min-age="5" class="chip-btn" data-count="6" type="button">6 张</button>
         </div>
       </div>
 
@@ -142,18 +142,18 @@
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
   <script src="../../core/harness.js"></script>
-  <script src="../../plugins/voices/voice-default.js"></script>
-  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
-  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
-  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
-  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
-  <script src="../../plugins/packs/pack-basic-daily.js"></script>
-  <script src="../../plugins/packs/pack-body-habits.js"></script>
-  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
-  <script src="../../plugins/packs/pack-numbers-10.js"></script>
-  <script src="../../plugins/packs/pack-letters-az.js"></script>
-  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
-  <script src="../../plugins/packs/pack-reactions.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
+  <script src="../../modules/packs/pack-basic-daily.js"></script>
+  <script src="../../modules/packs/pack-body-habits.js"></script>
+  <script src="../../modules/packs/pack-advanced-nature.js"></script>
+  <script src="../../modules/packs/pack-numbers-10.js"></script>
+  <script src="../../modules/packs/pack-letters-az.js"></script>
+  <script src="../../modules/packs/pack-shapes-plus.js"></script>
+  <script src="../../modules/packs/pack-reactions.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

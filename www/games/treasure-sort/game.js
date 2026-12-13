@@ -71,7 +71,7 @@
       : (ageProfile.treasureSort ? ageProfile.treasureSort.mode : 'category'),
     binCount: (saved.binCount === 3) ? 3 : 2,
     muted: !!saved.muted,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     activeRule: 'category', // category | color | reverse_size
     bins: [],
     queue: [],
@@ -110,7 +110,8 @@
       mode: state.mode,
       binCount: state.binCount,
       muted: state.muted,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 

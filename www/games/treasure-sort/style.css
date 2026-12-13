@@ -339,3 +339,16 @@
   width: 90%;
   height: 90%;
 }
+
+html.kid-visual-mode .shelf-hint,
+html.kid-visual-mode .rule-text,
+html.kid-visual-mode .shelf-title {
+  display: none !important;
+}
+html.kid-visual-mode .shelf-icon {
+  font-size: clamp(44px, 6.2vw, 62px) !important;
+  line-height: 1;
+}
+html.kid-visual-mode .rule-plaque {
+  padding: 6px 14px;
+}

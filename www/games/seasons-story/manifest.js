@@ -9,7 +9,7 @@
     title: '四季小院排排队',
     subtitle: '先再最后排故事 · 四季因果讲出来',
     age: '3~6岁',
-    minAge: 3,
+    minAge: 4,
     entry: './games/seasons-story/index.html',
     tier: 'free',
     permissions: ['audio'],

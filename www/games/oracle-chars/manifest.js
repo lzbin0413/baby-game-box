@@ -4,7 +4,7 @@
 (function (global) {
   const manifest = {
     id: 'oracle-chars',
-    order: 8,
+    order: 10,
     version: '2.6.0',
     title: '甲骨寻宝记',
     subtitle: '看画认甲骨 · 汉字演变真神奇',

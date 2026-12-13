@@ -344,3 +344,10 @@
   0% { transform: translate(0, 0) scale(0.8); opacity: 1; }
   100% { transform: translate(var(--dx), -68px) scale(1.25); opacity: 0; }
 }
+
+html.kid-visual-mode .lantern-sub,
+html.kid-visual-mode .hud-title,
+html.kid-visual-mode .drum-center-label,
+html.kid-visual-mode .motion-meter-text {
+  display: none !important;
+}

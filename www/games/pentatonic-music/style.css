@@ -179,3 +179,5 @@
   0% { transform: translate(0, 0) scale(0.8); opacity: 1; }
   100% { transform: translate(var(--dx), -72px) scale(1.3); opacity: 0; }
 }
+
+html.kid-visual-mode .beat-hud-label { display: none !important; }

@@ -338,3 +338,28 @@
   border-radius: 50%;
   background: #48C78E;
 }
+
+.animal-need-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: #FFF6E8;
+  border: 3px solid #FF9F43;
+  color: #D84315;
+}
+.need-slots-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.need-mini-food {
+  width: 28px; height: 28px; display: inline-flex;
+  opacity: 0.32; filter: grayscale(0.7);
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.2s ease, filter 0.2s ease;
+}
+.need-mini-food.is-lit { opacity: 1; filter: none; transform: scale(1.18); }
+.need-mini-food svg { width: 100%; height: 100%; }
+.need-num-pill { font-size: 22px; font-weight: 900; color: #E65100; }
+.bowl-count-pill { display: inline-flex; align-items: center; gap: 8px; }
+.bowl-dots-row { display: inline-flex; align-items: center; gap: 6px; }
+.bowl-dot-pip { width: 14px; height: 14px; border-radius: 50%; background: #EBDCC8; transition: transform 0.22s ease, background 0.2s ease; }
+.bowl-dot-pip.lit { background: #48C78E; transform: scale(1.2); }
+.bowl-num-strong { font-size: 20px; font-weight: 900; color: #8D5524; }
+html.kid-visual-mode .compare-card:not(.is-correct) .compare-sub-tag { display: none !important; }

@@ -4,7 +4,7 @@
 (function (global) {
   const manifest = {
     id: 'treasure-sort',
-    order: 5,
+    order: 7,
     version: '2.4.0',
     title: '多宝阁分一分',
     subtitle: '归类整理 · 摇铃变规则 · 灵活小大脑',

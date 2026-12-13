@@ -37,13 +37,13 @@
       <div id="quickHoldRow" class="quick-group">
         <button class="q-chip" data-hold="2" type="button">定2秒</button>
         <button class="q-chip" data-hold="3" type="button">定3秒</button>
-        <button class="q-chip" data-hold="4" type="button">定4秒</button>
+        <button data-min-age="5" class="q-chip" data-hold="4" type="button">定4秒</button>
       </div>
       <div class="quick-divider"></div>
       <div id="quickTolRow" class="quick-group">
         <button class="q-chip" data-tol="relaxed" type="button">宽松(3岁)</button>
         <button class="q-chip" data-tol="normal" type="button">标准</button>
-        <button class="q-chip" data-tol="strict" type="button">挑战</button>
+        <button data-min-age="4" class="q-chip" data-tol="strict" type="button">挑战</button>
       </div>
       <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
     </div>
@@ -138,7 +138,7 @@
         <div id="holdChips" class="chip-row">
           <button class="chip-btn" data-hold="2" type="button">2 秒（2~3岁入门）</button>
           <button class="chip-btn" data-hold="3" type="button">3 秒（3~4岁推荐）</button>
-          <button class="chip-btn" data-hold="4" type="button">4 秒（5岁挑战）</button>
+          <button data-min-age="5" class="chip-btn" data-hold="4" type="button">4 秒（5岁挑战）</button>
         </div>
       </div>
 
@@ -147,7 +147,7 @@
         <div id="tolChips" class="chip-row">
           <button class="chip-btn" data-tol="relaxed" type="button">宽松（允许轻微晃动，3岁推荐）</button>
           <button class="chip-btn" data-tol="normal" type="button">标准（稳稳站住）</button>
-          <button class="chip-btn" data-tol="strict" type="button">挑战（完全静止）</button>
+          <button data-min-age="4" class="chip-btn" data-tol="strict" type="button">挑战（完全静止）</button>
         </div>
       </div>
 
@@ -168,12 +168,12 @@
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
   <script src="../../core/harness.js"></script>
-  <script src="../../plugins/voices/voice-default.js"></script>
-  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
-  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
-  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
-  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
-  <script src="../../plugins/capabilities/cap-camera-motion.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
+  <script src="../../modules/capabilities/cap-camera-motion.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

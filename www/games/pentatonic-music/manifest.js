@@ -4,7 +4,7 @@
 (function (global) {
   const manifest = {
     id: 'pentatonic-music',
-    order: 6,
+    order: 3,
     version: '2.5.0',
     title: '五音小乐师',
     subtitle: '编钟古筝五音 · 听声仿敲练乐感',

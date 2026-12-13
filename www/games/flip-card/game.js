@@ -33,7 +33,7 @@
     count: (!ageChangedSinceSave && saved.count >= 2 && saved.count <= 6) ? saved.count : (ageProfile.flipCard ? ageProfile.flipCard.count : 3),
     muted: !!saved.muted,
     fullSpeech: typeof saved.fullSpeech === 'boolean' ? saved.fullSpeech : true,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     phase: 'memorize',
     deck: [],
     backPatterns: [],
@@ -72,7 +72,8 @@
       count: state.count,
       muted: state.muted,
       fullSpeech: state.fullSpeech,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 

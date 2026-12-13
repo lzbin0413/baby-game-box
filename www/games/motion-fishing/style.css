@@ -157,3 +157,21 @@
 .bucket-full-bar.hidden {
   display: none;
 }
+
+.pull-float-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(32px, 5vw, 48px) !important;
+  padding: 14px 34px !important;
+}
+
+.jump-arrow-anim, .jump-icon-anim {
+  display: inline-block;
+  animation: mfJumpBounce 0.65s ease-in-out infinite;
+}
+
+@keyframes mfJumpBounce {
+  0%, 100% { transform: translateY(4px) scale(1); }
+  50% { transform: translateY(-10px) scale(1.16); }
+}

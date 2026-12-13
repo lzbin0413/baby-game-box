@@ -1,6 +1,6 @@
 /**
  * 兼容桥接层：144 张卡片已按《万物皆插件总图纸 v2.0》拆分为独立内容包插件
- * （www/plugins/packs/pack-*.js），由 BabyBox.getCards() 统一管理。
+ * （www/modules/packs/pack-*.js），由 BabyBox.getCards() 统一管理。
  * 本文件仅保留旧全局引用 window.BABY_CARDS / window.FLIP_CARDS 防止外部脚本报错。
  */
 (function (global) {

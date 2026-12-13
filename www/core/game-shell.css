@@ -488,3 +488,53 @@ html.paper-mode-soft #babybox-paper-veil {
   0% { transform: translateX(-50%) translateY(-14px) scale(0.8); opacity: 0; }
   100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
 }
+
+/* ==================== 年龄严格分层隐藏与低龄无字图画模式 (v2.9.6) ==================== */
+.age-gated-hidden {
+  display: none !important;
+}
+
+html.kid-visual-mode .card-caption {
+  display: none !important;
+}
+
+html.kid-visual-mode .step-banner {
+  flex: 0 1 auto;
+  min-width: 132px;
+  padding: 8px 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(24px, 3.4vw, 34px);
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, #FFFDF7, #FFF3DB);
+  border: 3.5px solid #FFB74D;
+  box-shadow: 0 8px 18px rgba(255, 159, 67, 0.2);
+}
+
+.kid-speaker-pulse {
+  display: inline-block;
+  animation: kidSpeakerPulse 1.8s ease-in-out infinite;
+}
+
+.kid-banner-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes kidSpeakerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.kid-hand-guide {
+  display: inline-block;
+  animation: kidHandBounce 1.1s ease-in-out infinite;
+}
+
+@keyframes kidHandBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}

@@ -31,13 +31,13 @@
     <div id="quickBar" class="quick-bar">
       <div id="quickModeRow" class="quick-group">
         <button class="q-chip" data-mode="category" type="button">一阶·按种类分</button>
-        <button class="q-chip" data-mode="switch" type="button">🔔 二阶·摇铃变规则</button>
-        <button class="q-chip" data-mode="reverse" type="button">🔄 三阶·大小反转</button>
+        <button data-min-age="4" class="q-chip" data-mode="switch" type="button">🔔 二阶·摇铃变规则</button>
+        <button data-min-age="5" class="q-chip" data-mode="reverse" type="button">🔄 三阶·大小反转</button>
       </div>
       <div id="quickBinsDivider" class="quick-divider"></div>
       <div id="quickBinsRow" class="quick-group">
         <button class="q-chip" data-bins="2" type="button">2个格子</button>
-        <button class="q-chip" data-bins="3" type="button">3个格子</button>
+        <button data-min-age="4" class="q-chip" data-bins="3" type="button">3个格子</button>
       </div>
       <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
     </div>
@@ -90,8 +90,8 @@
         <span class="setting-label">玩法阶段（随年龄档自动推荐）</span>
         <div id="modeChips" class="chip-row">
           <button class="chip-btn" data-mode="category" type="button">一阶 · 按种类归类（2~3岁）</button>
-          <button class="chip-btn" data-mode="switch" type="button">🔔 二阶 · 摇铃变规则（3.5~4.5岁，练灵活切换）</button>
-          <button class="chip-btn" data-mode="reverse" type="button">🔄 三阶 · 大小反转挑战（4.5~5岁，大进小/小进大）</button>
+          <button data-min-age="4" class="chip-btn" data-mode="switch" type="button">🔔 二阶 · 摇铃变规则（3.5~4.5岁，练灵活切换）</button>
+          <button data-min-age="5" class="chip-btn" data-mode="reverse" type="button">🔄 三阶 · 大小反转挑战（4.5~5岁，大进小/小进大）</button>
         </div>
       </div>
 
@@ -99,7 +99,7 @@
         <span class="setting-label">一阶多宝阁格子数量</span>
         <div id="binsChips" class="chip-row">
           <button class="chip-btn" data-bins="2" type="button">2 个格子（入门推荐）</button>
-          <button class="chip-btn" data-bins="3" type="button">3 个格子（进阶分类）</button>
+          <button data-min-age="4" class="chip-btn" data-bins="3" type="button">3 个格子（进阶分类）</button>
         </div>
       </div>
 
@@ -125,17 +125,17 @@
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
   <script src="../../core/harness.js"></script>
-  <script src="../../plugins/voices/voice-default.js"></script>
-  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
-  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
-  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
-  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
-  <script src="../../plugins/packs/pack-basic-daily.js"></script>
-  <script src="../../plugins/packs/pack-body-habits.js"></script>
-  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
-  <script src="../../plugins/packs/pack-numbers-10.js"></script>
-  <script src="../../plugins/packs/pack-letters-az.js"></script>
-  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
+  <script src="../../modules/packs/pack-basic-daily.js"></script>
+  <script src="../../modules/packs/pack-body-habits.js"></script>
+  <script src="../../modules/packs/pack-advanced-nature.js"></script>
+  <script src="../../modules/packs/pack-numbers-10.js"></script>
+  <script src="../../modules/packs/pack-letters-az.js"></script>
+  <script src="../../modules/packs/pack-shapes-plus.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

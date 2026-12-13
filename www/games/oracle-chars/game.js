@@ -22,7 +22,7 @@
       : (ageProfile.oracleChars ? ageProfile.oracleChars.count : 3),
     autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : true,
     muted: !!saved.muted,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     choices: [],
     targetIndex: 0,
     lastTargetId: null,
@@ -58,12 +58,14 @@
       count: state.count,
       autoNext: state.autoNext,
       muted: state.muted,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 
   const chrome = ui.mountGameChrome({
     gameId: 'oracle-chars',
+    isLiteracyGame: true,
     rootPrefix: '../../',
     onBeforeExit: () => sched.nextToken(),
     onMuteChange: (isMuted) => {

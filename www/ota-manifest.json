@@ -1,73 +1,73 @@
 {
-  "version": "2.9.5",
+  "version": "2.9.6",
   "nativeVersion": "2.8.0",
-  "generatedAt": "2026-12-13T03:37:38Z",
+  "generatedAt": "2026-12-13T05:00:36Z",
   "fileCount": 73,
-  "totalBytes": 823520,
+  "totalBytes": 839863,
   "files": {
     "core/game-shell.css": {
-      "sha256": "76691dca7a5c62fa37887e04f79890c53b4373b058e4bcf9bb0fd50ed1573c92",
-      "size": 9941
+      "sha256": "ef807b85c59557d14dfec2ca74b9f3d7cda89ef3599e3f08ee7f93fa798615ba",
+      "size": 11053
     },
     "core/harness.js": {
-      "sha256": "a5baaf5782631afd53b8a58467db860de2f3404ad1d0e3638d8908da7350ae83",
-      "size": 26989
+      "sha256": "647e105eef26f69070a0b66ebc5a032f8e66b086df6e57387a3905b6ec2eacfa",
+      "size": 29755
     },
     "games/count-compare/game.js": {
-      "sha256": "b13b6baaf5f94e3d451ebeada37d9190542f6ddfdaf8789bff41cdafa16c6d2a",
-      "size": 25757
+      "sha256": "4314563630a2291a9b07f19ea9a9a2fb18d8015e5d4e1ba402d63be32a6b8243",
+      "size": 26420
     },
     "games/count-compare/index.html": {
-      "sha256": "4b078cb9a856eab13f30d2ca6bf75f21fc0b6c7c8951a92d77b116793b1b0bd5",
-      "size": 5965
+      "sha256": "84dae4d83b78715e15e94c8d959f5b7ebd347e50933f201060c9083966bfa581",
+      "size": 6033
     },
     "games/count-compare/manifest.js": {
       "sha256": "7596103a65b9f348e8c989587aa1a6ae054833b14fc9a8e8d729e77f8d115702",
       "size": 1449
     },
     "games/count-compare/style.css": {
-      "sha256": "9bc0bacb0a63edca90305a1ff5c39b317394085b912f545984ba32dd75d90403",
-      "size": 6977
+      "sha256": "776307ae86dca61b21c881ef1d7b93b460cd3c4ec8ecd953d0f79466185a4402",
+      "size": 8157
     },
     "games/drum-freeze/game.js": {
-      "sha256": "0a1a4a7670dbbbca70c1f9f96da9b8680ebac177a95d21c76f178f963323d587",
-      "size": 17547
+      "sha256": "cd22c16fe9068114dd7dff2b6a39bf9f4005603d5d712f48af769b84c9a4ecf0",
+      "size": 17544
     },
     "games/drum-freeze/index.html": {
-      "sha256": "042c6c0cf124571387d6dc2783e7192068af0e78b342b9270f75bd9668d0f23b",
-      "size": 8856
+      "sha256": "1134a930630ceb50fdc4460ee109c747e8fb56933c0aadf7d3531a14c91ee853",
+      "size": 8924
     },
     "games/drum-freeze/manifest.js": {
-      "sha256": "8e3da9bea0ad4df14ecc3d9af7af629dbd11bed7be8f5f6bbd3747c10c8e78f6",
+      "sha256": "1444bb636a39d1ed8331ef712c4012bf0d51de4edba8873d58a8305a5c258125",
       "size": 1711
     },
     "games/drum-freeze/style.css": {
-      "sha256": "50758855c2c8106a3b8d8251cc4606b8d159c90168a67db50cd79a0ad7e48f26",
-      "size": 7074
+      "sha256": "0d88201e791da162b973956daa8a652e2b4b3357f43121d43a277532750a2e8d",
+      "size": 7256
     },
     "games/emotion-soup/game.js": {
       "sha256": "9638efac7f71a7636cf667a5a80585f288d2f31a1f4b068cca51fb44dfcc8221",
       "size": 21408
     },
     "games/emotion-soup/index.html": {
-      "sha256": "b35e7554a616d685df382e6d8e0d8136c27c40576e0d4a8ee2206ee2635f26a8",
+      "sha256": "65a31226e0e18271dbe3c4805bb2c9c0bd8a56a9b0d9b2e41717fa79bfe1636c",
       "size": 5316
     },
     "games/emotion-soup/manifest.js": {
-      "sha256": "8b71739e0029d7820acbe676b34ef798ee179e4805af8b891c9207c644a001c6",
-      "size": 1650
+      "sha256": "ed35df24e092ae597d1d2b337083c03136b8ab5e82f1cc9da8e2da172899efd2",
+      "size": 1666
     },
     "games/emotion-soup/style.css": {
       "sha256": "76b506f5e405fe872bef60bd37659b614efcaad36f8b6f59634cb1ef86af6d89",
       "size": 8069
     },
     "games/flip-card/game.js": {
-      "sha256": "1f3541c035272260574166449edaa294bc24b33814852885aa66c68952a6f57e",
-      "size": 27652
+      "sha256": "ad66bd2123ae9bf8494bef64d2d82934afc178a7bead06a22e0de5ddfd13eb09",
+      "size": 27648
     },
     "games/flip-card/index.html": {
-      "sha256": "3abf117c96b96520b70ae3a1b577d5f12912f7082a44c47df5aa13a0379bfaac",
-      "size": 7659
+      "sha256": "614fe3229a33b133cfdb02a2191009299f26a366ff4cff7d4dd4a231107fee89",
+      "size": 7863
     },
     "games/flip-card/manifest.js": {
       "sha256": "6505e3037f5bbff99d6682aea2bab937151b65cb3fa932430dec4db026b5fe01",
@@ -78,12 +78,12 @@
       "size": 6613
     },
     "games/listen-find/game.js": {
-      "sha256": "7c641e19433bfbbd6d7a81cb3013fa181b01c68ac955404f2a0416e2bcffc00e",
-      "size": 19747
+      "sha256": "790ccff5194f3faf27d8f4927b03222eebff8bbe1e6c016bec6532bfa8528935",
+      "size": 19743
     },
     "games/listen-find/index.html": {
-      "sha256": "fcb97379ccf653684af269f7885a283aff68882742c8823809f3e57a7e94aa16",
-      "size": 7533
+      "sha256": "8567cf314a10ab65cea98612ecc24595029a74eff21a73a45dab4d0fc2dd3c26",
+      "size": 7703
     },
     "games/listen-find/manifest.js": {
       "sha256": "b0c32216e144db197b5f0d981afdf66dd477fabdded39e9ec3db7229024e16cf",
@@ -94,67 +94,67 @@
       "size": 5285
     },
     "games/motion-fishing/game.js": {
-      "sha256": "4f359728292e0c2e2c58610d0f7ffe32fdb3e03b27c7f4e7cf3b72ce9e121972",
-      "size": 32548
+      "sha256": "bc80d14a7b58f97aa4bc3c588c3439d0b5e64d510a9046e123dce0deb0d0280d",
+      "size": 34872
     },
     "games/motion-fishing/index.html": {
-      "sha256": "cf0fbd1122d4382b023ca54cf682f8c07054de21e56d16fcad44ca8e59032bc0",
-      "size": 6351
+      "sha256": "dd3bab497c76ac705833e3a2d80d8ea4bb6281a16c050387fa2af1122a4edf16",
+      "size": 6671
     },
     "games/motion-fishing/manifest.js": {
-      "sha256": "bbdfe23ae01843f57b998be2655c06cd086631507137aff494e24f3df3689947",
+      "sha256": "78ae09a35f0b5a607aff87bde66e74a48f6d1629c5d4ad1bb0692fd21226467f",
       "size": 1674
     },
     "games/motion-fishing/style.css": {
-      "sha256": "612cd4e35c23eb7f3928b8dd3d8aa45192f6eb4adde69cda8a6ee0af5c97d808",
-      "size": 3048
+      "sha256": "15a3e31e9cc256bcd19a5c75604b818fb1f1431eb88cacdacbf740ee91266508",
+      "size": 3461
     },
     "games/oracle-chars/game.js": {
-      "sha256": "b20bb1dfd1b865475b66baf93eebf31f7a12e170f0724f2d755eb3711be66f56",
-      "size": 13192
+      "sha256": "7dbc03f577d104d1a22b543aaa2d82a74adf0fa5fbfe22bdf74d8c6492694f09",
+      "size": 13214
     },
     "games/oracle-chars/index.html": {
-      "sha256": "05e274f672e1a519a24071255774f28c7881d310d89e26b3c802a38d0bf1c7d6",
+      "sha256": "7da44db39830ab0903f9ed2bbca3af80758a21ab27973f4ffe0c9a88b9ed9095",
       "size": 6096
     },
     "games/oracle-chars/manifest.js": {
-      "sha256": "447cfc6e25ef4621d5a2b21ff73e1c7d659386c9f3562215f8ca386d815a7f12",
-      "size": 1184
+      "sha256": "e3b81673096d743519f94ece833cb0369236d5bc53de51780c26e6d82ecb4666",
+      "size": 1185
     },
     "games/oracle-chars/style.css": {
       "sha256": "e654a68c68c2b625e8807151cb654beab1d1859bb7f092cb236fd6f916a25e32",
       "size": 4794
     },
     "games/pentatonic-music/game.js": {
-      "sha256": "6643bacaa9faa65f7349fa3207c0b4fd8f39da72c88ce8abbe178a7c31ca9eb5",
-      "size": 14372
+      "sha256": "bec55d7da7dcaa391322068c9a5a55a0a99224ff4c920b623e4164236c9fa475",
+      "size": 14513
     },
     "games/pentatonic-music/index.html": {
-      "sha256": "062cd2f83540342c8bf496d15be90191614112b4078b24e954c93001788f7417",
-      "size": 6039
+      "sha256": "36f491106a848b621c0d0a97ac3124f66f596f4fb78e94e0cd2ca11ff2d9f7a6",
+      "size": 6141
     },
     "games/pentatonic-music/manifest.js": {
-      "sha256": "1332be0eed8205fc40c71640dadff626d97c350e2d5372cee6c71246af11cc2c",
+      "sha256": "73eebbc7bff4f0b89ef3f467257977b037a14fc05b74119d20155aa7071c5f69",
       "size": 1897
     },
     "games/pentatonic-music/style.css": {
-      "sha256": "9207dc35459ebed9267d4529665ece184b75ad03eafcbb6cb0885d6f9dd28c21",
-      "size": 3676
+      "sha256": "22c3c3eb550d0a805062274552719cdfff47890849b5e889726e53883dd12796",
+      "size": 3744
     },
     "games/registry.js": {
       "sha256": "e526c5f64a39492116fa2a75d6fe86309ceed88af17d5107753691ba5914c567",
       "size": 344
     },
     "games/seasons-story/game.js": {
-      "sha256": "ceade706be54ba90de25cad10fc9e145405b2d5d73c12e15ed763e8eb510cb91",
-      "size": 29503
+      "sha256": "b0ce6d2e5cc8e42a15d55f214463a24ee490f7a55c63b5f80f3e1c6fb6693dba",
+      "size": 29499
     },
     "games/seasons-story/index.html": {
-      "sha256": "adf0a5ede64af6492f20ae428a0afca21238c3d1fd1215e7199d9352965fa0f0",
-      "size": 5275
+      "sha256": "9c2d80dcb8b77dea3ecc7fe627ac6a92db5e651aebf67f139a3907028c2abc96",
+      "size": 5309
     },
     "games/seasons-story/manifest.js": {
-      "sha256": "898eb1c68eda5757d085b417b7b7fde7a5ca1244a99e1e6b23e2ef4171f597f2",
+      "sha256": "0181f3ad13b7612b52d4939bb634be9c76177f303cb8b4c6fb019eab729898b2",
       "size": 1553
     },
     "games/seasons-story/style.css": {
@@ -162,36 +162,36 @@
       "size": 4092
     },
     "games/shadow-puppet/game.js": {
-      "sha256": "0bc11bbaf82ccc1995db125dc698120c175c586d42f0e337e242fed5122e76ad",
-      "size": 13975
+      "sha256": "7c0970f6813aedeff067056adcccb3456065f24b95238b23a22ed6c6baec5afd",
+      "size": 13971
     },
     "games/shadow-puppet/index.html": {
-      "sha256": "7b03389e2df4bb1b6cf8cc000240e7575ce164f8d90805a5946f74a9abc97ea4",
-      "size": 6668
+      "sha256": "3c7b79bff294bfa363c20f81ab657d3b3074a8133a7aff93ec8309c6572df94f",
+      "size": 6736
     },
     "games/shadow-puppet/manifest.js": {
-      "sha256": "90e4e55327a00c68aaab3c0ec946e882a4b94fc0c022df0e58cf8e86b43f315b",
+      "sha256": "089f730d51b4bb9cfb89cc0b68c1707357457c5ce3f49d40cc70bdebb98d35f1",
       "size": 1466
     },
     "games/shadow-puppet/style.css": {
-      "sha256": "21ac04b68072e888870b907b3228b5da03aea243cf99a19f8b1412b7beb7feab",
-      "size": 5514
+      "sha256": "de0a3e0c8d2d1ae0b08511f7cd6bf808f83350dc2163652ef7b088806d69fe96",
+      "size": 5582
     },
     "games/treasure-sort/game.js": {
-      "sha256": "210ea0fde04f4a59d5d358ffc08c811b138d30fa573379113d81f74f7feb0890",
-      "size": 24511
+      "sha256": "a8ca348b0d89aadbc19501fd9a2aed64ec1ea4e161db93c5649d5b70bdeaba52",
+      "size": 24507
     },
     "games/treasure-sort/index.html": {
-      "sha256": "5e370e70399a7d28b6f96e99a43197491c57fa5f02b21fac4434097586df5d16",
-      "size": 6665
+      "sha256": "a835de7dd9f80c0df16e26c8266560b4b9606bfb6a507e00a517178be66ec4f5",
+      "size": 6767
     },
     "games/treasure-sort/manifest.js": {
-      "sha256": "28521459bdc28a4b01a059e2addfc394f1cacb73055bcdaf68baa0d13026486e",
+      "sha256": "2d508a950fcf4489ae1d0bca3a8a01491b25afc1caf64b6a20db74f1dbc622e2",
       "size": 1716
     },
     "games/treasure-sort/style.css": {
-      "sha256": "78ee3009f993690be57dcc7e10a6652717c417ad55483a32258aef764d2c24ad",
-      "size": 6969
+      "sha256": "749df5757208cd64a0178da7f637c0da7a7dd3a9735094c44085d4700b913afa",
+      "size": 7267
     },
     "icons/icon-192.png": {
       "sha256": "28fba7677d459ea6b967475fc6d501ef71d9173cb50c9bd46dd5df1009600ed4",
@@ -202,16 +202,16 @@
       "size": 40520
     },
     "index.html": {
-      "sha256": "eb141aa324ee59669a4e99e13b8e108006104d9983cd4ea9359196ea3bf681af",
-      "size": 53708
+      "sha256": "9d173b579d0144a4ad5b29cbc6d1e4421b5b24f7b96830f6c1b6fc25da497a0b",
+      "size": 54205
     },
     "manifest.json": {
       "sha256": "43e38f78d4f4913fe1dca6b011d8fc7afeffef8306faba8da8bb49e16981a507",
       "size": 431
     },
     "modules/capabilities/cap-camera-motion.js": {
-      "sha256": "96e8b6496b4ca22c38a85267f4ab861d836b0201a515687d271f27ab98db065d",
-      "size": 11092
+      "sha256": "4b02825d82fa3b22d5902538257ff797a7d69ffc812435d2227bfda3fdaa144a",
+      "size": 16571
     },
     "modules/capabilities/cap-entitlement.js": {
       "sha256": "7a1b21e6b66155c10397a9014784cf8c93a4afccc576223f7dc57e0d392fd933",
@@ -270,7 +270,7 @@
       "size": 1069
     },
     "shared/app-config.js": {
-      "sha256": "bd364ab45b4ffa158ec5afa05bf95557a4ed069a1ae74bbc865e3d35be3fb9a6",
+      "sha256": "dcbcbf8f2195822a99a0ccce445512c9e99c628890df215c8ec1d01de310e364",
       "size": 647
     },
     "shared/base.css": {
@@ -278,7 +278,7 @@
       "size": 3324
     },
     "shared/cards.js": {
-      "sha256": "33a12dc48c864a028fe34965d03052953697ffa763c364e7e6d7b7da080604c3",
+      "sha256": "1c97f7af8280d9b5a373c403146549444199ce036295850687daf3906715c5f1",
       "size": 738
     },
     "shared/confetti.js": {

@@ -26,7 +26,9 @@
       pentatonicMusic: { mode: 'free', seqLen: 2 },
       shadowPuppet: { mode: 'match', count: 2 },
       oracleChars: { mode: 'museum', count: 2 },
-      seasonsStory: { mode: 'guided' }
+      seasonsStory: { mode: 'guided' },
+      countCompare: { mode: 'feed', maxNum: 3 },
+      motionFishing: { mode: 'endless' }
     },
     3: {
       age: 3,
@@ -42,7 +44,9 @@
       pentatonicMusic: { mode: 'echo', seqLen: 2 },
       shadowPuppet: { mode: 'match', count: 3 },
       oracleChars: { mode: 'pic2oracle', count: 2 },
-      seasonsStory: { mode: 'guided' }
+      seasonsStory: { mode: 'guided' },
+      countCompare: { mode: 'feed', maxNum: 5 },
+      motionFishing: { mode: 'endless' }
     },
     4: {
       age: 4,
@@ -58,7 +62,9 @@
       pentatonicMusic: { mode: 'echo', seqLen: 3 },
       shadowPuppet: { mode: 'puzzle', count: 3 },
       oracleChars: { mode: 'pic2oracle', count: 3 },
-      seasonsStory: { mode: 'free' }
+      seasonsStory: { mode: 'free' },
+      countCompare: { mode: 'match', maxNum: 5 },
+      motionFishing: { mode: 'endless' }
     },
     5: {
       age: 5,
@@ -74,7 +80,9 @@
       pentatonicMusic: { mode: 'echo', seqLen: 4 },
       shadowPuppet: { mode: 'puzzle', count: 4 },
       oracleChars: { mode: 'char2oracle', count: 4 },
-      seasonsStory: { mode: 'free' }
+      seasonsStory: { mode: 'free' },
+      countCompare: { mode: 'match', maxNum: 5 },
+      motionFishing: { mode: 'endless' }
     }
   };
 
@@ -230,7 +238,7 @@
   function registerGame(manifest) {
     if (!manifest || !manifest.id) return null;
     const normalized = Object.assign({
-      version: '2.7.0',
+      version: '2.9.6',
       tier: 'free',
       permissions: ['audio'],
       requiresPacks: false,
@@ -312,7 +320,7 @@
   function registerPack(pack) {
     if (!pack || !pack.id || !Array.isArray(pack.cards)) return null;
     const normalized = Object.assign({
-      version: '2.7.0',
+      version: '2.9.6',
       tier: 'free',
       minAge: 2,
       defaultEnabled: true
@@ -412,7 +420,7 @@
   function registerVoicePack(voicePack) {
     if (!voicePack || !voicePack.id) return null;
     const normalized = Object.assign({
-      version: '2.7.0',
+      version: '2.9.6',
       tier: 'free',
       baseRelPath: 'audio/'
     }, voicePack);
@@ -449,7 +457,7 @@
   function registerCapability(cap) {
     if (!cap || !cap.id) return null;
     const normalized = Object.assign({
-      version: '2.7.0',
+      version: '2.9.6',
       tier: 'free'
     }, cap);
 
@@ -551,6 +559,41 @@
   }
 
   // ---------------- 7. 统一游戏外壳 UI SDK ----------------
+  function applyAgeGating(rootEl) {
+    const scope = rootEl || document;
+    if (!scope || !scope.querySelectorAll) return;
+    const age = currentAge;
+    scope.querySelectorAll('[data-min-age], [data-max-age]').forEach((el) => {
+      const minA = el.dataset.minAge ? Number(el.dataset.minAge) : 0;
+      const maxA = el.dataset.maxAge ? Number(el.dataset.maxAge) : 99;
+      const blocked = age < minA || age > maxA;
+      el.classList.toggle('age-gated-hidden', blocked);
+    });
+    scope.querySelectorAll('.quick-group, .setting-group').forEach((grp) => {
+      const btns = grp.querySelectorAll('[data-min-age], [data-max-age]');
+      if (!btns.length) return;
+      const allBtns = grp.querySelectorAll('button');
+      const visibleBtns = Array.from(allBtns).filter((b) => !b.classList.contains('age-gated-hidden'));
+      if (allBtns.length > 0 && visibleBtns.length === 0) {
+        grp.classList.add('age-gated-hidden');
+      } else {
+        grp.classList.remove('age-gated-hidden');
+      }
+    });
+  }
+
+  function extractLeadingIcons(text) {
+    const str = String(text || '').trim();
+    const matches = str.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}⬆️⬇️⬅️➡️▶✔✕✨🎉🎵🎶🔊👂🥕🔍🔢🐾👀😊🧼🍎🚗🔷🌿🔔🔄🎭🧩📜🌸🌈🐣🌾🪥🥟⛵⛄🏠🥁✋🐻🐟🦀🐙⭐🐢🐳❤️💧☀️☂️]/gu);
+    if (!matches || !matches.length) return '🔊';
+    const uniq = [];
+    for (const m of matches) {
+      if (!uniq.includes(m)) uniq.push(m);
+      if (uniq.length >= 3) break;
+    }
+    return uniq.join(' ');
+  }
+
   function renderCategoryChips(quickRowEl, modalRowEl, activeCat, onPick) {
     const cats = getAvailableCategories();
     const validIds = new Set(cats.map((c) => c.id));
@@ -587,6 +630,14 @@
   function mountGameChrome(opts) {
     const rootPrefix = (opts && opts.rootPrefix) || '../../';
     const gameId = (opts && opts.gameId) || 'unknown';
+    const isLiteracyGame = !!(opts && opts.isLiteracyGame) || gameId === 'oracle-chars';
+    const kidVisual = !isLiteracyGame && currentAge <= 3;
+
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('kid-visual-mode', kidVisual);
+      document.documentElement.dataset.ageLevel = String(currentAge);
+    }
+    applyAgeGating(document);
     const onBeforeExit = (opts && opts.onBeforeExit) || function () {};
     const onMuteChange = (opts && opts.onMuteChange) || function () {};
     const onPacksChange = (opts && opts.onPacksChange) || function () {};
@@ -716,8 +767,16 @@
 
     function setBanner(text, canReplay) {
       if (!bannerEl) return;
-      bannerEl.textContent = text;
-      bannerEl.classList.toggle('can-replay', !!canReplay);
+      bannerEl.dataset.fullText = text || '';
+      bannerEl.setAttribute('aria-label', text || '');
+      bannerEl.classList.toggle('can-replay', !!canReplay || kidVisual);
+      if (kidVisual) {
+        const icons = extractLeadingIcons(text);
+        const speaker = icons.includes('🔊') ? '' : '<span class="kid-speaker-pulse">🔊</span>';
+        bannerEl.innerHTML = `${speaker}<span class="kid-banner-icons">${icons}</span>`;
+      } else {
+        bannerEl.textContent = text;
+      }
     }
 
     function setSettingsBadge(text) {
@@ -745,7 +804,7 @@
 
   // ---------------- 8. 暴露微内核 API ----------------
   const api = {
-    version: '2.7.0',
+    version: '2.9.6',
     AGE_PROFILES,
     CATEGORIES,
     on,
@@ -788,7 +847,8 @@
     },
     ui: {
       mountGameChrome,
-      renderCategoryChips
+      renderCategoryChips,
+      applyAgeGating
     }
   };
 

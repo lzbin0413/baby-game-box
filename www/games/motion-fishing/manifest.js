@@ -4,7 +4,7 @@
 (function (global) {
   const manifest = {
     id: 'motion-fishing',
-    order: 3,
+    order: 5,
     version: '2.1.0',
     title: '体感小渔夫',
     subtitle: '挥手移鱼钩 · 抬手钓大鱼 · 护眼动起来',

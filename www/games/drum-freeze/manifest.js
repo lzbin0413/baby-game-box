@@ -4,7 +4,7 @@
 (function (global) {
   const manifest = {
     id: 'drum-freeze',
-    order: 4,
+    order: 8,
     version: '2.4.0',
     title: '击鼓木头人',
     subtitle: '鼓响跳舞 · 灯红定身 · 练自控专注',

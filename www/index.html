@@ -127,6 +127,21 @@
       color: #6D4327;
     }
 
+    html.kid-visual-mode .game-desc {
+      display: none;
+    }
+
+    html.kid-visual-mode .game-icon-box {
+      width: 142px;
+      height: 142px;
+      margin-bottom: 12px;
+    }
+
+    html.kid-visual-mode .game-name {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
     .games-stage {
       flex: 1;
       min-height: 0;
@@ -714,7 +729,7 @@
       </div>
 
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v2.9.2</span>
+        <span id="currentVersionLabel">当前版本：v2.9.6</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -785,6 +800,7 @@
   <script src="./games/oracle-chars/manifest.js"></script>
   <script src="./games/seasons-story/manifest.js"></script>
   <script src="./games/count-compare/manifest.js"></script>
+  <script src="./games/emotion-soup/manifest.js"></script>
   <script src="./games/registry.js"></script>
 
   <script>
@@ -830,6 +846,9 @@
       const prof = BabyBox.getAgeProfile();
       ageBadgeText.textContent = `🎂 ${prof.short}`;
       brandSubText.textContent = `纯离线 · 拟书护眼 · ${prof.label}`;
+      if (document.documentElement) {
+        document.documentElement.classList.toggle('kid-visual-mode', prof.age <= 3);
+      }
     }
     syncHeaderAge();
 
@@ -864,7 +883,7 @@
           <div class="game-icon-box" style="background:${game.bg}">${game.iconSvg}</div>
           <h2 class="game-name">${game.title}</h2>
           <p class="game-desc">${game.subtitle}</p>
-          <span class="play-pill">${unlocked ? '开始玩 ▶' : '🔒 未解锁'}</span>
+          <span class="play-pill">${unlocked ? (BabyBox.getAgeLevel() <= 3 ? '▶' : '开始玩 ▶') : '🔒'}</span>
         `;
         card.addEventListener('click', () => {
           if (lobbyDragging) {

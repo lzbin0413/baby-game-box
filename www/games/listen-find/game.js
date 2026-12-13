@@ -21,7 +21,7 @@
     autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : true,
     muted: !!saved.muted,
     fullSpeech: typeof saved.fullSpeech === 'boolean' ? saved.fullSpeech : true,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     cards: [],
     targetIndex: 0,
     lastTargetId: null,
@@ -64,7 +64,8 @@
       autoNext: state.autoNext,
       muted: state.muted,
       fullSpeech: state.fullSpeech,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 

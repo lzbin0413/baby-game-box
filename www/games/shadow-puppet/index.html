@@ -31,7 +31,7 @@
     <div id="quickBar" class="quick-bar">
       <div id="quickModeRow" class="quick-group">
         <button class="q-chip" data-mode="match" type="button">🎭 一阶·皮影找真身</button>
-        <button class="q-chip" data-mode="puzzle" type="button">🧩 二阶·双拼小木匠</button>
+        <button data-min-age="4" class="q-chip" data-mode="puzzle" type="button">🧩 二阶·双拼小木匠</button>
       </div>
       <div class="quick-divider"></div>
       <div id="quickCatRow" class="quick-group"></div>
@@ -39,7 +39,7 @@
       <div id="quickCountRow" class="quick-group">
         <button class="q-chip" data-count="2" type="button">2选1</button>
         <button class="q-chip" data-count="3" type="button">3选1</button>
-        <button class="q-chip" data-count="4" type="button">4选1</button>
+        <button data-min-age="4" class="q-chip" data-count="4" type="button">4选1</button>
       </div>
       <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
     </div>
@@ -89,7 +89,7 @@
         <span class="setting-label">玩法阶段（随年龄档自动推荐）</span>
         <div id="modeChips" class="chip-row">
           <button class="chip-btn" data-mode="match" type="button">🎭 一阶 · 幕布找影子（2.5~3.5岁，视觉轮廓辨别）</button>
-          <button class="chip-btn" data-mode="puzzle" type="button">🧩 二阶 · 双拼小木匠（3.5~5岁，空间半幅拼合）</button>
+          <button data-min-age="4" class="chip-btn" data-mode="puzzle" type="button">🧩 二阶 · 双拼小木匠（3.5~5岁，空间半幅拼合）</button>
         </div>
       </div>
 
@@ -108,7 +108,7 @@
         <div id="countChips" class="chip-row">
           <button class="chip-btn" data-count="2" type="button">2 选 1</button>
           <button class="chip-btn" data-count="3" type="button">3 选 1</button>
-          <button class="chip-btn" data-count="4" type="button">4 选 1</button>
+          <button data-min-age="4" class="chip-btn" data-count="4" type="button">4 选 1</button>
         </div>
       </div>
 
@@ -130,17 +130,17 @@
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
   <script src="../../core/harness.js"></script>
-  <script src="../../plugins/voices/voice-default.js"></script>
-  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
-  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
-  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
-  <script src="../../plugins/capabilities/cap-flower-rewards.js"></script>
-  <script src="../../plugins/packs/pack-basic-daily.js"></script>
-  <script src="../../plugins/packs/pack-body-habits.js"></script>
-  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
-  <script src="../../plugins/packs/pack-numbers-10.js"></script>
-  <script src="../../plugins/packs/pack-letters-az.js"></script>
-  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
+  <script src="../../modules/packs/pack-basic-daily.js"></script>
+  <script src="../../modules/packs/pack-body-habits.js"></script>
+  <script src="../../modules/packs/pack-advanced-nature.js"></script>
+  <script src="../../modules/packs/pack-numbers-10.js"></script>
+  <script src="../../modules/packs/pack-letters-az.js"></script>
+  <script src="../../modules/packs/pack-shapes-plus.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

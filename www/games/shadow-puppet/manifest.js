@@ -4,7 +4,7 @@
 (function (global) {
   const manifest = {
     id: 'shadow-puppet',
-    order: 7,
+    order: 6,
     version: '2.5.0',
     title: '皮影找影子',
     subtitle: '皮影剪影配对 · 双拼还原练空间',

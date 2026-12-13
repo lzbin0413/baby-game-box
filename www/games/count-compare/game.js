@@ -72,7 +72,7 @@
       : (ageProfile.age <= 2 ? 3 : 5),
     autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : true,
     muted: !!saved.muted,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     targetNum: 3,
     fedCount: 0,
     recipe: null,
@@ -114,7 +114,8 @@
       maxNum: state.maxNum,
       autoNext: state.autoNext,
       muted: state.muted,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 
@@ -159,6 +160,24 @@
   }
 
   // ==================== 模式 1：按数喂小动物 ====================
+  function renderVisualNeedSlots() {
+    if (!state.recipe) return;
+    let icons = '';
+    for (let i = 0; i < state.targetNum; i++) {
+      const lit = i < state.fedCount ? ' is-lit' : '';
+      icons += `<span class="need-mini-food${lit}">${FOODS[state.recipe.food]}</span>`;
+    }
+    animalNeedBadge.innerHTML = `<span class="need-slots-wrap">${icons}</span><span class="need-num-pill">${state.targetNum}</span>`;
+  }
+
+  function renderVisualBowlCount() {
+    let dots = '';
+    for (let i = 0; i < state.targetNum; i++) {
+      dots += `<span class="bowl-dot-pip${i < state.fedCount ? ' lit' : ''}"></span>`;
+    }
+    bowlCountPill.innerHTML = `<span class="bowl-dots-row">${dots}</span><span class="bowl-num-strong">${state.fedCount}</span>`;
+  }
+
   function startFeedRound() {
     feedStage.classList.remove('hidden');
     compareStage.classList.add('hidden');
@@ -172,9 +191,9 @@
 
     animalCard.classList.remove('is-happy');
     animalSvgBox.innerHTML = ANIMALS[recipe.animal];
-    animalNeedBadge.textContent = `想吃 ${target} ${recipe.unit}${recipe.foodName}`;
+    renderVisualNeedSlots();
     bowlItems.innerHTML = '';
-    bowlCountPill.textContent = '碗里有 0 个';
+    renderVisualBowlCount();
 
     // 托盘放置比目标略多的食物（最多 6 个），让宝宝真正学会「数够就停」
     const trayCount = Math.min(6, Math.max(target + 2, state.maxNum));
@@ -202,7 +221,8 @@
     item.className = 'bowl-food-item';
     item.innerHTML = FOODS[state.recipe.food];
     bowlItems.appendChild(item);
-    bowlCountPill.textContent = `碗里有 ${state.fedCount} 个`;
+    renderVisualNeedSlots();
+    renderVisualBowlCount();
 
     SoundEngine.playPop();
     utils.spawnSparkles(bowlCountPill);

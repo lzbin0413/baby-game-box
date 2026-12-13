@@ -223,7 +223,7 @@
       : (ageProfile.seasonsStory ? ageProfile.seasonsStory.mode : 'guided'),
     theme: ['all', 'nature', 'life'].includes(saved.theme) ? saved.theme : 'all',
     muted: !!saved.muted,
-    showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
+    showQuickBar: saved.qbV296 ? !!saved.showQuickBar : false,
     story: null,
     lastStoryId: null,
     trayOrder: [],
@@ -251,7 +251,8 @@
       mode: state.mode,
       theme: state.theme,
       muted: state.muted,
-      showQuickBar: state.showQuickBar
+      showQuickBar: state.showQuickBar,
+      qbV296: true
     });
   }
 
