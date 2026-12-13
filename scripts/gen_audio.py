@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 批量生成全套离线中文语音 MP3 + 自动刷新 www/audio/manifest.js
-- 自动解析 www/shared/cards.js（60张卡片）及全套系统交互提示音
+- 自动解析 www/shared/cards.js（144张卡片）及全套系统交互提示音
 - 默认 --engine auto：优先用微软 edge-tts 温柔中文女声（带 3 次重试），遇限流自动降级 gTTS，确保 100% 出声不缺片
 - 默认跳过已存在文件，保护爸爸妈妈自己录制的 MP3
 
@@ -103,7 +103,7 @@ async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fal
         sys.exit(1)
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    sem = asyncio.Semaphore(4)
+    sem = asyncio.Semaphore(8)
     generated = 0
     skipped = 0
     failed = []

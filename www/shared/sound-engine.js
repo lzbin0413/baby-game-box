@@ -1,10 +1,8 @@
 /**
- * 宝宝游戏盒 · 离线高可靠音频引擎 v2.1
+ * 宝宝游戏盒 · 离线高可靠音频引擎 v2.2
  * 1. Web Audio API 实时合成音效（点击、翻牌、答对、温和提醒、星光、通关），首触自动解锁
- * 2. 语音三级保障：
- *    ① 同步查询 window.AUDIO_MANIFEST -> 直接播放打包进 APK 的离线中文 MP3
- *    ② 回退至安卓原生离线 TTS（window.AndroidTTS）
- *    ③ 回退至浏览器 Web Speech API（修复 cancel() 后同步 speak() 偶发吞音 Bug）
+ * 2. 语音三级保障（同步查询 AUDIO_MANIFEST -> AndroidTTS -> Web Speech API）
+ * 3. 新增 onEnd 播报完成回调（带防过期 token 与安全超时），彻底根治“话还没念完就切下一关”的问题
  */
 (function (global) {
   let audioCtx = null;
@@ -12,6 +10,8 @@
   let currentAudio = null;
   let currentUtterance = null;
   let ttsTimer = null;
+  let endTimer = null;
+  let speechSeq = 0;
   let cachedZhVoice = null;
   let audioBase = '../../audio/';
 
@@ -148,13 +148,24 @@
     });
   }
 
+  function estimateMs(text) {
+    const len = String(text || '').length;
+    return Math.max(1600, len * 260 + 750);
+  }
+
   function stopSpeech() {
+    speechSeq += 1;
     if (ttsTimer) {
       clearTimeout(ttsTimer);
       ttsTimer = null;
     }
+    if (endTimer) {
+      clearTimeout(endTimer);
+      endTimer = null;
+    }
     if (currentAudio) {
       try {
+        currentAudio.onended = null;
         currentAudio.pause();
         currentAudio.currentTime = 0;
       } catch (_) {}
@@ -173,13 +184,20 @@
     currentUtterance = null;
   }
 
-  function speakTTS(text, hadCancelledWebSpeech) {
-    if (muted || !text) return;
+  function speakTTS(text, hadCancelledWebSpeech, seq, onDone) {
+    if (muted || !text) {
+      onDone();
+      return;
+    }
 
     if (window.AndroidTTS && typeof window.AndroidTTS.isAvailable === 'function') {
       try {
         if (window.AndroidTTS.isAvailable()) {
           window.AndroidTTS.speak(text);
+          endTimer = setTimeout(() => {
+            endTimer = null;
+            if (seq === speechSeq) onDone();
+          }, estimateMs(text));
           return;
         }
       } catch (_) {}
@@ -187,6 +205,7 @@
 
     if ('speechSynthesis' in window) {
       const doSpeak = () => {
+        if (seq !== speechSeq) return;
         try {
           const synth = window.speechSynthesis;
           if (synth.paused) synth.resume();
@@ -198,17 +217,26 @@
           const zhVoice = pickZhVoice();
           if (zhVoice) utter.voice = zhVoice;
           currentUtterance = utter;
-          utter.onend = () => {
+
+          const finish = () => {
             if (currentUtterance === utter) currentUtterance = null;
+            if (seq === speechSeq) onDone();
           };
-          utter.onerror = () => {
-            if (currentUtterance === utter) currentUtterance = null;
-          };
+          utter.onend = finish;
+          utter.onerror = finish;
+
+          // 安全兜底超时，避免某些浏览器漏触发 onend 导致卡死
+          endTimer = setTimeout(() => {
+            endTimer = null;
+            finish();
+          }, Math.max(4500, String(text).length * 420 + 2000));
+
           synth.speak(utter);
-        } catch (_) {}
+        } catch (_) {
+          onDone();
+        }
       };
 
-      // Chrome/Safari/WebView 在刚 cancel() 后同一帧调用 speak() 容易静默丢弃，延时 35ms 彻底规避
       if (hadCancelledWebSpeech) {
         ttsTimer = setTimeout(() => {
           ttsTimer = null;
@@ -217,7 +245,10 @@
       } else {
         doSpeak();
       }
+      return;
     }
+
+    onDone();
   }
 
   function resolveManifestKey(audioKeyOrUrl) {
@@ -230,11 +261,40 @@
     return null;
   }
 
-  function speak(text, audioKeyOrUrl) {
-    if (muted) return;
+  /**
+   * 播报语音，支持可选 onEnd 回调（仅在本次播报自然结束时触发，被 stopSpeech 打断则不触发）
+   */
+  function speak(text, audioKeyOrUrl, onEnd) {
+    if (typeof audioKeyOrUrl === 'function') {
+      onEnd = audioKeyOrUrl;
+      audioKeyOrUrl = undefined;
+    }
+
     const wasSpeakingWeb = ('speechSynthesis' in window) &&
       (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     stopSpeech();
+
+    const seq = speechSeq;
+    let finished = false;
+    const doneOnce = () => {
+      if (finished || seq !== speechSeq) return;
+      finished = true;
+      if (endTimer) {
+        clearTimeout(endTimer);
+        endTimer = null;
+      }
+      if (typeof onEnd === 'function') onEnd();
+    };
+
+    if (muted || !text) {
+      if (typeof onEnd === 'function') {
+        endTimer = setTimeout(() => {
+          endTimer = null;
+          doneOnce();
+        }, 50);
+      }
+      return;
+    }
 
     const validUrl = resolveManifestKey(audioKeyOrUrl);
     if (validUrl) {
@@ -242,13 +302,31 @@
       audio.volume = 1.0;
       currentAudio = audio;
       let fellBack = false;
+
+      audio.onended = () => {
+        if (currentAudio === audio) currentAudio = null;
+        doneOnce();
+      };
+
       const fallbackOnce = () => {
-        if (fellBack) return;
+        if (fellBack || seq !== speechSeq) return;
         fellBack = true;
         if (currentAudio === audio) currentAudio = null;
-        speakTTS(text, wasSpeakingWeb);
+        if (endTimer) {
+          clearTimeout(endTimer);
+          endTimer = null;
+        }
+        speakTTS(text, wasSpeakingWeb, seq, doneOnce);
       };
+
       audio.addEventListener('error', fallbackOnce, { once: true });
+
+      // 安全兜底超时，防止极端情况下音频解码卡住
+      endTimer = setTimeout(() => {
+        endTimer = null;
+        doneOnce();
+      }, Math.max(5500, String(text).length * 450 + 2500));
+
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(fallbackOnce);
@@ -256,7 +334,7 @@
       return;
     }
 
-    speakTTS(text, wasSpeakingWeb);
+    speakTTS(text, wasSpeakingWeb, seq, doneOnce);
   }
 
   function setMuted(flag) {

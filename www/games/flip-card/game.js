@@ -2,9 +2,11 @@
   ToddlerGuard.init();
   SoundEngine.setAudioBase('../../audio/');
 
-  const STORAGE_KEY = 'baby_flip_card_settings_v6';
-  const LEGACY_STORAGE_KEY = 'baby_flip_card_settings_v5';
+  const STORAGE_KEY = 'baby_flip_card_settings_v7';
+  const LEGACY_STORAGE_KEY = 'baby_flip_card_settings_v6';
   const VALID_MODES = ['strict', 'free', 'find'];
+  const VALID_CATS = ['all', 'animals', 'fruits', 'vehicles', 'shapes', 'colors', 'life'];
+  const VALID_LEVELS = ['basic', 'all', 'advanced'];
   const CN_NUM = ['一', '二', '三', '四', '五', '六'];
 
   // 8 套纯抽象色彩 + 几何底纹卡背（无具象图案，绝不与正面图片混淆，每轮同桌绝不重样）
@@ -24,13 +26,14 @@
   const state = {
     mode: 'strict',        // strict（按顺序猜，默认）| free（自由翻猜）| find（听音找藏图）
     category: 'all',
-    count: 3,              // 默认 3 张，顶部快捷栏一键切 2~6 张
+    level: 'basic',        // basic（3岁日常，默认）| all（含进阶）| advanced（仅进阶）
+    count: 3,
     muted: false,
-    fullSpeech: true,      // 默认完整描述语音（如「这是一个黄色的气球」「这是一只小猫，喵喵喵」）
-    showQuickBar: true,    // 默认显示顶部快捷栏，点「防误触」可一键隐藏
+    fullSpeech: true,
+    showQuickBar: true,
     phase: 'memorize',     // memorize | flipping | guess | done
     deck: [],
-    backPatterns: [],      // 每张卡专属的不重复抽象几何底纹
+    backPatterns: [],
     revealed: [],
     lastDeckIds: new Set(),
     nextIndex: 0,
@@ -56,24 +59,17 @@
     return id;
   }
 
-  // 读取家长偏好（从 v5 迁移时保留分类/数量/音量设置，默认切为「按顺序猜」）
   try {
-    const rawV6 = localStorage.getItem(STORAGE_KEY);
-    if (rawV6) {
-      const saved = JSON.parse(rawV6);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
       if (VALID_MODES.includes(saved.mode)) state.mode = saved.mode;
-      if (saved.category) state.category = saved.category;
+      if (VALID_CATS.includes(saved.category)) state.category = saved.category;
+      if (VALID_LEVELS.includes(saved.level)) state.level = saved.level;
       if (saved.count >= 2 && saved.count <= 6) state.count = saved.count;
       if (typeof saved.muted === 'boolean') state.muted = saved.muted;
       if (typeof saved.fullSpeech === 'boolean') state.fullSpeech = saved.fullSpeech;
       if (typeof saved.showQuickBar === 'boolean') state.showQuickBar = saved.showQuickBar;
-    } else {
-      const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
-      if (legacy.category) state.category = legacy.category;
-      if (legacy.count >= 2 && legacy.count <= 6) state.count = legacy.count;
-      if (typeof legacy.muted === 'boolean') state.muted = legacy.muted;
-      if (typeof legacy.fullSpeech === 'boolean') state.fullSpeech = legacy.fullSpeech;
-      if (typeof legacy.showQuickBar === 'boolean') state.showQuickBar = legacy.showQuickBar;
     }
   } catch (_) {}
 
@@ -87,6 +83,8 @@
   const backHallBtn = document.getElementById('backHallBtn');
   const quickVoiceBtn = document.getElementById('quickVoiceBtn');
   const settingsBtn = document.getElementById('settingsBtn');
+  const settingsBtnLabel = settingsBtn.querySelector('.hold-label');
+  const levelSettingLabel = document.getElementById('levelSettingLabel');
   const settingsModal = document.getElementById('settingsModal');
   const closeSettingsBtn = document.getElementById('closeSettingsBtn');
   const voiceToggleBtn = document.getElementById('voiceToggleBtn');
@@ -101,6 +99,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         mode: state.mode,
         category: state.category,
+        level: state.level,
         count: state.count,
         muted: state.muted,
         fullSpeech: state.fullSpeech,
@@ -118,11 +117,27 @@
     return copy;
   }
 
-  function pickDeck() {
+  function getFilteredPool(cat, lvl) {
     const all = window.BABY_CARDS || [];
-    const pool = state.category === 'all'
-      ? all
-      : all.filter((c) => c.category === state.category);
+    return all.filter((c) => {
+      const catOk = cat === 'all' || c.category === cat;
+      const cardLvl = c.level || 'basic';
+      const lvlOk = lvl === 'all' || cardLvl === lvl;
+      return catOk && lvlOk;
+    });
+  }
+
+  function pickDeck() {
+    let pool = getFilteredPool(state.category, state.level);
+    if (pool.length < state.count && state.level === 'advanced') {
+      pool = getFilteredPool('all', 'advanced');
+    }
+    if (pool.length < state.count) {
+      pool = getFilteredPool(state.category, 'all');
+    }
+    if (pool.length < state.count) {
+      pool = window.BABY_CARDS || [];
+    }
 
     const freshPool = pool.filter((c) => !state.lastDeckIds.has(c.id));
     const usedPool = pool.filter((c) => state.lastDeckIds.has(c.id));
@@ -139,11 +154,11 @@
     return chosen;
   }
 
-  function speakCardIntro(card) {
+  function speakCardIntro(card, onEnd) {
     if (state.fullSpeech && card.speech) {
-      SoundEngine.speak(card.speech, `intro_${card.id}.mp3`);
+      SoundEngine.speak(card.speech, `intro_${card.id}.mp3`, onEnd);
     } else {
-      SoundEngine.speak(card.name, `${card.id}.mp3`);
+      SoundEngine.speak(card.name, `${card.id}.mp3`, onEnd);
     }
   }
 
@@ -186,6 +201,9 @@
     document.querySelectorAll('#quickCountRow .q-chip').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.count) === state.count);
     });
+    if (settingsBtnLabel) {
+      settingsBtnLabel.textContent = state.level === 'basic' ? '⚙️ 设置' : '⚙️ 进阶';
+    }
   }
 
   function getCurrentFindTarget() {
@@ -251,7 +269,6 @@
     SoundEngine.stopSpeech();
 
     state.deck = pickDeck();
-    // 为本轮每张卡片分配完全不同的纯抽象色彩 + 几何纹理卡背（无物体图案防干扰）
     state.backPatterns = shuffle(CARD_BACK_PATTERNS).slice(0, state.deck.length);
     state.revealed = state.deck.map(() => false);
     state.phase = 'memorize';
@@ -276,7 +293,7 @@
 
   function finishRound() {
     state.phase = 'done';
-    updateBanner('太棒啦！全部找到啦 🎉', false);
+    updateBanner(state.mode === 'find' ? '太棒啦！全部找到啦 🎉' : '太棒啦！全部猜完啦 🎉', false);
     nextRoundBtn.classList.remove('hidden');
     SoundEngine.playCelebration();
     Confetti.burst();
@@ -304,51 +321,79 @@
     if (idx === target.idx) {
       state.busy = true;
       state.revealed[idx] = true;
+      const token = state.roundToken;
       slot.classList.remove('is-back', 'is-peek-wrong');
       slot.classList.add('is-found');
       SoundEngine.playSuccess();
       spawnSparkles(slot);
-      speakCardIntro(card);
       updateBanner(`🎉 真棒！找到${card.name}啦！`, false);
 
       state.findPointer += 1;
 
+      let speechDone = false;
+      let minDone = false;
+      const tryNext = () => {
+        if (token !== state.roundToken || !speechDone || !minDone) return;
+        schedule(() => {
+          state.busy = false;
+          if (state.findPointer >= state.findQueue.length) {
+            finishRound();
+          } else {
+            announceFindTarget(false);
+          }
+        }, 420);
+      };
+
       schedule(() => {
-        state.busy = false;
-        if (state.findPointer >= state.findQueue.length) {
-          finishRound();
-        } else {
-          announceFindTarget(false);
-        }
-      }, 1200);
+        minDone = true;
+        tryNext();
+      }, 900);
+
+      speakCardIntro(card, () => {
+        speechDone = true;
+        tryNext();
+      });
       return;
     }
 
-    // 点错：自动翻开露脸 1.25 秒报出完整名字，再轻轻盖回
+    // 点错：自动翻开露脸，等报完名字再轻轻盖回并重问
     state.busy = true;
+    const token = state.roundToken;
     slot.classList.remove('is-back');
     slot.classList.add('is-peek-wrong');
     SoundEngine.playGentleRemind();
     updateBanner(`这是${card.name}哦，再找找${target.card.name}`, false);
-    SoundEngine.speak(`这是${card.name}哦`, `this_${card.id}.mp3`);
+
+    let wrongSpeechDone = false;
+    let wrongMinDone = false;
+    const tryCoverBack = () => {
+      if (token !== state.roundToken || !wrongSpeechDone || !wrongMinDone) return;
+      schedule(() => {
+        SoundEngine.playFlip();
+        slot.classList.remove('is-peek-wrong');
+        slot.classList.add('is-back');
+      }, 280);
+      schedule(() => {
+        state.busy = false;
+        updateBanner(`🔊 ${target.card.name}藏在哪一张呀？`, true);
+        SoundEngine.speak(`${target.card.name}藏在哪一张呀`, `where_${target.card.id}.mp3`);
+      }, 720);
+    };
 
     schedule(() => {
-      SoundEngine.playFlip();
-      slot.classList.remove('is-peek-wrong');
-      slot.classList.add('is-back');
-    }, 1250);
+      wrongMinDone = true;
+      tryCoverBack();
+    }, 950);
 
-    schedule(() => {
-      state.busy = false;
-      updateBanner(`🔊 ${target.card.name}藏在哪一张呀？`, true);
-      SoundEngine.speak(`${target.card.name}藏在哪一张呀`, `where_${target.card.id}.mp3`);
-    }, 1680);
+    SoundEngine.speak(`这是${card.name}哦`, `this_${card.id}.mp3`, () => {
+      wrongSpeechDone = true;
+      tryCoverBack();
+    });
   }
 
   function handleCardTap(idx, slot) {
     const card = state.deck[idx];
 
-    // 认牌阶段或通关结束后：点任意卡片正面立刻弹跳并完整读出来
     if (state.phase === 'memorize' || state.phase === 'done') {
       if (state.busy && state.phase === 'memorize') {
         state.roundToken += 1;
@@ -392,60 +437,98 @@
 
       state.busy = true;
       state.revealed[idx] = true;
+      const token = state.roundToken;
       slot.classList.remove('is-back', 'is-target');
       slot.classList.add('is-found');
       SoundEngine.playSuccess();
       spawnSparkles(slot);
-      speakCardIntro(card);
 
       if (state.mode === 'strict') {
         state.nextIndex += 1;
       }
 
-      schedule(() => {
-        state.busy = false;
-        const remaining = state.revealed.filter((v) => !v).length;
+      const remaining = state.revealed.filter((v) => !v).length;
 
-        if (remaining === 0) {
-          finishRound();
-        } else if (state.mode === 'strict') {
-          updateBanner(`真棒！接下来猜第 ${state.nextIndex + 1} 张`, false);
-          syncTargetHighlight();
-        } else {
-          updateBanner(`真棒！还有 ${remaining} 张，猜猜看`, false);
-        }
-      }, 560);
+      if (remaining === 0) {
+        // 最后一张牌：等这张牌的语音念完再播通关庆祝，绝不截断
+        let doneSpeech = false;
+        let doneMin = false;
+        const tryFinish = () => {
+          if (token !== state.roundToken || !doneSpeech || !doneMin) return;
+          schedule(() => {
+            state.busy = false;
+            finishRound();
+          }, 350);
+        };
+        schedule(() => {
+          doneMin = true;
+          tryFinish();
+        }, 700);
+        speakCardIntro(card, () => {
+          doneSpeech = true;
+          tryFinish();
+        });
+      } else {
+        speakCardIntro(card);
+        schedule(() => {
+          state.busy = false;
+          if (state.mode === 'strict') {
+            updateBanner(`真棒！接下来猜第 ${state.nextIndex + 1} 张`, false);
+            syncTargetHighlight();
+          } else {
+            updateBanner(`真棒！还有 ${remaining} 张，猜猜看`, false);
+          }
+        }, 560);
+      }
     }
   }
 
-  // 一键逐张朗读一遍
+  // 一键逐张朗读一遍（串行等待每一张说完再读下一张，绝不抢拍）
   readAllBtn.addEventListener('click', () => {
     if (state.phase !== 'memorize' || state.busy) return;
     state.busy = true;
+    const token = state.roundToken;
     const slots = Array.from(cardsRow.querySelectorAll('.card-slot'));
-    const stepMs = state.fullSpeech ? 1900 : 1150;
 
-    slots.forEach((slot, idx) => {
-      schedule(() => {
+    function readAt(idx) {
+      if (token !== state.roundToken) return;
+      if (idx >= slots.length) {
         slots.forEach((s) => s.classList.remove('is-reading'));
-        slot.classList.add('is-reading');
-        SoundEngine.playSparkle();
-        triggerAnim(slot, 'bounce');
-        spawnSparkles(slot);
-        const card = state.deck[idx];
-        updateBanner(`第 ${idx + 1} 张：${card.speech || card.name}`, false);
-        speakCardIntro(card);
-      }, idx * stepMs);
-    });
+        state.busy = false;
+        updateBanner('认好啦？点下面按钮翻过去吧！', false);
+        return;
+      }
 
-    schedule(() => {
+      const slot = slots[idx];
+      const card = state.deck[idx];
       slots.forEach((s) => s.classList.remove('is-reading'));
-      state.busy = false;
-      updateBanner('认好啦？点下面按钮翻过去吧！', false);
-    }, slots.length * stepMs + 280);
+      slot.classList.add('is-reading');
+      SoundEngine.playSparkle();
+      triggerAnim(slot, 'bounce');
+      spawnSparkles(slot);
+      updateBanner(`第 ${idx + 1} 张：${card.speech || card.name}`, false);
+
+      let sDone = false;
+      let mDone = false;
+      const goNext = () => {
+        if (token !== state.roundToken || !sDone || !mDone) return;
+        schedule(() => readAt(idx + 1), 380);
+      };
+
+      schedule(() => {
+        mDone = true;
+        goNext();
+      }, 750);
+
+      speakCardIntro(card, () => {
+        sDone = true;
+        goNext();
+      });
+    }
+
+    readAt(0);
   });
 
-  // 顶部提示条点击重播问题
   stepBanner.addEventListener('click', () => {
     if (state.mode !== 'find' || state.phase !== 'guess' || state.busy) return;
     const target = getCurrentFindTarget();
@@ -454,7 +537,6 @@
     SoundEngine.speak(`${target.card.name}藏在哪一张呀`, `where_${target.card.id}.mp3`);
   });
 
-  // 全部 3D 翻背
   flipAllBtn.addEventListener('click', () => {
     if (state.phase !== 'memorize' || state.busy) return;
     state.phase = 'flipping';
@@ -522,7 +604,12 @@
     btn.addEventListener('click', () => {
       SoundEngine.playPop();
       state.category = btn.dataset.cat;
+      if (state.level === 'advanced' && getFilteredPool(state.category, 'advanced').length < state.count) {
+        state.level = 'all';
+        ToddlerGuard.showToast('当前分类进阶卡较少，已自动切为「含进阶」');
+      }
       saveSettings();
+      renderSettingsUI();
       startNewRound();
     });
   });
@@ -532,6 +619,7 @@
       SoundEngine.playPop();
       state.count = Number(btn.dataset.count);
       saveSettings();
+      renderSettingsUI();
       startNewRound();
     });
   });
@@ -562,6 +650,14 @@
     document.querySelectorAll('#catChips .chip-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.cat === state.category);
     });
+    document.querySelectorAll('#levelChips .chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.level === state.level);
+    });
+    if (levelSettingLabel) {
+      const matched = getFilteredPool(state.category, state.level).length;
+      const lvlName = state.level === 'basic' ? '基础' : (state.level === 'all' ? '含进阶' : '仅进阶');
+      levelSettingLabel.textContent = `词库难度（当前「${lvlName}」· 共 ${matched} 张）`;
+    }
     document.querySelectorAll('#countChips .chip-btn').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.count) === state.count);
     });
@@ -599,15 +695,39 @@
   document.querySelectorAll('#catChips .chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.category = btn.dataset.cat;
+      if (state.level === 'advanced' && getFilteredPool(state.category, 'advanced').length < state.count) {
+        state.level = 'all';
+        ToddlerGuard.showToast('当前分类进阶卡较少，已自动切为「含进阶」');
+      }
       saveSettings();
       renderSettingsUI();
       startNewRound();
     });
   });
 
+  document.querySelectorAll('#levelChips .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.level = btn.dataset.level;
+      if (state.level === 'advanced' && state.category !== 'all' && getFilteredPool(state.category, 'advanced').length < state.count) {
+        state.category = 'all';
+        ToddlerGuard.showToast('已切换为「混合 + 仅进阶」，覆盖全部进阶认知卡片');
+      }
+      saveSettings();
+      renderSettingsUI();
+      startRoundOrNew();
+    });
+  });
+
+  function startRoundOrNew() {
+    startNewRound();
+  }
+
   document.querySelectorAll('#countChips .chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.count = Number(btn.dataset.count);
+      if (state.level === 'advanced' && state.category !== 'all' && getFilteredPool(state.category, 'advanced').length < state.count) {
+        state.category = 'all';
+      }
       saveSettings();
       renderSettingsUI();
       startNewRound();
