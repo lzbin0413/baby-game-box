@@ -2,7 +2,9 @@ package com.babygamebox.app;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.res.AssetManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -24,14 +26,21 @@ import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity implements SensorEventListener {
@@ -41,6 +50,15 @@ public class MainActivity extends BridgeActivity implements SensorEventListener 
     private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
     private final AtomicBoolean downloading = new AtomicBoolean(false);
     private volatile File pendingInstallApk = null;
+    private volatile String activeDownloadVersion = "";
+    private volatile int activeDownloadPct = 0;
+    private volatile long activeDownloadedBytes = 0L;
+    private volatile long activeTotalBytes = -1L;
+    private volatile int activeSpeedKbps = 0;
+
+    // 2秒差量 Web OTA 热更新引擎（无需重装 APK，且带防变砖启动看门狗自动回滚）
+    private static final String OTA_PREFS_NAME = "babybox_ota_v1";
+    private final AtomicBoolean otaUpdating = new AtomicBoolean(false);
 
     // 拟书护眼硬件显示控制（环境光自动柔光亮度 + 60Hz 平稳刷新率，退出即恢复系统默认）
     private SensorManager sensorManager;
@@ -119,6 +137,7 @@ public class MainActivity extends BridgeActivity implements SensorEventListener 
             }
         });
 
+        maybeActivateWebOtaOnBoot();
         enableImmersiveMode();
         applyWindowDisplayParams();
     }
@@ -270,14 +289,18 @@ public class MainActivity extends BridgeActivity implements SensorEventListener 
         });
     }
 
-    private HttpURLConnection openWithRedirects(String urlStr, int maxRedirects) throws Exception {
+    private HttpURLConnection openWithRedirects(String urlStr, int maxRedirects, long rangeStart) throws Exception {
         String currentUrl = urlStr;
         for (int i = 0; i <= maxRedirects; i++) {
             HttpURLConnection conn = (HttpURLConnection) new URL(currentUrl).openConnection();
             conn.setInstanceFollowRedirects(false);
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(30000);
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(15000);
             conn.setRequestProperty("User-Agent", "BabyGameBox-Android-Updater");
+            conn.setRequestProperty("Accept-Encoding", "identity");
+            if (rangeStart > 0L) {
+                conn.setRequestProperty("Range", "bytes=" + rangeStart + "-");
+            }
             int code = conn.getResponseCode();
             if (code == HttpURLConnection.HTTP_MOVED_PERM
                 || code == HttpURLConnection.HTTP_MOVED_TEMP
@@ -292,13 +315,142 @@ public class MainActivity extends BridgeActivity implements SensorEventListener 
                 currentUrl = new URL(new URL(currentUrl), location).toString();
                 continue;
             }
-            if (code >= 200 && code < 300) {
+            if ((code >= 200 && code < 300) || code == 416) {
                 return conn;
             }
             conn.disconnect();
             throw new Exception("下载失败（HTTP " + code + "）");
         }
         throw new Exception("下载重定向次数过多");
+    }
+
+    private long parseTotalFromContentRange(String contentRange) {
+        if (contentRange == null || contentRange.isEmpty()) return -1L;
+        int slash = contentRange.lastIndexOf('/');
+        if (slash < 0 || slash + 1 >= contentRange.length()) return -1L;
+        String tail = contentRange.substring(slash + 1).trim();
+        if ("*".equals(tail)) return -1L;
+        try {
+            return Long.parseLong(tail);
+        } catch (Exception ignored) {
+            return -1L;
+        }
+    }
+
+    private void cleanupOldUpdateFiles(File dir, String keepPrefix) {
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f != null && f.isFile() && !f.getName().startsWith(keepPrefix)) {
+                try { f.delete(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private String getInstalledApkVersion() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return info.versionName != null ? info.versionName : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private File getOtaActiveDir() {
+        return new File(new File(getFilesDir(), "ota_www"), "active");
+    }
+
+    private void deleteRecursive(File target) {
+        if (target == null || !target.exists()) return;
+        if (target.isDirectory()) {
+            File[] children = target.listFiles();
+            if (children != null) {
+                for (File c : children) {
+                    deleteRecursive(c);
+                }
+            }
+        }
+        try { target.delete(); } catch (Exception ignored) {}
+    }
+
+    private void copyAssetTree(AssetManager am, String assetPath, File outTarget) throws Exception {
+        String[] children = am.list(assetPath);
+        if (children != null && children.length > 0) {
+            if (!outTarget.exists() && !outTarget.mkdirs()) {
+                throw new Exception("无法创建热更新目录：" + outTarget.getName());
+            }
+            for (String child : children) {
+                String childAsset = assetPath.isEmpty() ? child : (assetPath + "/" + child);
+                copyAssetTree(am, childAsset, new File(outTarget, child));
+            }
+        } else {
+            File parent = outTarget.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            try (InputStream in = am.open(assetPath);
+                 FileOutputStream out = new FileOutputStream(outTarget)) {
+                byte[] buf = new byte[32768];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    out.write(buf, 0, n);
+                }
+                out.flush();
+            }
+        }
+    }
+
+    private String computeSha256(File file) {
+        if (file == null || !file.exists() || !file.isFile()) return "";
+        try (InputStream in = new BufferedInputStream(new FileInputStream(file), 32768)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[32768];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                md.update(buf, 0, n);
+            }
+            byte[] digest = md.digest();
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b & 0xff));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void maybeActivateWebOtaOnBoot() {
+        try {
+            SharedPreferences sp = getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE);
+            String otaVer = sp.getString("ota_version", "");
+            String seededApkVer = sp.getString("apk_version", "");
+            String curApkVer = getInstalledApkVersion();
+            File activeDir = getOtaActiveDir();
+
+            // 若用户安装了新版 APK，自动清理旧版热更新缓存，避免旧文件覆盖新 APK
+            if (!seededApkVer.isEmpty() && !seededApkVer.equals(curApkVer)) {
+                deleteRecursive(activeDir);
+                sp.edit().clear().apply();
+                return;
+            }
+
+            if (otaVer.isEmpty()) return;
+
+            File indexFile = new File(activeDir, "index.html");
+            int unconfirmed = sp.getInt("boot_unconfirmed", 0);
+            if (!indexFile.exists() || indexFile.length() < 500L || unconfirmed >= 2) {
+                // 启动自检失败 2 次自动回滚至内置 APK，确保永不变砖
+                deleteRecursive(activeDir);
+                sp.edit().clear().apply();
+                return;
+            }
+
+            sp.edit().putInt("boot_unconfirmed", unconfirmed + 1).apply();
+            if (this.bridge != null) {
+                this.bridge.setServerBasePath(activeDir.getAbsolutePath());
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -371,6 +523,194 @@ public class MainActivity extends BridgeActivity implements SensorEventListener 
 
     public class NativeUpdaterBridge {
         @JavascriptInterface
+        public String getOtaVersion() {
+            try {
+                SharedPreferences sp = getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE);
+                String seededApk = sp.getString("apk_version", "");
+                if (!seededApk.equals(getInstalledApkVersion())) return "";
+                File indexFile = new File(getOtaActiveDir(), "index.html");
+                if (!indexFile.exists()) return "";
+                return sp.getString("ota_version", "");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void confirmOtaBootOk() {
+            try {
+                SharedPreferences sp = getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE);
+                if (sp.getInt("boot_unconfirmed", 0) > 0) {
+                    sp.edit().putInt("boot_unconfirmed", 0).apply();
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public boolean isOtaSupported() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void resetWebOta() {
+            try {
+                deleteRecursive(getOtaActiveDir());
+                getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE).edit().clear().apply();
+                runOnUiThread(() -> {
+                    if (MainActivity.this.bridge != null) {
+                        MainActivity.this.bridge.setServerAssetPath("public");
+                    }
+                });
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void applyWebOta(String baseUrl, String targetVersion, String filesJson) {
+            if (baseUrl == null || baseUrl.isEmpty() || filesJson == null || filesJson.isEmpty()) {
+                evalUpdaterJs("window.AppUpdater && window.AppUpdater._onOtaError('热更新参数为空')");
+                return;
+            }
+            if (!otaUpdating.compareAndSet(false, true)) {
+                return;
+            }
+
+            final String cleanBase = baseUrl.endsWith("/") ? baseUrl : (baseUrl + "/");
+            downloadExecutor.execute(() -> {
+                ExecutorService pool = Executors.newFixedThreadPool(4);
+                try {
+                    SharedPreferences sp = getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE);
+                    String curApkVer = getInstalledApkVersion();
+                    File activeDir = getOtaActiveDir();
+
+                    // 首次热更新时，将 APK 内置 public（含全部离线 MP3 语音）本地秒级拷贝一次，之后仅差量覆写
+                    if (!new File(activeDir, "index.html").exists() || !curApkVer.equals(sp.getString("apk_version", ""))) {
+                        evalUpdaterJs("window.AppUpdater && window.AppUpdater._onOtaProgress(0, 1, '首次准备离线加速空间…')");
+                        deleteRecursive(activeDir);
+                        copyAssetTree(getAssets(), "public", activeDir);
+                        sp.edit().putString("apk_version", curApkVer).apply();
+                    }
+
+                    JSONArray arr = new JSONArray(filesJson);
+                    List<JSONObject> toDownload = new ArrayList<>();
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject item = arr.getJSONObject(i);
+                        String relPath = item.optString("path", "").trim();
+                        String expectedSha = item.optString("sha256", "").trim();
+                        if (relPath.isEmpty() || relPath.contains("..") || relPath.startsWith("/") || relPath.startsWith("audio/")) {
+                            continue;
+                        }
+                        File localFile = new File(activeDir, relPath);
+                        if (!expectedSha.isEmpty() && localFile.exists()) {
+                            String curSha = computeSha256(localFile);
+                            if (expectedSha.equalsIgnoreCase(curSha)) {
+                                continue; // 哈希完全一致，零流量跳过！
+                            }
+                        }
+                        toDownload.add(item);
+                    }
+
+                    final int totalNeed = toDownload.size();
+                    if (totalNeed == 0) {
+                        sp.edit()
+                            .putString("apk_version", curApkVer)
+                            .putString("ota_version", targetVersion != null ? targetVersion : "")
+                            .putInt("boot_unconfirmed", 0)
+                            .apply();
+                        evalUpdaterJs("window.AppUpdater && window.AppUpdater._onOtaDone(" + JSONObject.quote(targetVersion) + ", 0)");
+                        runOnUiThread(() -> {
+                            if (MainActivity.this.bridge != null) {
+                                MainActivity.this.bridge.setServerBasePath(activeDir.getAbsolutePath());
+                            }
+                        });
+                        return;
+                    }
+
+                    evalUpdaterJs("window.AppUpdater && window.AppUpdater._onOtaProgress(0, " + totalNeed + ", '发现 " + totalNeed + " 个变动文件，正在4线程并发拉取…')");
+                    final AtomicInteger doneCount = new AtomicInteger(0);
+                    List<Future<?>> futures = new ArrayList<>();
+
+                    for (JSONObject item : toDownload) {
+                        final String relPath = item.getString("path");
+                        final String expectedSha = item.optString("sha256", "");
+                        futures.add(pool.submit(() -> {
+                            HttpURLConnection conn = null;
+                            File dst = new File(activeDir, relPath);
+                            File tmp = new File(dst.getParentFile(), dst.getName() + ".ota_tmp");
+                            try {
+                                File parent = dst.getParentFile();
+                                if (parent != null && !parent.exists()) parent.mkdirs();
+
+                                String fileUrl = cleanBase + relPath + "?v=" + System.currentTimeMillis();
+                                conn = openWithRedirects(fileUrl, 4, 0L);
+                                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 32768);
+                                     FileOutputStream out = new FileOutputStream(tmp)) {
+                                    byte[] buf = new byte[32768];
+                                    int n;
+                                    while ((n = in.read(buf)) != -1) {
+                                        out.write(buf, 0, n);
+                                    }
+                                    out.flush();
+                                }
+
+                                if (tmp.length() <= 0L) {
+                                    throw new Exception("空文件：" + relPath);
+                                }
+                                if (!expectedSha.isEmpty()) {
+                                    String gotSha = computeSha256(tmp);
+                                    if (!expectedSha.equalsIgnoreCase(gotSha)) {
+                                        throw new Exception("文件校验失败：" + relPath);
+                                    }
+                                }
+                                if (dst.exists()) dst.delete();
+                                if (!tmp.renameTo(dst)) {
+                                    throw new Exception("文件写入失败：" + relPath);
+                                }
+
+                                int finished = doneCount.incrementAndGet();
+                                evalUpdaterJs(
+                                    "window.AppUpdater && window.AppUpdater._onOtaProgress("
+                                        + finished + ", " + totalNeed + ", "
+                                        + JSONObject.quote("差量同步：" + finished + " / " + totalNeed) + ")"
+                                );
+                            } catch (Exception ex) {
+                                if (tmp.exists()) {
+                                    try { tmp.delete(); } catch (Exception ignored) {}
+                                }
+                                throw new RuntimeException(ex.getMessage() != null ? ex.getMessage() : ("拉取失败：" + relPath), ex);
+                            } finally {
+                                if (conn != null) conn.disconnect();
+                            }
+                        }));
+                    }
+
+                    for (Future<?> fut : futures) {
+                        fut.get();
+                    }
+
+                    sp.edit()
+                        .putString("apk_version", curApkVer)
+                        .putString("ota_version", targetVersion != null ? targetVersion : "")
+                        .putInt("boot_unconfirmed", 0)
+                        .apply();
+
+                    evalUpdaterJs("window.AppUpdater && window.AppUpdater._onOtaDone(" + JSONObject.quote(targetVersion) + ", " + totalNeed + ")");
+                    runOnUiThread(() -> {
+                        if (MainActivity.this.bridge != null) {
+                            MainActivity.this.bridge.setServerBasePath(activeDir.getAbsolutePath());
+                        }
+                    });
+                } catch (Exception e) {
+                    Throwable cause = e.getCause() != null ? e.getCause() : e;
+                    String msg = cause.getMessage() != null ? cause.getMessage() : "热更新同步失败";
+                    evalUpdaterJs("window.AppUpdater && window.AppUpdater._onOtaError(" + JSONObject.quote(msg) + ")");
+                } finally {
+                    pool.shutdownNow();
+                    otaUpdating.set(false);
+                }
+            });
+        }
+
+        @JavascriptInterface
         public String getAppVersion() {
             try {
                 PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -420,64 +760,210 @@ public class MainActivity extends BridgeActivity implements SensorEventListener 
         }
 
         @JavascriptInterface
+        public boolean isDownloading() {
+            return downloading.get();
+        }
+
+        @JavascriptInterface
+        public String getDownloadStatusJson() {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("downloading", downloading.get());
+                obj.put("version", activeDownloadVersion);
+                obj.put("pct", activeDownloadPct);
+                obj.put("downloaded", activeDownloadedBytes);
+                obj.put("total", activeTotalBytes);
+                obj.put("speedKbps", activeSpeedKbps);
+                return obj.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
         public void downloadAndInstall(String apkUrl) {
+            downloadAndInstallVersion(apkUrl, "latest");
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallVersion(String apkUrl, String versionTag) {
             if (apkUrl == null || apkUrl.isEmpty()) {
                 evalUpdaterJs("window.AppUpdater && window.AppUpdater._onError('安装包下载地址为空')");
                 return;
             }
             if (!downloading.compareAndSet(false, true)) {
+                // 已在下载中：直接回推当前实时进度，绝不打断或重头再来
+                evalUpdaterJs(
+                    "window.AppUpdater && window.AppUpdater._onProgress("
+                        + activeDownloadPct + "," + activeDownloadedBytes + ","
+                        + activeTotalBytes + "," + activeSpeedKbps + ")"
+                );
                 return;
             }
+
+            final String safeVer = (versionTag != null && !versionTag.trim().isEmpty())
+                ? versionTag.trim().replaceAll("[^0-9A-Za-z._-]", "_")
+                : "latest";
+            activeDownloadVersion = safeVer;
 
             downloadExecutor.execute(() -> {
                 HttpURLConnection conn = null;
                 try {
-                    evalUpdaterJs("window.AppUpdater && window.AppUpdater._onProgress(0)");
                     File dir = new File(getCacheDir(), "updates");
                     if (!dir.exists()) {
                         dir.mkdirs();
                     }
-                    File outFile = new File(dir, "baby-game-box-update.apk");
-                    if (outFile.exists()) {
-                        outFile.delete();
+                    String baseName = "baby-game-box-" + safeVer;
+                    cleanupOldUpdateFiles(dir, baseName);
+
+                    File finalApk = new File(dir, baseName + ".apk");
+                    File partFile = new File(dir, baseName + ".apk.part");
+
+                    // 若目标版本已完整下载在本地缓存，直接秒拉起安装（零等待）
+                    if (finalApk.exists() && finalApk.length() > 100_000L) {
+                        activeDownloadPct = 100;
+                        activeDownloadedBytes = finalApk.length();
+                        activeTotalBytes = finalApk.length();
+                        activeSpeedKbps = 0;
+                        evalUpdaterJs(
+                            "window.AppUpdater && window.AppUpdater._onProgress(100,"
+                                + activeDownloadedBytes + "," + activeTotalBytes + ",0)"
+                        );
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                            pendingInstallApk = finalApk;
+                            evalUpdaterJs("window.AppUpdater && window.AppUpdater._onNeedPermission()");
+                        } else {
+                            launchApkInstaller(finalApk);
+                        }
+                        return;
                     }
 
-                    conn = openWithRedirects(apkUrl, 6);
-                    long total = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ? conn.getContentLengthLong() : conn.getContentLength();
-                    long downloaded = 0;
-                    int lastPct = -1;
-                    long lastEmit = 0;
+                    long existingBytes = partFile.exists() ? partFile.length() : 0L;
+                    conn = openWithRedirects(apkUrl, 6, existingBytes);
+                    int code = conn.getResponseCode();
 
-                    try (InputStream in = new BufferedInputStream(conn.getInputStream());
-                         FileOutputStream out = new FileOutputStream(outFile)) {
-                        byte[] buf = new byte[16384];
+                    // 若断点超出文件大小（416），清理坏缓存并重新从 0 请求
+                    if (code == 416) {
+                        conn.disconnect();
+                        if (partFile.exists()) partFile.delete();
+                        existingBytes = 0L;
+                        conn = openWithRedirects(apkUrl, 6, 0L);
+                        code = conn.getResponseCode();
+                    }
+
+                    boolean appendMode = (code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L);
+                    if (!appendMode && existingBytes > 0L) {
+                        // 当前节点不支持 Range，清空重写
+                        if (partFile.exists()) partFile.delete();
+                        existingBytes = 0L;
+                    }
+
+                    long contentLen = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                        ? conn.getContentLengthLong()
+                        : conn.getContentLength();
+                    long total = -1L;
+                    if (appendMode) {
+                        total = parseTotalFromContentRange(conn.getHeaderField("Content-Range"));
+                        if (total <= 0L && contentLen > 0L) {
+                            total = existingBytes + contentLen;
+                        }
+                    } else if (contentLen > 0L) {
+                        total = contentLen;
+                    }
+
+                    long downloaded = existingBytes;
+                    activeDownloadedBytes = downloaded;
+                    activeTotalBytes = total;
+                    activeDownloadPct = total > 0L ? (int) Math.min(99, (downloaded * 100L) / total) : 0;
+                    activeSpeedKbps = 0;
+                    evalUpdaterJs(
+                        "window.AppUpdater && window.AppUpdater._onProgress("
+                            + activeDownloadPct + "," + downloaded + "," + total + ",0)"
+                    );
+
+                    int lastPct = activeDownloadPct;
+                    long lastEmit = System.currentTimeMillis();
+                    long speedWindowStart = lastEmit;
+                    long speedWindowBytes = 0L;
+                    int slowSeconds = 0;
+
+                    try (InputStream in = new BufferedInputStream(conn.getInputStream(), 65536);
+                         FileOutputStream out = new FileOutputStream(partFile, appendMode)) {
+                        byte[] buf = new byte[65536];
                         int n;
                         while ((n = in.read(buf)) != -1) {
                             out.write(buf, 0, n);
                             downloaded += n;
+                            speedWindowBytes += n;
                             long now = System.currentTimeMillis();
-                            if (total > 0) {
+
+                            long winElapsed = now - speedWindowStart;
+                            if (winElapsed >= 1000L) {
+                                int kbps = (int) ((speedWindowBytes * 1000L) / (winElapsed * 1024L));
+                                activeSpeedKbps = kbps;
+                                if (kbps < 12) {
+                                    slowSeconds += (int) Math.max(1L, winElapsed / 1000L);
+                                } else {
+                                    slowSeconds = 0;
+                                }
+                                speedWindowStart = now;
+                                speedWindowBytes = 0L;
+                                // 连续 10 秒龟速 (<12 KB/s) 自动中断切换更快镜像（已下内容保留在 .part 断点续传）
+                                if (slowSeconds >= 10) {
+                                    out.flush();
+                                    throw new Exception("当前节点过慢（<12KB/s），正在切换更快节点续传");
+                                }
+                            }
+
+                            activeDownloadedBytes = downloaded;
+                            activeTotalBytes = total;
+                            if (total > 0L) {
                                 int pct = (int) Math.min(100, (downloaded * 100L) / total);
-                                if (pct != lastPct && (pct == 100 || pct - lastPct >= 2 || now - lastEmit >= 180)) {
+                                activeDownloadPct = pct;
+                                if (pct != lastPct && (pct == 100 || pct - lastPct >= 1 || now - lastEmit >= 250L)) {
                                     lastPct = pct;
                                     lastEmit = now;
-                                    evalUpdaterJs("window.AppUpdater && window.AppUpdater._onProgress(" + pct + ")");
+                                    evalUpdaterJs(
+                                        "window.AppUpdater && window.AppUpdater._onProgress("
+                                            + pct + "," + downloaded + "," + total + "," + activeSpeedKbps + ")"
+                                    );
                                 }
-                            } else if (now - lastEmit >= 350) {
+                            } else if (now - lastEmit >= 350L) {
                                 lastEmit = now;
-                                evalUpdaterJs("window.AppUpdater && window.AppUpdater._onProgress(-1)");
+                                evalUpdaterJs(
+                                    "window.AppUpdater && window.AppUpdater._onProgress(-1,"
+                                        + downloaded + ",-1," + activeSpeedKbps + ")"
+                                );
                             }
                         }
                         out.flush();
                     }
 
-                    evalUpdaterJs("window.AppUpdater && window.AppUpdater._onProgress(100)");
+                    if (total > 0L && downloaded < total) {
+                        // 下载未完中断：保留 .part 供下个节点断点续传
+                        throw new Exception("连接提前中断，正在断点续传");
+                    }
+
+                    if (finalApk.exists()) {
+                        finalApk.delete();
+                    }
+                    if (!partFile.renameTo(finalApk)) {
+                        throw new Exception("安装包保存失败");
+                    }
+
+                    activeDownloadPct = 100;
+                    activeDownloadedBytes = finalApk.length();
+                    activeTotalBytes = finalApk.length();
+                    evalUpdaterJs(
+                        "window.AppUpdater && window.AppUpdater._onProgress(100,"
+                            + activeDownloadedBytes + "," + activeTotalBytes + "," + activeSpeedKbps + ")"
+                    );
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
-                        pendingInstallApk = outFile;
+                        pendingInstallApk = finalApk;
                         evalUpdaterJs("window.AppUpdater && window.AppUpdater._onNeedPermission()");
                     } else {
-                        launchApkInstaller(outFile);
+                        launchApkInstaller(finalApk);
                     }
                 } catch (Exception e) {
                     String msg = e.getMessage() != null ? e.getMessage() : "网络下载失败，请尝试浏览器下载";

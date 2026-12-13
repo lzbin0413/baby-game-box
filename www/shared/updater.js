@@ -1,83 +1,35 @@
 /**
- * 宝宝游戏盒 · 启动自动检查更新模块（支持 GitHub Releases + 国内加速镜像自动回退）
- * - 每次打开大厅静默检查一次；离线/超时静默忽略，绝不打扰宝宝玩耍
- * - 家长可在「家长说明」中开关「国内加速镜像」或填入自定义加速前缀（如 https://ghfast.top/）
- * - 开启加速时：检测更新失败自动回退镜像读取最新版本；下载 APK 自动按节点顺次重试，提高国内成功率
+ * 宝宝游戏盒 · 商业级静默更新引擎（v2.8.1）
+ * - 商业化零配置：优先走自有商业 CDN/OSS（APP_CONFIG.otaBaseUrl / apkBaseUrl）；未配置时后台自动择优国内高速节点
+ * - 网页/内容/玩法更新：4 线程 SHA-256 差量热更新，2 秒无感生效，不重装 APK、不丢离线语音
+ * - 原生底层更新：HTTP Range 跨节点断点续传 + 低速自动切换 + 后台防误触不断流
+ * - 所有对外文案完全消费级，不暴露任何域名、镜像、节点或开发技术细节
  */
 (function (global) {
-  const MIRROR_STORAGE_KEY = 'baby_game_box_updater_mirror_v1';
-  const BUILTIN_MIRRORS = [
+  const FALLBACK_PROXIES = [
     'https://ghfast.top/',
     'https://gh-proxy.com/',
+    'https://gh-proxy.org/',
+    'https://hk.gh-proxy.com/',
     'https://ghproxy.net/'
   ];
 
   let latestInfo = null;
   let checking = false;
+  let downloadingNow = false;
+  let otaRunning = false;
   let uiCallbacks = {};
   let downloadQueue = [];
   let downloadIndex = 0;
+  let otaBaseQueue = [];
+  let otaBaseIndex = 0;
+  let pendingOtaPayload = null;
+  let lastProgressState = { pct: 0, downloaded: 0, total: -1, speedKbps: 0 };
 
-  // 默认开启国内加速镜像，解决国内平板直连 GitHub 慢或超时的问题
-  const mirrorConfig = {
-    enabled: true,
-    customPrefix: ''
-  };
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(MIRROR_STORAGE_KEY) || '{}');
-    if (typeof saved.enabled === 'boolean') mirrorConfig.enabled = saved.enabled;
-    if (typeof saved.customPrefix === 'string') mirrorConfig.customPrefix = saved.customPrefix.trim();
-  } catch (_) {}
-
-  function saveMirrorConfig() {
-    try {
-      localStorage.setItem(MIRROR_STORAGE_KEY, JSON.stringify({
-        enabled: mirrorConfig.enabled,
-        customPrefix: mirrorConfig.customPrefix
-      }));
-    } catch (_) {}
-  }
-
-  function normalizePrefix(prefix) {
-    const raw = String(prefix || '').trim();
+  function normalizeBaseUrl(url) {
+    const raw = String(url || '').trim();
     if (!raw) return '';
-    const withProto = /^https?:\/\//i.test(raw) ? raw : ('https://' + raw);
-    return withProto.endsWith('/') ? withProto : (withProto + '/');
-  }
-
-  function getActiveMirrors() {
-    const list = [];
-    const custom = normalizePrefix(mirrorConfig.customPrefix);
-    if (custom) list.push(custom);
-    BUILTIN_MIRRORS.forEach((m) => {
-      if (!list.includes(m)) list.push(m);
-    });
-    return list;
-  }
-
-  function wrapMirrorUrl(rawUrl, prefix) {
-    if (!rawUrl || !prefix) return rawUrl;
-    return normalizePrefix(prefix) + rawUrl;
-  }
-
-  function getMirrorConfig() {
-    return {
-      enabled: mirrorConfig.enabled,
-      customPrefix: mirrorConfig.customPrefix,
-      activePrefix: getActiveMirrors()[0] || ''
-    };
-  }
-
-  function setMirrorConfig(patch) {
-    if (patch && typeof patch.enabled === 'boolean') {
-      mirrorConfig.enabled = patch.enabled;
-    }
-    if (patch && typeof patch.customPrefix === 'string') {
-      mirrorConfig.customPrefix = patch.customPrefix.trim();
-    }
-    saveMirrorConfig();
-    return getMirrorConfig();
+    return raw.endsWith('/') ? raw : (raw + '/');
   }
 
   function normalizeVersion(v) {
@@ -104,7 +56,7 @@
     return false;
   }
 
-  function getCurrentVersion() {
+  function getNativeVersion() {
     if (window.AndroidUpdater && typeof window.AndroidUpdater.getAppVersion === 'function') {
       try {
         const nativeVer = normalizeVersion(window.AndroidUpdater.getAppVersion());
@@ -112,6 +64,25 @@
       } catch (_) {}
     }
     return normalizeVersion((window.APP_CONFIG && window.APP_CONFIG.version) || '1.0.0');
+  }
+
+  function getOtaVersion() {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.getOtaVersion === 'function') {
+      try {
+        return normalizeVersion(window.AndroidUpdater.getOtaVersion());
+      } catch (_) {}
+    }
+    return '';
+  }
+
+  function getCurrentVersion() {
+    const nativeVer = getNativeVersion();
+    const otaVer = getOtaVersion();
+    const cfgVer = normalizeVersion((window.APP_CONFIG && window.APP_CONFIG.version) || '1.0.0');
+    let best = nativeVer;
+    if (otaVer && isNewer(otaVer, best)) best = otaVer;
+    if (cfgVer && isNewer(cfgVer, best)) best = cfgVer;
+    return best;
   }
 
   function getRepo() {
@@ -122,16 +93,104 @@
     return (window.APP_CONFIG && window.APP_CONFIG.apkAssetName) || 'baby-game-box.apk';
   }
 
+  function getCommercialOtaBase() {
+    return normalizeBaseUrl(window.APP_CONFIG && window.APP_CONFIG.otaBaseUrl);
+  }
+
+  function getCommercialApkBase() {
+    return normalizeBaseUrl(window.APP_CONFIG && window.APP_CONFIG.apkBaseUrl);
+  }
+
+  function getOtaEndpoints() {
+    const list = [];
+    const commercial = getCommercialOtaBase();
+    if (commercial) {
+      list.push(commercial);
+      return list;
+    }
+    const repo = getRepo();
+    list.push(`https://fastly.jsdelivr.net/gh/${repo}@main/www/`);
+    list.push(`https://gcore.jsdelivr.net/gh/${repo}@main/www/`);
+    list.push(`https://testingcf.jsdelivr.net/gh/${repo}@main/www/`);
+    list.push(`https://cdn.jsdelivr.net/gh/${repo}@main/www/`);
+    FALLBACK_PROXIES.forEach((p) => {
+      list.push(p + `https://raw.githubusercontent.com/${repo}/main/www/`);
+    });
+    return list;
+  }
+
+  function buildApkCandidates(version) {
+    const asset = getApkAssetName();
+    const commercial = getCommercialApkBase();
+    if (commercial) {
+      return [`${commercial}v${version}/${asset}`, `${commercial}${asset}`];
+    }
+    const repo = getRepo();
+    const rawUrl = `https://github.com/${repo}/releases/download/v${version}/${asset}`;
+    const list = FALLBACK_PROXIES.map((p) => p + rawUrl);
+    list.push(rawUrl);
+    return list;
+  }
+
   function isAndroidNative() {
     return !!(window.AndroidUpdater && typeof window.AndroidUpdater.downloadAndInstall === 'function');
   }
 
-  async function fetchJsonWithTimeout(url, timeoutMs, extraHeaders) {
+  function isOtaSupported() {
+    return !!(window.AndroidUpdater && typeof window.AndroidUpdater.applyWebOta === 'function');
+  }
+
+  function confirmOtaBootOk() {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.confirmOtaBootOk === 'function') {
+      try { window.AndroidUpdater.confirmOtaBootOk(); } catch (_) {}
+    }
+  }
+
+  function isDownloading() {
+    if (otaRunning) return true;
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.isDownloading === 'function') {
+      try { return !!window.AndroidUpdater.isDownloading(); } catch (_) {}
+    }
+    return downloadingNow;
+  }
+
+  function getLastProgress() {
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.getDownloadStatusJson === 'function') {
+      try {
+        const parsed = JSON.parse(window.AndroidUpdater.getDownloadStatusJson() || '{}');
+        if (parsed && parsed.downloading) {
+          return Object.assign({}, lastProgressState, parsed);
+        }
+      } catch (_) {}
+    }
+    return Object.assign({}, lastProgressState);
+  }
+
+  function formatBytesMB(bytes) {
+    if (!bytes || bytes <= 0) return '';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function formatSpeed(kbps) {
+    if (!kbps || kbps <= 0) return '';
+    if (kbps >= 1024) return (kbps / 1024).toFixed(1) + ' MB/s';
+    return kbps + ' KB/s';
+  }
+
+  function manifestFilesToArray(filesObj) {
+    if (!filesObj || typeof filesObj !== 'object') return [];
+    return Object.keys(filesObj).map((relPath) => ({
+      path: relPath,
+      sha256: (filesObj[relPath] && filesObj[relPath].sha256) || '',
+      size: (filesObj[relPath] && filesObj[relPath].size) || 0
+    }));
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs) {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const resp = await fetch(url, {
-        headers: extraHeaders || undefined,
         cache: 'no-store',
         signal: controller ? controller.signal : undefined
       });
@@ -142,52 +201,42 @@
     }
   }
 
-  async function checkViaGithubApi(repo, currentVersion, timeoutMs) {
-    const data = await fetchJsonWithTimeout(
-      `https://api.github.com/repos/${repo}/releases/latest`,
-      timeoutMs,
-      { Accept: 'application/vnd.github+json' }
-    );
-    const remoteVersion = normalizeVersion(data.tag_name || data.name || '');
-    if (!remoteVersion) return null;
-    const assets = Array.isArray(data.assets) ? data.assets : [];
-    const apkAsset = assets.find((a) => a && a.name && a.name.toLowerCase().endsWith('.apk'));
-    return {
-      currentVersion,
-      latestVersion: remoteVersion,
-      hasUpdate: isNewer(remoteVersion, currentVersion),
-      apkUrl: apkAsset
-        ? apkAsset.browser_download_url
-        : `https://github.com/${repo}/releases/download/v${remoteVersion}/${getApkAssetName()}`,
-      htmlUrl: data.html_url || `https://github.com/${repo}/releases/tag/v${remoteVersion}`,
-      notes: (data.body || '').trim(),
-      source: 'github-api'
-    };
-  }
-
-  async function checkViaMirrors(repo, currentVersion) {
-    const rawPkgUrl = `https://raw.githubusercontent.com/${repo}/main/package.json`;
+  async function checkViaManifest(currentVersion, nativeVersion) {
+    const bases = getOtaEndpoints();
     const ts = Date.now();
-    const candidates = getActiveMirrors().map((p) => wrapMirrorUrl(rawPkgUrl, p) + `?t=${ts}`);
-    candidates.push(`https://fastly.jsdelivr.net/gh/${repo}@main/package.json?t=${ts}`);
+    const probes = bases.map((base) =>
+      fetchJsonWithTimeout(`${base}ota-manifest.json?t=${ts}`, 4500).then((manifest) => {
+        const rv = normalizeVersion(manifest && manifest.version);
+        if (!rv || !manifest.files) throw new Error('invalid manifest');
+        return { manifest, winnerBase: base, allBases: bases };
+      })
+    );
 
-    for (const url of candidates) {
-      try {
-        const pkg = await fetchJsonWithTimeout(url, 5500);
-        const remoteVersion = normalizeVersion(pkg && pkg.version);
-        if (!remoteVersion) continue;
-        return {
-          currentVersion,
-          latestVersion: remoteVersion,
-          hasUpdate: isNewer(remoteVersion, currentVersion),
-          apkUrl: `https://github.com/${repo}/releases/download/v${remoteVersion}/${getApkAssetName()}`,
-          htmlUrl: `https://github.com/${repo}/releases/tag/v${remoteVersion}`,
-          notes: '通过国内加速镜像检测到新版本，点击立即下载即可覆盖升级。',
-          source: 'mirror'
-        };
-      } catch (_) {}
+    try {
+      const hit = await Promise.any(probes);
+      const manifest = hit.manifest;
+      const remoteVersion = normalizeVersion(manifest.version);
+      const reqNative = normalizeVersion(manifest.nativeVersion || '1.0.0');
+      const needsNativeApk = !isOtaSupported() || isNewer(reqNative, nativeVersion);
+      const orderedBases = [hit.winnerBase].concat(hit.allBases.filter((b) => b !== hit.winnerBase));
+
+      return {
+        currentVersion,
+        latestVersion: remoteVersion,
+        hasUpdate: isNewer(remoteVersion, currentVersion),
+        updateType: needsNativeApk ? 'apk' : 'ota',
+        otaFiles: manifestFilesToArray(manifest.files),
+        otaBases: orderedBases,
+        apkUrls: buildApkCandidates(remoteVersion),
+        notes: (manifest.notes && String(manifest.notes).trim()) || (
+          needsNativeApk
+            ? `发现新版本 v${remoteVersion}，包含体验优化与功能升级，支持后台断点续传安装。`
+            : `发现新内容与体验优化（v${remoteVersion}），无需重新安装，点击即可快速升级。`
+        )
+      };
+    } catch (_) {
+      return null;
     }
-    return null;
   }
 
   async function checkForUpdate(options) {
@@ -195,37 +244,19 @@
     if (checking) return null;
 
     const currentVersion = getCurrentVersion();
+    const nativeVersion = getNativeVersion();
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      if (!silent && uiCallbacks.onStatus) uiCallbacks.onStatus('当前处于离线状态，连网后再检查更新');
+      if (!silent && uiCallbacks.onStatus) uiCallbacks.onStatus('当前未连接网络');
       return null;
     }
 
     checking = true;
-    if (!silent && uiCallbacks.onStatus) {
-      uiCallbacks.onStatus(mirrorConfig.enabled ? '正在检查新版本（加速通道）…' : '正在检查新版本（直连）…');
-    }
+    if (!silent && uiCallbacks.onStatus) uiCallbacks.onStatus('正在检查新版本…');
 
     try {
-      const repo = getRepo();
-      let info = null;
-
-      // 优先请求 GitHub Releases API 获取完整更新日志；开启加速镜像且 API 失败时自动走镜像回退
-      try {
-        info = await checkViaGithubApi(repo, currentVersion, mirrorConfig.enabled ? 4500 : 6500);
-      } catch (_) {
-        if (mirrorConfig.enabled) {
-          info = await checkViaMirrors(repo, currentVersion);
-        }
-      }
-
+      const info = await checkViaManifest(currentVersion, nativeVersion);
       if (!info) {
-        if (!silent && uiCallbacks.onStatus) {
-          uiCallbacks.onStatus(
-            mirrorConfig.enabled
-              ? '检查更新失败，可尝试填写自定义镜像或稍后再试'
-              : '直连 GitHub 失败，建议开启「国内加速镜像」后重试'
-          );
-        }
+        if (!silent && uiCallbacks.onStatus) uiCallbacks.onStatus('检查更新失败，请稍后重试');
         return null;
       }
 
@@ -242,55 +273,80 @@
     }
   }
 
-  function buildDownloadQueue(apkUrl) {
-    if (!apkUrl) return [];
-    if (!mirrorConfig.enabled) {
-      return [{ label: 'GitHub 直连', url: apkUrl }];
-    }
-    const queue = getActiveMirrors().map((prefix, idx) => ({
-      label: idx === 0 && mirrorConfig.customPrefix ? '自定义加速镜像' : `国内加速节点 ${idx + 1}`,
-      url: wrapMirrorUrl(apkUrl, prefix)
-    }));
-    queue.push({ label: 'GitHub 直连兜底', url: apkUrl });
-    return queue;
-  }
-
-  function launchCurrentDownloadCandidate() {
-    const item = downloadQueue[downloadIndex];
-    if (!item) return;
-    if (uiCallbacks.onDownloadStart) {
-      uiCallbacks.onDownloadStart(item.label, downloadIndex + 1, downloadQueue.length);
-    }
-    window.AndroidUpdater.downloadAndInstall(item.url);
-  }
-
-  function startDownload() {
-    if (!latestInfo) return;
-    const rawApkUrl = latestInfo.apkUrl;
-    if (isAndroidNative() && rawApkUrl) {
-      downloadQueue = buildDownloadQueue(rawApkUrl);
-      downloadIndex = 0;
-      launchCurrentDownloadCandidate();
-    } else {
-      openInBrowser();
-    }
-  }
-
-  function openInBrowser(url) {
-    let target = url;
-    if (!target) {
-      const rawApk = latestInfo && latestInfo.apkUrl;
-      const rawHtml = latestInfo && latestInfo.htmlUrl;
-      if (rawApk && mirrorConfig.enabled) {
-        target = wrapMirrorUrl(rawApk, getActiveMirrors()[0]);
-      } else {
-        target = rawApk || rawHtml || `https://github.com/${getRepo()}/releases/latest`;
+  async function rankApkUrls(urls) {
+    if (urls.length <= 1 || getCommercialApkBase()) return urls;
+    const repo = getRepo();
+    const startTs = Date.now();
+    const timed = await Promise.all(urls.map(async (url) => {
+      const t0 = Date.now();
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 2000) : null;
+      try {
+        const proxyPrefix = FALLBACK_PROXIES.find((p) => url.startsWith(p));
+        const probeUrl = proxyPrefix
+          ? (proxyPrefix + `https://raw.githubusercontent.com/${repo}/main/package.json?t=${startTs}`)
+          : `https://api.github.com/repos/${repo}`;
+        const resp = await fetch(probeUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        return { url, ms: resp.ok ? (Date.now() - t0) : 99999 };
+      } catch (_) {
+        return { url, ms: 99999 };
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-    }
-    if (window.AndroidUpdater && typeof window.AndroidUpdater.openInBrowser === 'function') {
-      window.AndroidUpdater.openInBrowser(target);
+    }));
+    timed.sort((a, b) => a.ms - b.ms);
+    return timed.map((x) => x.url);
+  }
+
+  function launchCurrentOtaBase() {
+    const base = otaBaseQueue[otaBaseIndex];
+    if (!base || !pendingOtaPayload) return;
+    otaRunning = true;
+    if (uiCallbacks.onDownloadStart) uiCallbacks.onDownloadStart('ota');
+    window.AndroidUpdater.applyWebOta(
+      base,
+      pendingOtaPayload.version,
+      JSON.stringify(pendingOtaPayload.files)
+    );
+  }
+
+  function launchCurrentApkUrl() {
+    const url = downloadQueue[downloadIndex];
+    if (!url) return;
+    downloadingNow = true;
+    if (uiCallbacks.onDownloadStart) uiCallbacks.onDownloadStart('apk');
+    const ver = (latestInfo && latestInfo.latestVersion) || 'latest';
+    if (typeof window.AndroidUpdater.downloadAndInstallVersion === 'function') {
+      window.AndroidUpdater.downloadAndInstallVersion(url, ver);
     } else {
-      window.open(target, '_blank', 'noopener');
+      window.AndroidUpdater.downloadAndInstall(url);
+    }
+  }
+
+  async function startUpdate() {
+    if (!latestInfo) return;
+    if (isDownloading()) {
+      const st = getLastProgress();
+      if (uiCallbacks.onProgress) uiCallbacks.onProgress(st.pct, st);
+      return;
+    }
+
+    if (latestInfo.updateType === 'ota' && isOtaSupported() && latestInfo.otaFiles && latestInfo.otaFiles.length) {
+      otaBaseQueue = (latestInfo.otaBases && latestInfo.otaBases.length)
+        ? latestInfo.otaBases.slice()
+        : getOtaEndpoints();
+      otaBaseIndex = 0;
+      pendingOtaPayload = { version: latestInfo.latestVersion, files: latestInfo.otaFiles };
+      launchCurrentOtaBase();
+      return;
+    }
+
+    if (isAndroidNative() && latestInfo.apkUrls && latestInfo.apkUrls.length) {
+      downloadingNow = true;
+      if (uiCallbacks.onDownloadStart) uiCallbacks.onDownloadStart('apk');
+      downloadQueue = await rankApkUrls(latestInfo.apkUrls);
+      downloadIndex = 0;
+      launchCurrentApkUrl();
     }
   }
 
@@ -304,47 +360,88 @@
     uiCallbacks = callbacks || {};
   }
 
-  // 供 Android 原生桥接回调
-  function _onProgress(pct) {
-    if (uiCallbacks.onProgress) {
-      const item = downloadQueue[downloadIndex];
-      uiCallbacks.onProgress(pct, item ? item.label : '');
-    }
+  function _onProgress(pct, downloaded, total, speedKbps) {
+    lastProgressState = {
+      pct: typeof pct === 'number' ? pct : -1,
+      downloaded: typeof downloaded === 'number' ? downloaded : 0,
+      total: typeof total === 'number' ? total : -1,
+      speedKbps: typeof speedKbps === 'number' ? speedKbps : 0
+    };
+    if (uiCallbacks.onProgress) uiCallbacks.onProgress(lastProgressState.pct, lastProgressState);
   }
+
   function _onNeedPermission() {
+    downloadingNow = false;
     if (uiCallbacks.onNeedPermission) uiCallbacks.onNeedPermission();
   }
+
   function _onInstallLaunched() {
+    downloadingNow = false;
     downloadQueue = [];
     downloadIndex = 0;
     if (uiCallbacks.onInstallLaunched) uiCallbacks.onInstallLaunched();
   }
+
   function _onError(msg) {
-    // 若开启加速镜像且还有备用节点，自动切下一节点重试
     if (downloadQueue.length > 0 && downloadIndex + 1 < downloadQueue.length) {
       downloadIndex += 1;
-      setTimeout(launchCurrentDownloadCandidate, 250);
+      setTimeout(launchCurrentApkUrl, 300);
       return;
     }
+    downloadingNow = false;
     downloadQueue = [];
     downloadIndex = 0;
+    if (uiCallbacks.onError) uiCallbacks.onError(msg);
+  }
+
+  function _onOtaProgress(done, total) {
+    const pct = total > 0 ? Math.min(99, Math.round((done * 100) / total)) : 12;
+    lastProgressState = { pct, downloaded: 0, total: -1, speedKbps: 0 };
+    if (uiCallbacks.onOtaProgress) uiCallbacks.onOtaProgress(pct, done, total);
+  }
+
+  function _onOtaDone(version, updatedCount) {
+    otaRunning = false;
+    otaBaseQueue = [];
+    pendingOtaPayload = null;
+    if (uiCallbacks.onOtaDone) uiCallbacks.onOtaDone(version, updatedCount);
+  }
+
+  function _onOtaError(msg) {
+    if (otaBaseQueue.length > 0 && otaBaseIndex + 1 < otaBaseQueue.length) {
+      otaBaseIndex += 1;
+      setTimeout(launchCurrentOtaBase, 260);
+      return;
+    }
+    otaRunning = false;
+    otaBaseQueue = [];
+    pendingOtaPayload = null;
     if (uiCallbacks.onError) uiCallbacks.onError(msg);
   }
 
   global.AppUpdater = {
     configure,
     getCurrentVersion,
+    getNativeVersion,
+    getOtaVersion,
     getLatestInfo: () => latestInfo,
-    getMirrorConfig,
-    setMirrorConfig,
     isAndroidNative,
+    isOtaSupported,
+    confirmOtaBootOk,
+    isDownloading,
+    getLastProgress,
+    formatBytesMB,
+    formatSpeed,
     checkForUpdate,
-    startDownload,
-    openInBrowser,
+    startDownload: startUpdate,
+    startUpdate,
     openPermissionSettings,
     _onProgress,
     _onNeedPermission,
     _onInstallLaunched,
-    _onError
+    _onError,
+    _onOtaProgress,
+    _onOtaDone,
+    _onOtaError
   };
 })(window);

@@ -358,27 +358,6 @@
       font-weight: 800;
     }
 
-    .plugin-inventory {
-      margin-top: 8px;
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--text-soft);
-      font-weight: 700;
-    }
-
-    .mirror-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .mirror-label {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
     .mirror-toggle-btn {
       padding: 6px 14px;
       border-radius: var(--radius-pill);
@@ -391,37 +370,6 @@
     .mirror-toggle-btn.active {
       background: var(--green);
       color: #FFF;
-    }
-
-    .mirror-input-row {
-      margin-top: 8px;
-      display: flex;
-      gap: 8px;
-    }
-
-    .mirror-input {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1.5px solid #EBD7C0;
-      background: #FFFFFF;
-      color: var(--text-main);
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    .mirror-input:focus {
-      border-color: var(--accent);
-    }
-
-    .mirror-hint {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--text-soft);
     }
 
     .version-bar {
@@ -582,7 +530,7 @@
       <!-- 1. 认知年龄档位总控 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>🎂 认知年龄档位（一键联动词库与难度）</span>
+          <span>🎂 宝宝年龄段（自动匹配词库与难度）</span>
           <span id="ageSummaryLabel" class="plugin-section-sub">3岁 · 生活与数感</span>
         </div>
         <div id="ageLevelChips" class="mini-chip-row">
@@ -597,7 +545,7 @@
       <!-- 1.5 大厅适龄精简与玩法开关 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>🎯 大厅玩法精简（减少 3 岁宝宝分心）</span>
+          <span>🎯 首页玩法管理</span>
           <button id="ageFilterToggleBtn" class="mirror-toggle-btn active" type="button">仅显适龄：开</button>
         </div>
         <div id="lobbyGameToggleChips" class="mini-chip-row"></div>
@@ -607,7 +555,7 @@
       <!-- 2. 拟书化护眼与硬件显示 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>📖 拟书化护眼与显示控制</span>
+          <span>📖 护眼与显示设置</span>
           <span id="paperLuxLabel" class="plugin-section-sub">宣纸柔光</span>
         </div>
         <div id="paperModeChips" class="mini-chip-row">
@@ -624,7 +572,7 @@
       <!-- 3. 科学使用管控与本地成长看板 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>⏱️ 科学护眼限时与本地统计</span>
+          <span>⏱️ 护眼限时与成长记录</span>
           <span id="usageTodaySummary" class="plugin-section-sub">今日已用 0 分钟</span>
         </div>
         <div class="usage-progress-track">
@@ -647,7 +595,7 @@
       <!-- 4. 内容包插件精细开关 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>📦 内容包插件（可单独微调）</span>
+          <span>📚 启蒙词库管理</span>
           <span id="lobbyPackSummary" class="plugin-section-sub"></span>
         </div>
         <div id="lobbyPackChips" class="mini-chip-row"></div>
@@ -656,34 +604,19 @@
       <!-- 5. 语音包插件 -->
       <div class="plugin-section">
         <div class="plugin-section-title">
-          <span>🎙️ 语音包插件</span>
-          <span class="plugin-section-sub">支持自录覆盖</span>
+          <span>🎙️ 语音播报</span>
+          <span class="plugin-section-sub">离线高清语音</span>
         </div>
         <div id="voicePackChips" class="mini-chip-row"></div>
       </div>
 
-      <!-- 6. 国内加速更新 -->
-      <div class="plugin-section">
-        <div class="mirror-row">
-          <span class="mirror-label">🚀 国内加速镜像（更新提速）</span>
-          <button id="mirrorToggleBtn" class="mirror-toggle-btn active" type="button">已开启</button>
-        </div>
-        <div id="mirrorCustomWrap" class="mirror-input-row">
-          <input id="mirrorCustomInput" class="mirror-input" type="url" placeholder="自定义加速前缀（留空自动用内置节点）" />
-          <button id="mirrorSaveBtn" class="btn-soft" style="padding:8px 14px;font-size:13px;" type="button">保存</button>
-        </div>
-        <div id="mirrorHintText" class="mirror-hint">默认自动轮询内置加速节点，如节点失效可在此粘贴新前缀。</div>
-      </div>
-
-      <div id="pluginInventoryBox" class="plugin-inventory"></div>
-
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v2.7.0</span>
+        <span id="currentVersionLabel">当前版本：v2.8.1</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
         <button id="manualCheckBtn" class="btn-soft" type="button">检查更新</button>
-        <button id="testVoiceBtn" class="btn-primary" type="button">测试离线语音</button>
+        <button id="testVoiceBtn" class="btn-primary" type="button">试听语音</button>
       </div>
     </div>
   </div>
@@ -696,7 +629,6 @@
         <button id="closeUpdateBtn" class="modal-close" type="button">✕</button>
       </div>
       <div id="updateVersionSummary" style="font-size:15px;font-weight:800;color:#2FA871;"></div>
-      <div id="updateChannelInfo" style="margin-top:6px;font-size:13px;font-weight:700;color:#8A7360;"></div>
       <div id="updateNotes" class="update-notes"></div>
 
       <div id="updateProgressWrap" class="progress-wrap">
@@ -708,8 +640,7 @@
 
       <div class="info-actions">
         <button id="openPermBtn" class="btn-primary hidden" type="button">去开启安装权限</button>
-        <button id="browserDownloadBtn" class="btn-soft" type="button">浏览器下载</button>
-        <button id="startDownloadBtn" class="btn-green" type="button">立即下载更新</button>
+        <button id="startDownloadBtn" class="btn-green" type="button">立即更新</button>
       </div>
     </div>
   </div>
@@ -753,6 +684,7 @@
 
   <script>
     ToddlerGuard.init();
+    if (window.AppUpdater && AppUpdater.confirmOtaBootOk) AppUpdater.confirmOtaBootOk();
     const activeVoice = BabyBox.getActiveVoicePack();
     SoundEngine.setAudioBase('./' + (activeVoice.baseRelPath || 'audio/'));
     if (typeof SoundEngine.setFallbackAudioBase === 'function') {
@@ -851,7 +783,6 @@
     const lobbyPackChips = document.getElementById('lobbyPackChips');
     const lobbyPackSummary = document.getElementById('lobbyPackSummary');
     const voicePackChips = document.getElementById('voicePackChips');
-    const pluginInventoryBox = document.getElementById('pluginInventoryBox');
 
     const updateBadgeBtn = document.getElementById('updateBadgeBtn');
     const updateBadgeText = document.getElementById('updateBadgeText');
@@ -864,14 +795,7 @@
     const updateProgressFill = document.getElementById('updateProgressFill');
     const updateStatusMsg = document.getElementById('updateStatusMsg');
     const openPermBtn = document.getElementById('openPermBtn');
-    const browserDownloadBtn = document.getElementById('browserDownloadBtn');
     const startDownloadBtn = document.getElementById('startDownloadBtn');
-    const mirrorToggleBtn = document.getElementById('mirrorToggleBtn');
-    const mirrorCustomWrap = document.getElementById('mirrorCustomWrap');
-    const mirrorCustomInput = document.getElementById('mirrorCustomInput');
-    const mirrorSaveBtn = document.getElementById('mirrorSaveBtn');
-    const mirrorHintText = document.getElementById('mirrorHintText');
-    const updateChannelInfo = document.getElementById('updateChannelInfo');
 
     currentVersionLabel.textContent = '当前版本：v' + AppUpdater.getCurrentVersion();
 
@@ -1042,13 +966,6 @@
         });
         voicePackChips.appendChild(btn);
       });
-
-      pluginInventoryBox.textContent =
-        `微内核 v${BabyBox.version} 已挂载：` +
-        `${BabyBox.getGames().length} 玩法 · ` +
-        `${BabyBox.getPacks().length} 内容包 · ` +
-        `${BabyBox.getReactions().length} 互动反应 · ` +
-        `${BabyBox.getCapabilities().length} 能力插件`;
     }
 
     // 绑定年龄档位点击
@@ -1130,45 +1047,48 @@
       ToddlerGuard.showToast('已重置本地使用时长与错题统计');
     });
 
-    function renderMirrorUI() {
-      const cfg = AppUpdater.getMirrorConfig();
-      mirrorToggleBtn.classList.toggle('active', cfg.enabled);
-      mirrorToggleBtn.textContent = cfg.enabled ? '已开启' : '已关闭（直连）';
-      mirrorCustomWrap.classList.toggle('hidden', !cfg.enabled);
-      mirrorCustomInput.value = cfg.customPrefix || '';
-      mirrorHintText.textContent = cfg.enabled
-        ? (cfg.customPrefix ? `优先使用自定义镜像：${cfg.activePrefix}` : '已开启：自动轮询内置国内加速节点，失败自动切换。')
-        : '已关闭：直接连接 GitHub 检查与下载。';
+    function renderDownloadProgressText(pct, detail) {
+      const mbPart = detail && detail.downloaded > 0
+        ? (detail.total > 0
+          ? ` (${AppUpdater.formatBytesMB(detail.downloaded)} / ${AppUpdater.formatBytesMB(detail.total)})`
+          : ` (${AppUpdater.formatBytesMB(detail.downloaded)})`)
+        : '';
+      const spdPart = detail && detail.speedKbps > 0 ? ` · ${AppUpdater.formatSpeed(detail.speedKbps)}` : '';
+      if (pct >= 0) {
+        updateProgressFill.style.width = pct + '%';
+        updateStatusMsg.textContent = pct >= 100
+          ? '下载完成，正在准备安装…'
+          : `正在下载新版本：${pct}%${mbPart}${spdPart}`;
+        updateBadgeText.textContent = pct >= 100 ? '✨ 即将完成' : `⬇️ ${pct}%`;
+        startDownloadBtn.textContent = pct >= 100 ? '准备安装…' : `更新中 ${pct}%`;
+      } else {
+        updateProgressFill.style.width = '55%';
+        updateStatusMsg.textContent = `正在下载新版本…${mbPart}${spdPart}`;
+        updateBadgeText.textContent = '⬇️ 更新中';
+        startDownloadBtn.textContent = '更新中…';
+      }
     }
-    renderMirrorUI();
-
-    mirrorToggleBtn.addEventListener('click', () => {
-      const cfg = AppUpdater.getMirrorConfig();
-      AppUpdater.setMirrorConfig({ enabled: !cfg.enabled });
-      renderMirrorUI();
-    });
-
-    mirrorSaveBtn.addEventListener('click', () => {
-      AppUpdater.setMirrorConfig({ customPrefix: mirrorCustomInput.value });
-      renderMirrorUI();
-      ToddlerGuard.showToast('加速镜像配置已保存');
-    });
 
     function openUpdateModal(info) {
       if (!info) return;
-      const mCfg = AppUpdater.getMirrorConfig();
+      const inProgress = AppUpdater.isDownloading();
       updateModalTitle.textContent = `发现新版本 v${info.latestVersion}`;
-      updateVersionSummary.textContent = `当前 v${info.currentVersion} → 最新 v${info.latestVersion}`;
-      updateChannelInfo.textContent = mCfg.enabled
-        ? '下载通道：国内加速镜像（失败自动切备用节点）'
-        : '下载通道：GitHub 直连（可在家长中心里开启加速镜像）';
-      updateNotes.textContent = info.notes || '包含最新游戏内容与优化改进。';
-      updateProgressWrap.classList.remove('show');
-      updateProgressFill.style.width = '0%';
-      updateStatusMsg.textContent = '';
+      updateVersionSummary.textContent = `当前版本 v${info.currentVersion} → 最新版本 v${info.latestVersion}`;
+      updateNotes.textContent = info.notes || '包含最新启蒙内容与体验优化。';
       openPermBtn.classList.add('hidden');
-      startDownloadBtn.disabled = false;
-      startDownloadBtn.textContent = AppUpdater.isAndroidNative() && info.apkUrl ? '立即下载更新' : '前往下载新版';
+
+      if (inProgress) {
+        const st = AppUpdater.getLastProgress();
+        updateProgressWrap.classList.add('show');
+        startDownloadBtn.disabled = true;
+        renderDownloadProgressText(st.pct, st);
+      } else {
+        updateProgressWrap.classList.remove('show');
+        updateProgressFill.style.width = '0%';
+        updateStatusMsg.textContent = '';
+        startDownloadBtn.disabled = false;
+        startDownloadBtn.textContent = '立即更新';
+      }
       modal.classList.remove('open');
       updateModal.classList.add('open');
     }
@@ -1176,48 +1096,58 @@
     AppUpdater.configure({
       onStatus: (text) => { checkStatusText.textContent = text; },
       onUpdateFound: (info, openImmediately) => {
-        updateBadgeText.textContent = `⬆️ v${info.latestVersion}`;
+        updateBadgeText.textContent = `✨ 新版本`;
         updateBadgeBtn.classList.remove('hidden');
         if (openImmediately) openUpdateModal(info);
       },
-      onDownloadStart: (label) => {
+      onDownloadStart: (mode) => {
         startDownloadBtn.disabled = true;
         openPermBtn.classList.add('hidden');
         updateProgressWrap.classList.add('show');
-        updateProgressFill.style.width = '4%';
-        updateStatusMsg.textContent = label ? `正在通过【${label}】连接下载…` : '正在连接下载安装包…';
+        updateProgressFill.style.width = '6%';
+        updateStatusMsg.textContent = mode === 'ota' ? '正在更新内容，马上就好…' : '正在连接下载新版本…';
       },
-      onProgress: (pct, label) => {
+      onProgress: (pct, detail) => {
         updateProgressWrap.classList.add('show');
-        const prefix = label ? `【${label}】` : '';
-        if (pct >= 0) {
-          updateProgressFill.style.width = pct + '%';
-          updateStatusMsg.textContent = pct >= 100 ? '下载完成，正在拉起安装…' : `${prefix}正在下载安装包：${pct}%`;
-        } else {
-          updateProgressFill.style.width = '60%';
-          updateStatusMsg.textContent = `${prefix}正在下载安装包…`;
-        }
+        startDownloadBtn.disabled = true;
+        renderDownloadProgressText(pct, detail);
+      },
+      onOtaProgress: (pct) => {
+        updateProgressWrap.classList.add('show');
+        startDownloadBtn.disabled = true;
+        updateProgressFill.style.width = Math.max(10, pct) + '%';
+        updateStatusMsg.textContent = `正在同步最新内容：${pct}%`;
+        updateBadgeText.textContent = `✨ ${pct}%`;
+        startDownloadBtn.textContent = `更新中 ${pct}%`;
+      },
+      onOtaDone: (ver) => {
+        updateProgressWrap.classList.add('show');
+        updateProgressFill.style.width = '100%';
+        updateStatusMsg.textContent = `已更新至 v${ver}，正在进入新版…`;
+        updateBadgeBtn.classList.add('hidden');
+        ToddlerGuard.showToast(`已更新至 v${ver}`);
       },
       onNeedPermission: () => {
         startDownloadBtn.disabled = false;
         openPermBtn.classList.remove('hidden');
-        updateStatusMsg.textContent = '安装包已下好！请点「去开启安装权限」允许安装后自动继续。';
+        updateStatusMsg.textContent = '安装包已准备好，请先开启安装权限。';
       },
       onInstallLaunched: () => {
         startDownloadBtn.disabled = false;
-        updateStatusMsg.textContent = '已拉起系统安装界面。如提示签名冲突，请先卸载旧版或给仓库配置正式签名密钥。';
+        updateStatusMsg.textContent = '已打开系统安装界面，请按提示完成升级。';
       },
-      onError: (msg) => {
+      onError: () => {
         startDownloadBtn.disabled = false;
+        startDownloadBtn.textContent = '继续更新';
+        updateBadgeText.textContent = '✨ 新版本';
         updateProgressWrap.classList.add('show');
-        updateStatusMsg.textContent = `应用内下载失败：${msg}（可点「浏览器下载」）`;
+        updateStatusMsg.textContent = '网络波动已暂停，进度已保存，点「继续更新」可接着下载。';
       }
     });
 
     function openParentCenter() {
       checkStatusText.textContent = '';
       renderPluginControls();
-      renderMirrorUI();
       modal.classList.add('open');
     }
 
@@ -1244,9 +1174,17 @@
       if (e.target === modal) modal.classList.remove('open');
     });
 
-    closeUpdateBtn.addEventListener('click', () => updateModal.classList.remove('open'));
+    closeUpdateBtn.addEventListener('click', () => {
+      updateModal.classList.remove('open');
+      if (AppUpdater.isDownloading()) {
+        ToddlerGuard.showToast('已在后台继续下载，可放心玩游戏（进度不会丢）');
+      }
+    });
     updateModal.addEventListener('click', (e) => {
-      if (e.target === updateModal) updateModal.classList.remove('open');
+      // 下载期间禁用点空白处误关，防止宝宝乱摸关闭弹窗
+      if (e.target === updateModal && !AppUpdater.isDownloading()) {
+        updateModal.classList.remove('open');
+      }
     });
 
     testVoiceBtn.addEventListener('click', () => {
@@ -1256,7 +1194,6 @@
 
     manualCheckBtn.addEventListener('click', () => AppUpdater.checkForUpdate({ silent: false }));
     startDownloadBtn.addEventListener('click', () => AppUpdater.startDownload());
-    browserDownloadBtn.addEventListener('click', () => AppUpdater.openInBrowser());
     openPermBtn.addEventListener('click', () => AppUpdater.openPermissionSettings());
 
     setTimeout(() => {

@@ -172,6 +172,26 @@ def write_manifest():
     return len(files)
 
 
+def compress_mp3_sync(mp3_path):
+    """若构建环境有 ffmpeg，将纯人声压为 24kbps 单声道 MP3，体积立减约 50%，更新提速一倍"""
+    if shutil.which("ffmpeg") is None:
+        return
+    tmp_path = mp3_path.with_suffix(".small.mp3")
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3_path), "-ac", "1", "-ar", "22050", "-b:a", "24k", str(tmp_path)],
+            check=True,
+        )
+        if tmp_path.exists() and 0 < tmp_path.stat().st_size < mp3_path.stat().st_size:
+            tmp_path.replace(mp3_path)
+        elif tmp_path.exists():
+            tmp_path.unlink()
+    except Exception:
+        if tmp_path.exists():
+            try: tmp_path.unlink()
+            except Exception: pass
+
+
 def synth_gtts_sync(text, out_path):
     from gtts import gTTS
     tts = gTTS(text=text, lang="zh-CN")
@@ -215,6 +235,7 @@ async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fal
                         comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
                         await comm.save(str(out_path))
                         if out_path.exists() and out_path.stat().st_size > 0:
+                            await asyncio.to_thread(compress_mp3_sync, out_path)
                             generated += 1
                             return
                     except Exception:
@@ -225,6 +246,7 @@ async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fal
                     try:
                         await asyncio.to_thread(synth_gtts_sync, text, out_path)
                         if out_path.exists() and out_path.stat().st_size > 0:
+                            await asyncio.to_thread(compress_mp3_sync, out_path)
                             generated += 1
                             return
                     except Exception:
