@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 批量生成全套离线中文语音 MP3 + 自动刷新 www/audio/manifest.js
-- 自动扫描 www/plugins/packs/pack-*.js（全部内容包插件 186 张卡片 + clue 谜面 + 16 组互动反应配方）及系统交互提示音
+- 自动扫描 www/modules/packs/pack-*.js（全部内容包插件 186 张卡片 + clue 谜面 + 16 组互动反应配方）及系统交互提示音
 - 默认 --engine auto：优先用微软 edge-tts 温柔中文女声（带 3 次重试），遇限流自动降级 gTTS，确保 100% 出声不缺片
 - 默认跳过已存在文件，保护爸爸妈妈自己录制的 MP3
 
@@ -22,7 +22,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKS_DIR = ROOT / "www" / "plugins" / "packs"
+PACKS_DIR = ROOT / "www" / "modules" / "packs"
 CARDS_JS = ROOT / "www" / "shared" / "cards.js"
 AUDIO_DIR = ROOT / "www" / "audio"
 MANIFEST_JS = AUDIO_DIR / "manifest.js"
