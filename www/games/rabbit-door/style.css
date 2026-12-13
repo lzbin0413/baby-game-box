@@ -1,0 +1,259 @@
+/**
+ * 小兔子乖乖 · 森林木门与魔法猫眼安全启蒙样式
+ */
+.door-shell {
+  background: linear-gradient(180deg, #FFFBF0 0%, #FFF2DC 56%, #F9E3C6 100%);
+}
+
+.door-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 8px;
+}
+
+.carrot-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2.5px solid #FFD8A8;
+  box-shadow: 0 6px 14px rgba(138, 97, 56, 0.1);
+}
+
+.hud-rabbit { font-size: 22px; }
+.carrot-slots { display: flex; align-items: center; gap: 6px; }
+.c-slot {
+  font-size: 20px;
+  opacity: 0.24;
+  filter: grayscale(1);
+  transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), opacity 0.2s ease, filter 0.2s ease;
+}
+.c-slot.lit { opacity: 1; filter: none; transform: scale(1.18); }
+
+.house-center {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 48px);
+}
+
+.decision-btn {
+  width: clamp(114px, 18vw, 178px);
+  height: clamp(146px, 30vh, 214px);
+  border-radius: 34px;
+  border: 6px solid #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 14px 28px rgba(74, 55, 40, 0.18);
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.decision-btn:active { transform: scale(0.92); }
+.decision-btn:disabled { opacity: 0.55; pointer-events: none; }
+.btn-open { background: linear-gradient(180deg, #66BB6A 0%, #2FA871 100%); color: #FFFFFF; }
+.btn-lock { background: linear-gradient(180deg, #FF7675 0%, #E53935 100%); color: #FFFFFF; }
+.dec-emoji { font-size: clamp(20px, 2.6vw, 26px); line-height: 1; }
+.dec-main-ico { font-size: clamp(46px, 6.8vw, 68px); line-height: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18)); }
+.dec-label { font-size: clamp(17px, 2.1vw, 22px); font-weight: 900; letter-spacing: 1px; }
+html.kid-visual-mode .dec-label { display: none; }
+
+.door-frame-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.house-door {
+  position: relative;
+  width: clamp(190px, 28vw, 262px);
+  height: clamp(248px, 50vh, 344px);
+  border-radius: 28px 28px 14px 14px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #E1F5FE 100%);
+  border: 9px solid #6D4C41;
+  box-shadow: 0 18px 36px rgba(93, 64, 55, 0.26);
+  perspective: 900px;
+  overflow: visible;
+}
+
+.house-door.is-knocking { animation: doorKnockShake 0.45s ease-in-out 2; }
+@keyframes doorKnockShake {
+  0%, 100% { transform: translateX(0) scale(1); }
+  25% { transform: translateX(-5px) scale(1.015); }
+  75% { transform: translateX(5px) scale(1.015); }
+}
+
+.door-inside-reveal {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px 18px 6px 6px;
+  background: radial-gradient(circle at 50% 44%, #FFFDF8 0%, #FFEBD2 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.reveal-visitor-box { width: 82%; height: 76%; display: flex; align-items: center; justify-content: center; }
+.reveal-visitor-box svg { width: 100%; height: 100%; }
+.reveal-effect-badge {
+  position: absolute;
+  bottom: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #48C78E;
+  font-size: 26px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+.reveal-effect-badge.hidden { display: none; }
+
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px 18px 6px 6px;
+  background: linear-gradient(180deg, #E29B4D 0%, #C67D3B 60%, #A66328 100%);
+  box-shadow: inset 0 0 16px rgba(78, 47, 26, 0.25);
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(.34,1.26,.64,1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+.house-door.is-open .door-leaf { transform: rotateY(-108deg); }
+
+.door-panel-top, .door-panel-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  border-radius: 12px;
+  border: 3px solid rgba(93, 64, 55, 0.28);
+  pointer-events: none;
+}
+.door-panel-top { top: 14px; height: 42%; }
+.door-panel-bottom { bottom: 14px; height: 34%; }
+
+.peephole-btn {
+  position: relative;
+  z-index: 6;
+  width: clamp(120px, 17vw, 158px);
+  height: clamp(120px, 17vw, 158px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #FFFDF8 0%, #E3F2FD 80%, #BBDEFB 100%);
+  border: 7px solid #5D4037;
+  box-shadow: 0 0 0 4px #FFD54F, inset 0 4px 12px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+}
+.peephole-btn:active, .peephole-btn.is-zoom { transform: scale(1.12); }
+
+.peep-visitor-box { width: 94%; height: 94%; display: flex; align-items: center; justify-content: center; transition: transform 0.35s ease; }
+.peep-visitor-box svg { width: 100%; height: 100%; }
+.peep-glass-glare {
+  position: absolute;
+  top: 10px;
+  left: 18px;
+  width: 34%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+.peep-ear-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.door-knob {
+  position: absolute;
+  right: 16px;
+  top: 56%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #FFF59D, #FFB300);
+  border: 3px solid #E65100;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.24);
+}
+
+.door-lock-bolt {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) scale(0);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #E53935;
+  border: 4px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  box-shadow: 0 8px 18px rgba(229, 57, 53, 0.4);
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  z-index: 8;
+}
+.house-door.is-locked .door-lock-bolt { transform: translateX(-50%) scale(1.1); }
+
+.knock-badge {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #FFF8E1;
+  border: 3px solid #FF9F43;
+  color: #D84315;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+  z-index: 10;
+}
+.knock-badge.hidden { display: none; }
+
+.inside-rabbit {
+  position: absolute;
+  left: -34px;
+  bottom: -6px;
+  font-size: clamp(44px, 6vw, 60px);
+  filter: drop-shadow(0 6px 10px rgba(74, 55, 40, 0.2));
+  pointer-events: none;
+}
+.inside-rabbit.is-happy { animation: rabbitHop 0.4s ease-in-out 2; }
+@keyframes rabbitHop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px) scale(1.1); }
+}

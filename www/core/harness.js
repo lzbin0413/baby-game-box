@@ -28,7 +28,10 @@
       oracleChars: { mode: 'museum', count: 2 },
       seasonsStory: { mode: 'guided' },
       countCompare: { mode: 'feed', maxNum: 3 },
-      motionFishing: { mode: 'endless' }
+      motionFishing: { mode: 'endless' },
+      bubbleNumbers: { maxNum: 3, traceGuide: false },
+      sleepTiger: { durationSecs: 15 },
+      rabbitDoor: { tier: 'basic' }
     },
     3: {
       age: 3,
@@ -46,7 +49,10 @@
       oracleChars: { mode: 'pic2oracle', count: 2 },
       seasonsStory: { mode: 'guided' },
       countCompare: { mode: 'feed', maxNum: 5 },
-      motionFishing: { mode: 'endless' }
+      motionFishing: { mode: 'endless' },
+      bubbleNumbers: { maxNum: 5, traceGuide: false },
+      sleepTiger: { durationSecs: 20 },
+      rabbitDoor: { tier: 'standard' }
     },
     4: {
       age: 4,
@@ -64,7 +70,10 @@
       oracleChars: { mode: 'pic2oracle', count: 3 },
       seasonsStory: { mode: 'free' },
       countCompare: { mode: 'match', maxNum: 5 },
-      motionFishing: { mode: 'endless' }
+      motionFishing: { mode: 'endless' },
+      bubbleNumbers: { maxNum: 10, traceGuide: true },
+      sleepTiger: { durationSecs: 30 },
+      rabbitDoor: { tier: 'tricky' }
     },
     5: {
       age: 5,
@@ -82,7 +91,10 @@
       oracleChars: { mode: 'char2oracle', count: 4 },
       seasonsStory: { mode: 'free' },
       countCompare: { mode: 'match', maxNum: 5 },
-      motionFishing: { mode: 'endless' }
+      motionFishing: { mode: 'endless' },
+      bubbleNumbers: { maxNum: 10, traceGuide: true },
+      sleepTiger: { durationSecs: 30 },
+      rabbitDoor: { tier: 'tricky' }
     }
   };
 
@@ -238,7 +250,7 @@
   function registerGame(manifest) {
     if (!manifest || !manifest.id) return null;
     const normalized = Object.assign({
-      version: '2.9.6',
+      version: '2.9.8',
       tier: 'free',
       permissions: ['audio'],
       requiresPacks: false,
@@ -320,7 +332,7 @@
   function registerPack(pack) {
     if (!pack || !pack.id || !Array.isArray(pack.cards)) return null;
     const normalized = Object.assign({
-      version: '2.9.6',
+      version: '2.9.8',
       tier: 'free',
       minAge: 2,
       defaultEnabled: true
@@ -420,7 +432,7 @@
   function registerVoicePack(voicePack) {
     if (!voicePack || !voicePack.id) return null;
     const normalized = Object.assign({
-      version: '2.9.6',
+      version: '2.9.8',
       tier: 'free',
       baseRelPath: 'audio/'
     }, voicePack);
@@ -457,7 +469,7 @@
   function registerCapability(cap) {
     if (!cap || !cap.id) return null;
     const normalized = Object.assign({
-      version: '2.9.6',
+      version: '2.9.8',
       tier: 'free'
     }, cap);
 
@@ -584,7 +596,7 @@
 
   function extractLeadingIcons(text) {
     const str = String(text || '').trim();
-    const matches = str.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}⬆️⬇️⬅️➡️▶✔✕✨🎉🎵🎶🔊👂🥕🔍🔢🐾👀😊🧼🍎🚗🔷🌿🔔🔄🎭🧩📜🌸🌈🐣🌾🪥🥟⛵⛄🏠🥁✋🐻🐟🦀🐙⭐🐢🐳❤️💧☀️☂️]/gu);
+    const matches = str.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}⬆️⬇️⬅️➡️▶✔✕✨🎉🎵🎶🔊👂🥕🔍🔢🐾👀😊🧼🍎🚗🔷🌿🔔🔄🎭🧩📜🌸🌈🐣🌾🪥🥟⛵⛄🏠🥁✋🐻🐟🦀🐙⭐🐢🐳❤️💧☀️☂️🫧🎨🐝🌙😴🐯🚪🔒💡🐰]/gu);
     if (!matches || !matches.length) return '🔊';
     const uniq = [];
     for (const m of matches) {
@@ -804,7 +816,7 @@
 
   // ---------------- 8. 暴露微内核 API ----------------
   const api = {
-    version: '2.9.6',
+    version: '2.9.8',
     AGE_PROFILES,
     CATEGORIES,
     on,

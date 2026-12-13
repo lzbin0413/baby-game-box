@@ -1,17 +1,33 @@
 {
-  "version": "2.9.6",
+  "version": "2.9.8",
   "nativeVersion": "2.8.0",
-  "generatedAt": "2026-12-13T05:18:46Z",
-  "fileCount": 73,
-  "totalBytes": 840406,
+  "generatedAt": "2026-12-13T05:47:14Z",
+  "fileCount": 85,
+  "totalBytes": 964391,
   "files": {
     "core/game-shell.css": {
       "sha256": "ef807b85c59557d14dfec2ca74b9f3d7cda89ef3599e3f08ee7f93fa798615ba",
       "size": 11053
     },
     "core/harness.js": {
-      "sha256": "647e105eef26f69070a0b66ebc5a032f8e66b086df6e57387a3905b6ec2eacfa",
-      "size": 29755
+      "sha256": "346e790b82dd7f8c083ae932e2b2fe4e6ae0eca757bf7e6b0f5b80dfcbfc4d4d",
+      "size": 30328
+    },
+    "games/bubble-numbers/game.js": {
+      "sha256": "4cc563bb3c6a526532ef4c56c8cb0707e6da54c37607adde4a5e0c27e318acaf",
+      "size": 32495
+    },
+    "games/bubble-numbers/index.html": {
+      "sha256": "0c03a63fa35af7538ce3c603c9ed95336f7728e4aac28704a4daa6dab86c3ba6",
+      "size": 6355
+    },
+    "games/bubble-numbers/manifest.js": {
+      "sha256": "03fd5a1094fb403da289a7dcd8cb618e40e166acb9b38891f4b6f69ab40d13e2",
+      "size": 1679
+    },
+    "games/bubble-numbers/style.css": {
+      "sha256": "84ce491e3d292869ba0de1a04f836e583ff0288a882c043d111d63088843a4d3",
+      "size": 3559
     },
     "games/count-compare/game.js": {
       "sha256": "4314563630a2291a9b07f19ea9a9a2fb18d8015e5d4e1ba402d63be32a6b8243",
@@ -141,6 +157,22 @@
       "sha256": "22c3c3eb550d0a805062274552719cdfff47890849b5e889726e53883dd12796",
       "size": 3744
     },
+    "games/rabbit-door/game.js": {
+      "sha256": "2274fea4e102e737cfef660fb7209c0d63dcf4b4be2ab149070d69c334b81554",
+      "size": 25527
+    },
+    "games/rabbit-door/index.html": {
+      "sha256": "d0eccdf609f63ab653b859ec5dc55e6b586bdc5bb75e2fd62abc4bc643c615de",
+      "size": 6009
+    },
+    "games/rabbit-door/manifest.js": {
+      "sha256": "22fe26e3ddbe5e0508c62c3190046a4eed30259c7ee33081dbb13672de4b1fa5",
+      "size": 1671
+    },
+    "games/rabbit-door/style.css": {
+      "sha256": "d5eae8f84778ddc97d940b133a62730fb45bec8594cee13fb944e08a6933f050",
+      "size": 7105
+    },
     "games/registry.js": {
       "sha256": "e526c5f64a39492116fa2a75d6fe86309ceed88af17d5107753691ba5914c567",
       "size": 344
@@ -177,6 +209,22 @@
       "sha256": "de0a3e0c8d2d1ae0b08511f7cd6bf808f83350dc2163652ef7b088806d69fe96",
       "size": 5582
     },
+    "games/sleep-tiger/game.js": {
+      "sha256": "6895edb41ac3ad9a5630866f97dfd1b350720d088472c140fd70ce5f6fe16ac3",
+      "size": 16184
+    },
+    "games/sleep-tiger/index.html": {
+      "sha256": "b11c6042053337e118217b6adac0e989e7c36efb5d445e844c3e8d60689aa312",
+      "size": 12401
+    },
+    "games/sleep-tiger/manifest.js": {
+      "sha256": "38fdf2500e6fd0cd6168b32bd9903731b019be472c6056c8b2e84a7dc1970b8c",
+      "size": 1900
+    },
+    "games/sleep-tiger/style.css": {
+      "sha256": "13adbb69fdedf0e9de577fb23749980a9997b562a05ab628062ffa84544733b7",
+      "size": 8119
+    },
     "games/treasure-sort/game.js": {
       "sha256": "a8ca348b0d89aadbc19501fd9a2aed64ec1ea4e161db93c5649d5b70bdeaba52",
       "size": 24507
@@ -202,8 +250,8 @@
       "size": 40520
     },
     "index.html": {
-      "sha256": "9d173b579d0144a4ad5b29cbc6d1e4421b5b24f7b96830f6c1b6fc25da497a0b",
-      "size": 54205
+      "sha256": "a082a3ba337797889f415e1a0befd867b58a323695a253331a6e257c6ab6d3e1",
+      "size": 54613
     },
     "manifest.json": {
       "sha256": "43e38f78d4f4913fe1dca6b011d8fc7afeffef8306faba8da8bb49e16981a507",
@@ -270,7 +318,7 @@
       "size": 1069
     },
     "shared/app-config.js": {
-      "sha256": "745d67f73087c3c8260408b59ea79d4e6be13eb542d7dec033d17ca7d841f874",
+      "sha256": "ee4504519e4c56919f509a3bd829f504b7e5a1532888e3b5ecd5a86c6325f707",
       "size": 691
     },
     "shared/base.css": {

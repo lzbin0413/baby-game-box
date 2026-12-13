@@ -1,0 +1,380 @@
+/**
+ * 乖乖睡觉啦 · 睡前柔和暖夜空护眼样式
+ */
+.sleep-shell {
+  background: linear-gradient(180deg, #1E2547 0%, #27325C 52%, #313C6B 100%);
+  transition: background 0.6s ease;
+}
+
+.sleep-shell.phase-sleeping {
+  background: linear-gradient(180deg, #121730 0%, #1A2245 56%, #242E57 100%);
+}
+
+.sleep-shell.phase-alert {
+  background: linear-gradient(180deg, #2B1E3D 0%, #3E2747 56%, #4A2D46 100%);
+}
+
+.sleep-shell.phase-done {
+  background: linear-gradient(180deg, #1B2B4B 0%, #274360 58%, #34596E 100%);
+}
+
+.sleep-hold-btn {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 232, 168, 0.36) !important;
+  color: #FFF8E1 !important;
+}
+
+.sleep-banner {
+  background: rgba(255, 250, 235, 0.16) !important;
+  border-color: rgba(255, 213, 79, 0.45) !important;
+  color: #FFF8E1 !important;
+}
+
+.sleep-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px 4px;
+}
+
+/* 顶部月亮星星安睡进度 */
+.moon-progress-hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(680px, 92vw);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 224, 130, 0.35);
+  flex-shrink: 0;
+}
+
+.moon-ico {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.sleep-track {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.sleep-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFE082, #81C784);
+  transition: width 0.2s linear;
+}
+
+.star-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sleep-star {
+  font-size: 18px;
+  opacity: 0.25;
+  filter: grayscale(1);
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.25s ease, filter 0.25s ease;
+}
+
+.sleep-star.lit {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.18);
+}
+
+/* 卧室 + 窗外森林小老虎巡逻舞台 */
+.bedroom-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: min(940px, 96vw);
+  border-radius: 30px;
+  overflow: hidden;
+  border: 4px solid rgba(255, 224, 130, 0.32);
+  background: linear-gradient(180deg, #161E3D 0%, #222F5B 58%, #2E3656 58%, #3B3952 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+.night-sky-window {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  overflow: hidden;
+}
+
+.sky-moon {
+  position: absolute;
+  top: 14px;
+  right: 26px;
+  font-size: clamp(36px, 5vw, 52px);
+  filter: drop-shadow(0 0 16px rgba(255, 224, 130, 0.65));
+}
+
+.twinkle-star {
+  position: absolute;
+  color: #FFF9C4;
+  font-size: 16px;
+  animation: starTwinkle 2.4s ease-in-out infinite;
+}
+.twinkle-star.s1 { top: 22px; left: 16%; animation-delay: 0s; }
+.twinkle-star.s2 { top: 44px; left: 42%; animation-delay: 0.8s; font-size: 12px; }
+.twinkle-star.s3 { top: 26px; left: 68%; animation-delay: 1.5s; }
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.forest-sil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  height: 54px;
+  background:
+    radial-gradient(circle at 12% 100%, #1B3B36 44px, transparent 45px),
+    radial-gradient(circle at 28% 100%, #16302C 52px, transparent 53px),
+    radial-gradient(circle at 52% 100%, #1B3B36 46px, transparent 47px),
+    radial-gradient(circle at 76% 100%, #16302C 50px, transparent 51px),
+    radial-gradient(circle at 92% 100%, #1B3B36 42px, transparent 43px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.yard-fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background: repeating-linear-gradient(90deg, #5D4037 0 14px, transparent 14px 32px);
+  border-top: 4px solid #6D4C41;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* 巡逻小老虎的 4 个逼近距离档位！ */
+.tiger-actor {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) scale(0.46);
+  transform-origin: bottom center;
+  transition: transform 0.65s cubic-bezier(.34,1.36,.64,1), left 0.65s ease, bottom 0.65s ease, opacity 0.4s ease;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.tiger-actor.stage-0 {
+  left: 24%;
+  bottom: 34px;
+  transform: translateX(-50%) scale(0.48);
+  opacity: 0.76;
+}
+
+.tiger-actor.stage-1 {
+  left: 38%;
+  bottom: 18px;
+  transform: translateX(-50%) scale(0.76);
+  opacity: 0.94;
+}
+
+.tiger-actor.stage-2 {
+  left: 52%;
+  bottom: 2px;
+  transform: translateX(-50%) scale(1.06);
+  opacity: 1;
+}
+
+.tiger-actor.stage-3 {
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%) scale(1.36);
+  opacity: 1;
+  animation: tigerPeekWiggle 0.45s ease-in-out 2;
+}
+
+.tiger-actor.is-leaving {
+  left: 10%;
+  bottom: 38px;
+  transform: translateX(-50%) scale(0.35);
+  opacity: 0.2;
+}
+
+@keyframes tigerPeekWiggle {
+  0%, 100% { transform: translateX(-50%) scale(1.36) rotate(0deg); }
+  30% { transform: translateX(-50%) scale(1.4) rotate(-5deg); }
+  70% { transform: translateX(-50%) scale(1.4) rotate(5deg); }
+}
+
+.tiger-bubble {
+  margin-bottom: -6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 249, 196, 0.96);
+  border: 2.5px solid #FFB300;
+  font-size: 20px;
+  font-weight: 900;
+  color: #5D4037;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.tiger-bubble.hidden {
+  display: none;
+}
+
+/* 温馨小床区 */
+.bed-zone {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: 6px 12px 12px;
+}
+
+.bed-card {
+  position: relative;
+  width: min(340px, 76vw);
+  padding: 8px 16px 10px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 3px solid rgba(255, 224, 130, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s ease, border-color 0.25s ease;
+}
+
+.bed-card.is-calm {
+  border-color: rgba(129, 199, 132, 0.72);
+  box-shadow: 0 0 24px rgba(129, 199, 132, 0.22);
+}
+
+.bed-card.is-wiggle {
+  border-color: #FF8A65;
+  animation: bedWarnShake 0.42s ease;
+}
+
+@keyframes bedWarnShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+.bed-svg {
+  width: min(240px, 60vw);
+  height: auto;
+}
+
+.bed-lamp {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  font-size: 24px;
+  transition: opacity 0.45s ease, filter 0.45s ease;
+  filter: drop-shadow(0 0 12px #FFE082);
+}
+
+.sleep-shell.phase-sleeping .bed-lamp,
+.sleep-shell.phase-alert .bed-lamp {
+  opacity: 0.25;
+  filter: none;
+}
+
+.zzz-float {
+  position: absolute;
+  top: 6px;
+  right: 22px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #C5CAE9;
+  letter-spacing: 3px;
+  animation: zzzRise 2.2s ease-in-out infinite;
+}
+
+.zzz-float.hidden {
+  display: none;
+}
+
+@keyframes zzzRise {
+  0%, 100% { transform: translateY(4px); opacity: 0.45; }
+  50% { transform: translateY(-8px); opacity: 1; }
+}
+
+.calm-meter {
+  width: 82%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.calm-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #81C784, #FFD54F, #FF7043);
+  transition: width 0.12s ease;
+}
+
+.camera-pip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: clamp(102px, 14vw, 138px);
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  background: #101528;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.camera-pip.hidden {
+  display: none;
+}
+
+.camera-pip canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pip-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 21, 40, 0.78);
+  color: #FFF8E1;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sleep-start-btn {
+  background: linear-gradient(135deg, #5C6BC0, #3949AB) !important;
+  box-shadow: 0 10px 22px rgba(57, 73, 171, 0.42) !important;
+}

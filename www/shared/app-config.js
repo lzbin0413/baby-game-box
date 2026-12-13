@@ -3,7 +3,7 @@
 //   otaBaseUrl: 'https://cdn.example.com/baby-game-box/www/',
 //   apkBaseUrl: 'https://cdn.example.com/baby-game-box/releases/'
 window.APP_CONFIG = {
-  version: '2.9.6',
+  version: '2.9.8',
   otaBaseUrl: 'https://entitlement.ruchengedu.ggff.net/ota/',
   apkBaseUrl: '',
   // 完整版激活码核销服务（Cloudflare Workers），已部署

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小兔子乖乖</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell door-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">🚪 咚咚咚！看看猫眼里是谁在敲门？</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar hidden">
+      <div id="quickTierRow" class="quick-group">
+        <button class="q-chip" data-tier="basic" type="button">入门(4位角色)</button>
+        <button data-min-age="3" class="q-chip" data-tier="standard" type="button">3岁(8位角色)</button>
+        <button data-min-age="4" class="q-chip" data-tier="tricky" type="button">4岁+(含伪装大灰狼)</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button">🔒 隐藏</button>
+    </div>
+
+    <main class="door-stage">
+      <div class="carrot-hud" aria-live="polite">
+        <span class="hud-rabbit">🐰</span>
+        <div id="carrotSlots" class="carrot-slots"></div>
+      </div>
+
+      <div class="house-center">
+        <button id="openDoorBtn" class="decision-btn btn-open" type="button" aria-label="把门开开">
+          <span class="dec-emoji">🟢</span>
+          <span class="dec-main-ico">🚪</span>
+          <span class="dec-label">把门开开</span>
+        </button>
+
+        <div class="door-frame-wrap">
+          <div id="houseDoor" class="house-door">
+            <div class="door-inside-reveal">
+              <div id="revealVisitorBox" class="reveal-visitor-box"></div>
+              <div id="revealEffectBadge" class="reveal-effect-badge hidden"></div>
+            </div>
+
+            <div id="doorLeaf" class="door-leaf">
+              <div class="door-panel-top"></div>
+
+              <button id="peepholeBtn" class="peephole-btn" type="button" aria-label="看猫眼听声音">
+                <div id="peepVisitorBox" class="peep-visitor-box"></div>
+                <span class="peep-glass-glare" aria-hidden="true"></span>
+                <span class="peep-ear-badge" aria-hidden="true">🔊</span>
+              </button>
+
+              <div class="door-knob" aria-hidden="true"></div>
+              <div id="doorLockBolt" class="door-lock-bolt" aria-hidden="true">🔒</div>
+              <div class="door-panel-bottom"></div>
+            </div>
+
+            <div id="knockBadge" class="knock-badge hidden" aria-hidden="true">✊ 咚咚!</div>
+          </div>
+
+          <div id="insideRabbit" class="inside-rabbit" aria-hidden="true">🐰</div>
+        </div>
+
+        <button id="lockDoorBtn" class="decision-btn btn-lock" type="button" aria-label="不开门">
+          <span class="dec-emoji">🔴</span>
+          <span class="dec-main-ico">🔒</span>
+          <span class="dec-label">就不开！</span>
+        </button>
+      </div>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="nextVisitorBtn" class="big-action-btn green" type="button">🚪 ▶</button>
+    </footer>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">小兔子乖乖 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">访客角色难度（随年龄档自动匹配）</span>
+        <div id="tierChips" class="chip-row">
+          <button class="chip-btn" data-tier="basic" type="button">入门（爸妈 vs 大灰狼/大狐狸，2岁推荐）</button>
+          <button data-min-age="3" class="chip-btn" data-tier="standard" type="button">3岁标准（加入外婆/好朋友/糖果诱惑/雷雨）</button>
+          <button data-min-age="4" class="chip-btn" data-tier="tricky" type="button">4~5岁进阶（加入露尾巴伪装大灰狼/陌生人）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">切题与声音</span>
+        <div class="chip-row">
+          <button id="autoNextToggleBtn" class="chip-btn active" type="button">答对自动下一位：开</button>
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn" type="button">顶部快捷栏：隐藏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

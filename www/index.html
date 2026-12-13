@@ -729,7 +729,7 @@
       </div>
 
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v2.9.6</span>
+        <span id="currentVersionLabel">当前版本：v2.9.8</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -800,6 +800,9 @@
   <script src="./games/oracle-chars/manifest.js"></script>
   <script src="./games/seasons-story/manifest.js"></script>
   <script src="./games/count-compare/manifest.js"></script>
+  <script src="./games/bubble-numbers/manifest.js"></script>
+  <script src="./games/sleep-tiger/manifest.js"></script>
+  <script src="./games/rabbit-door/manifest.js"></script>
   <script src="./games/emotion-soup/manifest.js"></script>
   <script src="./games/registry.js"></script>
 
@@ -1186,7 +1189,10 @@
         const ocR = st.roundsByGame['oracle-chars'] || 0;
         const ssR = st.roundsByGame['seasons-story'] || 0;
         const ccR = st.roundsByGame['count-compare'] || 0;
-        roundsSummaryText.textContent = `今日完成：翻翻 ${fcR} · 找图 ${lfR} · 钓鱼 ${mfR} · 数数 ${ccR} · 木头人 ${dfR} · 多宝阁 ${tsR} · 五音 ${pmR} · 皮影 ${spR} · 甲骨 ${ocR} · 四季 ${ssR}`;
+        const bnR = st.roundsByGame['bubble-numbers'] || 0;
+        const stR = st.roundsByGame['sleep-tiger'] || 0;
+        const rdR = st.roundsByGame['rabbit-door'] || 0;
+        roundsSummaryText.textContent = `今日完成：翻翻 ${fcR} · 找图 ${lfR} · 泡泡 ${bnR} · 数数 ${ccR} · 乖兔开门 ${rdR} · 睡觉 ${stR} · 钓鱼 ${mfR} · 木头人 ${dfR} · 多宝阁 ${tsR} · 五音 ${pmR} · 皮影 ${spR} · 甲骨 ${ocR} · 四季 ${ssR}`;
 
         const mistakes = usageCap.getTopMistakes(5);
         mistakesBox.innerHTML = '';

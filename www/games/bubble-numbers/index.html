@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>戳泡泡学数字</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell bubble-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">🫧 戳破泡泡数一数！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 家长快捷调节栏（默认隐藏防误触，可在家长设置开启） -->
+    <div id="quickBar" class="quick-bar hidden">
+      <div id="quickMaxRow" class="quick-group">
+        <button class="q-chip" data-max="3" type="button">1~3</button>
+        <button data-min-age="3" class="q-chip" data-max="5" type="button">1~5</button>
+        <button data-min-age="3" class="q-chip" data-max="10" type="button">1~10</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickOrderRow" class="quick-group">
+        <button class="q-chip" data-order="seq" type="button">1→2→3 顺序</button>
+        <button class="q-chip" data-order="random" type="button">随机出题</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button">🔒 隐藏</button>
+    </div>
+
+    <!-- 泡泡数量可视化槽位栏 -->
+    <div class="bubble-hud-strip" aria-live="polite">
+      <div id="bubbleSlots" class="bubble-slots"></div>
+      <span id="bubbleCountBadge" class="bubble-count-badge">0</span>
+    </div>
+
+    <!-- 主互动舞台（阶段一：慢飘泡泡；阶段二：磁吸七彩大数字涂鸦） -->
+    <main class="bubble-stage">
+      <canvas id="bubbleCanvas" class="bubble-canvas"></canvas>
+
+      <!-- 阶段二：底部 4 颗超大颜料球（无文字，点哪颗换哪色） -->
+      <div id="paintPalette" class="paint-palette hidden" aria-label="选择颜料">
+        <button class="swatch-btn swatch-red active" data-paint="red" type="button" aria-label="红色颜料"></button>
+        <button class="swatch-btn swatch-yellow" data-paint="yellow" type="button" aria-label="黄色颜料"></button>
+        <button class="swatch-btn swatch-blue" data-paint="blue" type="button" aria-label="蓝色颜料"></button>
+        <button class="swatch-btn swatch-rainbow" data-paint="rainbow" type="button" aria-label="彩虹颜料">🌈</button>
+        <button id="clearPaintBtn" class="swatch-btn swatch-reset" type="button" aria-label="重新涂色">🔄</button>
+      </div>
+
+      <!-- 手动切关按钮（仅当家长关闭自动下一关时显示） -->
+      <div id="manualNextBar" class="manual-next-bar hidden">
+        <button id="nextRoundBtn" class="big-action-btn green" type="button">🫧 ▶</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">戳泡泡学数字 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">数字范围</span>
+        <div id="maxChips" class="chip-row">
+          <button class="chip-btn" data-max="3" type="button">1 ~ 3（2岁入门）</button>
+          <button data-min-age="3" class="chip-btn" data-max="5" type="button">1 ~ 5（3岁推荐）</button>
+          <button data-min-age="3" class="chip-btn" data-max="10" type="button">1 ~ 10（进阶拓展）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">出题顺序</span>
+        <div id="orderChips" class="chip-row">
+          <button class="chip-btn" data-order="seq" type="button">按顺序 1 → 2 → 3…（推荐启蒙）</button>
+          <button class="chip-btn" data-order="random" type="button">随机出题（巩固认数）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">涂鸦引导方式</span>
+        <div id="guideChips" class="chip-row">
+          <button class="chip-btn" data-guide="free" type="button">🎨 自由涂满（2~3岁零挫败推荐）</button>
+          <button data-min-age="4" class="chip-btn" data-guide="bee" type="button">🐝 小蜜蜂领跑笔顺（4~5岁控笔）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">切关与声音</span>
+        <div class="chip-row">
+          <button id="autoNextToggleBtn" class="chip-btn active" type="button">涂完自动下一关：开</button>
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn" type="button">顶部快捷栏：隐藏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微内核底座与能力插件 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../modules/voices/voice-default.js"></script>
+  <script src="../../modules/capabilities/cap-entitlement.js"></script>
+  <script src="../../modules/capabilities/cap-paper-eye.js"></script>
+  <script src="../../modules/capabilities/cap-eye-care.js"></script>
+  <script src="../../modules/capabilities/cap-flower-rewards.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
