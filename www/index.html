@@ -254,6 +254,73 @@
       color: var(--text-soft);
     }
 
+
+    .mirror-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFF9F0;
+      border: 1.5px solid #FFE2BE;
+    }
+
+    .mirror-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mirror-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mirror-toggle-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 800;
+      background: #EAE0D5;
+      color: var(--text-soft);
+    }
+
+    .mirror-toggle-btn.active {
+      background: var(--green);
+      color: #FFF;
+    }
+
+    .mirror-input-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .mirror-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #EBD7C0;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .mirror-input:focus {
+      border-color: var(--accent);
+    }
+
+    .mirror-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -305,8 +372,20 @@
         <li><strong>防误触保护：</strong>已锁定双指缩放与误触返回；「返回大厅」「家长设置」「更新」均需长按 1.2 秒解锁。</li>
         <li><strong>替换爸妈录音：</strong>在项目 <code>www/audio/</code> 放入对应 <code>{id}.mp3</code> 后运行 <code>gen_audio.py --manifest-only</code> 重新打包即可生效。</li>
       </ul>
+      <div class="mirror-box">
+        <div class="mirror-row">
+          <span class="mirror-label">🚀 国内加速镜像（更新提速）</span>
+          <button id="mirrorToggleBtn" class="mirror-toggle-btn active" type="button">已开启</button>
+        </div>
+        <div id="mirrorCustomWrap" class="mirror-input-row">
+          <input id="mirrorCustomInput" class="mirror-input" type="url" placeholder="自定义加速前缀（留空自动用内置节点）" />
+          <button id="mirrorSaveBtn" class="btn-soft" style="padding:8px 14px;font-size:13px;" type="button">保存</button>
+        </div>
+        <div id="mirrorHintText" class="mirror-hint">默认自动轮询内置加速节点，如节点失效可在此粘贴新前缀。</div>
+      </div>
+
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v1.7.0</span>
+        <span id="currentVersionLabel">当前版本：v1.7.2</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -324,6 +403,7 @@
         <button id="closeUpdateBtn" class="modal-close" type="button">✕</button>
       </div>
       <div id="updateVersionSummary" style="font-size:15px;font-weight:800;color:#2FA871;"></div>
+      <div id="updateChannelInfo" style="margin-top:6px;font-size:13px;font-weight:700;color:#8A7360;"></div>
       <div id="updateNotes" class="update-notes"></div>
 
       <div id="updateProgressWrap" class="progress-wrap">
@@ -394,13 +474,48 @@
     const openPermBtn = document.getElementById('openPermBtn');
     const browserDownloadBtn = document.getElementById('browserDownloadBtn');
     const startDownloadBtn = document.getElementById('startDownloadBtn');
+    const mirrorToggleBtn = document.getElementById('mirrorToggleBtn');
+    const mirrorCustomWrap = document.getElementById('mirrorCustomWrap');
+    const mirrorCustomInput = document.getElementById('mirrorCustomInput');
+    const mirrorSaveBtn = document.getElementById('mirrorSaveBtn');
+    const mirrorHintText = document.getElementById('mirrorHintText');
+    const updateChannelInfo = document.getElementById('updateChannelInfo');
 
     currentVersionLabel.textContent = '当前版本：v' + AppUpdater.getCurrentVersion();
 
+    function renderMirrorUI() {
+      const cfg = AppUpdater.getMirrorConfig();
+      mirrorToggleBtn.classList.toggle('active', cfg.enabled);
+      mirrorToggleBtn.textContent = cfg.enabled ? '已开启' : '已关闭（直连）';
+      mirrorCustomWrap.classList.toggle('hidden', !cfg.enabled);
+      mirrorCustomInput.value = cfg.customPrefix || '';
+      mirrorHintText.textContent = cfg.enabled
+        ? (cfg.customPrefix ? `优先使用自定义镜像：${cfg.activePrefix}` : '已开启：自动轮询内置国内加速节点，失败自动切换。')
+        : '已关闭：直接连接 GitHub 检查与下载。';
+    }
+
+    renderMirrorUI();
+
+    mirrorToggleBtn.addEventListener('click', () => {
+      const cfg = AppUpdater.getMirrorConfig();
+      AppUpdater.setMirrorConfig({ enabled: !cfg.enabled });
+      renderMirrorUI();
+    });
+
+    mirrorSaveBtn.addEventListener('click', () => {
+      AppUpdater.setMirrorConfig({ customPrefix: mirrorCustomInput.value });
+      renderMirrorUI();
+      ToddlerGuard.showToast('加速镜像配置已保存');
+    });
+
     function openUpdateModal(info) {
       if (!info) return;
+      const mCfg = AppUpdater.getMirrorConfig();
       updateModalTitle.textContent = `发现新版本 v${info.latestVersion}`;
       updateVersionSummary.textContent = `当前 v${info.currentVersion} → 最新 v${info.latestVersion}`;
+      updateChannelInfo.textContent = mCfg.enabled
+        ? '下载通道：国内加速镜像（失败自动切备用节点）'
+        : '下载通道：GitHub 直连（可在家长说明里开启加速镜像）';
       updateNotes.textContent = info.notes || '包含最新游戏内容与优化改进。';
       updateProgressWrap.classList.remove('show');
       updateProgressFill.style.width = '0%';
@@ -423,21 +538,22 @@
           openUpdateModal(info);
         }
       },
-      onDownloadStart: () => {
+      onDownloadStart: (label) => {
         startDownloadBtn.disabled = true;
         openPermBtn.classList.add('hidden');
         updateProgressWrap.classList.add('show');
         updateProgressFill.style.width = '4%';
-        updateStatusMsg.textContent = '正在连接下载安装包…';
+        updateStatusMsg.textContent = label ? `正在通过【${label}】连接下载…` : '正在连接下载安装包…';
       },
-      onProgress: (pct) => {
+      onProgress: (pct, label) => {
         updateProgressWrap.classList.add('show');
+        const prefix = label ? `【${label}】` : '';
         if (pct >= 0) {
           updateProgressFill.style.width = pct + '%';
-          updateStatusMsg.textContent = pct >= 100 ? '下载完成，正在拉起安装…' : `正在下载安装包：${pct}%`;
+          updateStatusMsg.textContent = pct >= 100 ? '下载完成，正在拉起安装…' : `${prefix}正在下载安装包：${pct}%`;
         } else {
           updateProgressFill.style.width = '60%';
-          updateStatusMsg.textContent = '正在下载安装包…';
+          updateStatusMsg.textContent = `${prefix}正在下载安装包…`;
         }
       },
       onNeedPermission: () => {

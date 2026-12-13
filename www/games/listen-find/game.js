@@ -105,15 +105,20 @@
     cardsGrid.innerHTML = '';
 
     state.cards.forEach((card, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'pic-slot';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pic-card';
-      btn.innerHTML = `
-        <div class="pic-art" style="background:${card.bg}">${card.svg}</div>
-        <div class="pic-label">${card.name}</div>
-      `;
+      btn.style.background = card.bg;
+      btn.innerHTML = `<div class="pic-art">${card.svg}</div>`;
       btn.addEventListener('click', () => handleTap(idx, btn));
-      cardsGrid.appendChild(btn);
+      const caption = document.createElement('div');
+      caption.className = 'pic-caption';
+      caption.textContent = card.name;
+      slot.appendChild(btn);
+      slot.appendChild(caption);
+      cardsGrid.appendChild(slot);
     });
 
     schedule(() => speakQuestion(targetCard), 180);

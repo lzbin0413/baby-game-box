@@ -166,7 +166,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 6px;
+  padding: 12px 6px;
   min-height: 0;
 }
 
@@ -175,33 +175,40 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(16px, 2.8vw, 30px);
+  gap: clamp(16px, 2.8vw, 32px);
   width: 100%;
-  max-width: 1140px;
+  max-width: 1160px;
 }
 
-/* 3D 翻牌容器 */
+/* 卡片外层容器（含卡体 + 下方给大人看的极小辅助文字） */
 .card-slot {
   position: relative;
-  width: clamp(138px, 24vw, 218px);
-  height: clamp(182px, 31vw, 282px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 3D 翻牌视口：满幅大卡片 */
+.card-3d {
+  width: clamp(148px, 25vw, 232px);
+  height: clamp(180px, 30vw, 276px);
   perspective: 1100px;
 }
 
-.cards-row.count-2 .card-slot {
-  width: clamp(154px, 30vw, 246px);
+.cards-row.count-2 .card-3d {
+  width: clamp(168px, 32vw, 268px);
   height: clamp(202px, 38vw, 314px);
 }
 
-.cards-row.count-4 .card-slot {
-  width: clamp(122px, 19.5vw, 194px);
-  height: clamp(160px, 25.5vw, 252px);
+.cards-row.count-4 .card-3d {
+  width: clamp(128px, 20vw, 204px);
+  height: clamp(156px, 24.5vw, 246px);
 }
 
-.cards-row.count-5 .card-slot,
-.cards-row.count-6 .card-slot {
-  width: clamp(110px, 15.5vw, 172px);
-  height: clamp(146px, 20.5vw, 224px);
+.cards-row.count-5 .card-3d,
+.cards-row.count-6 .card-3d {
+  width: clamp(114px, 15.8vw, 178px);
+  height: clamp(140px, 19.5vw, 218px);
 }
 
 .next-badge {
@@ -256,7 +263,7 @@
 
 @keyframes cardPop {
   0% { transform: scale(1); }
-  40% { transform: scale(1.09) translateY(-6px); }
+  40% { transform: scale(1.08) translateY(-6px); }
   100% { transform: scale(1); }
 }
 
@@ -277,80 +284,63 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 14px 28px rgba(120, 82, 42, 0.16);
-  border: 6px solid #FFFFFF;
+  border: 5px solid rgba(255, 255, 255, 0.94);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
 }
 
-/* ==================== 卡片正面 ==================== */
+/* ==================== 卡片正面（满幅彩色背景 + 纯大图案，无白底、无序号、无喇叭、无文字） ==================== */
 .card-front {
-  background: #FFFFFF;
-  padding: 14px 12px 14px;
-  gap: 6px;
+  padding: 6%;
 }
 
 .card-slot.is-reading .card-front {
   border-color: #FFB74D;
-  box-shadow: 0 0 0 8px rgba(255, 183, 77, 0.38), 0 16px 30px rgba(120, 82, 42, 0.18);
+  box-shadow: 0 0 0 8px rgba(255, 183, 77, 0.42), 0 16px 30px rgba(120, 82, 42, 0.18);
 }
 
 .card-slot.is-found .card-front {
   border-color: #48C78E;
-  box-shadow: 0 0 0 7px rgba(72, 199, 142, 0.34), 0 16px 30px rgba(47, 168, 113, 0.18);
+  box-shadow: 0 0 0 7px rgba(72, 199, 142, 0.36), 0 16px 30px rgba(47, 168, 113, 0.18);
 }
 
 .card-slot.is-peek-wrong .card-front {
   border-color: #FFD166;
-  box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.48), 0 14px 28px rgba(120, 82, 42, 0.16);
+  box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.5), 0 14px 28px rgba(120, 82, 42, 0.16);
 }
 
 .card-art {
-  width: 78%;
-  aspect-ratio: 1 / 1;
-  border-radius: 22px;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
 }
 
 .card-art svg {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 4px 6px rgba(74, 55, 40, 0.08));
+  width: 92%;
+  height: 92%;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 6px 10px rgba(74, 55, 40, 0.1));
 }
 
-.card-name {
-  font-size: clamp(19px, 2.4vw, 27px);
-  font-weight: 900;
-  color: var(--text-main);
-  letter-spacing: 2px;
-  line-height: 1.15;
+/* 卡片外部正下方的成人极小提示字（翻背时自动隐藏，绝不剧透、不抢画面） */
+.card-caption {
+  margin-top: 7px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(138, 115, 96, 0.72);
+  letter-spacing: 1px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
-.card-sound-tag {
-  font-size: clamp(12px, 1.3vw, 14px);
-  font-weight: 800;
-  color: #D47A20;
-  background: #FFF3E0;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-}
-
-.card-order-dot {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #FFE5C2;
-  color: #B85D00;
-  font-size: 14px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.card-slot.is-back .card-caption {
+  opacity: 0;
 }
 
 /* ==================== 卡片背面（纯色 + 抽象几何纹理 + 大号数字，无具象图案防混淆） ==================== */
@@ -582,20 +572,4 @@
   background: #FF9F43;
   color: #FFF;
   border-color: #EE8022;
-}
-
-/* 卡片正面右上角小喇叭标识：直观提示点正面就能发声 */
-.card-speak-dot {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #FFF3E0;
-  color: #E67E22;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }

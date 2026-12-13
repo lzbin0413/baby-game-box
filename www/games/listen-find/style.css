@@ -56,35 +56,38 @@
   max-width: 1120px;
 }
 
-.pic-card {
-  width: clamp(150px, 27vw, 240px);
-  height: clamp(185px, 33vw, 290px);
-  border-radius: 30px;
-  background: #FFFFFF;
-  border: 6px solid #FFFFFF;
-  box-shadow: var(--shadow-card);
-  padding: 16px 14px 18px;
+.pic-slot {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.pic-card {
+  width: clamp(156px, 27vw, 246px);
+  height: clamp(186px, 32vw, 290px);
+  border-radius: 30px;
+  border: 6px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-card);
+  padding: 6%;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
   transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
 }
 
 .cards-grid.count-2 .pic-card {
-  width: clamp(168px, 34vw, 276px);
-  height: clamp(210px, 42vw, 336px);
+  width: clamp(174px, 34vw, 282px);
+  height: clamp(208px, 40vw, 330px);
 }
 
 .cards-grid.count-4 .pic-card {
-  width: clamp(138px, 21vw, 212px);
-  height: clamp(172px, 26vw, 260px);
+  width: clamp(142px, 21vw, 216px);
+  height: clamp(170px, 25vw, 256px);
 }
 
 .cards-grid.count-6 .pic-card {
-  width: clamp(124px, 17vw, 186px);
-  height: clamp(154px, 22vw, 228px);
+  width: clamp(126px, 17vw, 188px);
+  height: clamp(150px, 20.5vw, 224px);
 }
 
 .pic-card:active {
@@ -92,25 +95,29 @@
 }
 
 .pic-art {
-  width: 82%;
-  aspect-ratio: 1 / 1;
-  border-radius: 22px;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
 }
 
 .pic-art svg {
-  width: 100%;
-  height: 100%;
+  width: 92%;
+  height: 92%;
+  filter: drop-shadow(0 6px 10px rgba(74, 55, 40, 0.1));
 }
 
-.pic-label {
-  font-size: clamp(20px, 2.4vw, 26px);
-  font-weight: 900;
-  color: var(--text-main);
-  letter-spacing: 2px;
+.pic-caption {
+  margin-top: 7px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(138, 115, 96, 0.72);
+  letter-spacing: 1px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .pic-card.is-correct {
@@ -119,9 +126,10 @@
   animation: joyPop 0.5s ease;
 }
 
-.pic-card.is-dimmed {
-  opacity: 0.48;
+.pic-slot.is-dimmed {
+  opacity: 0.45;
   transform: scale(0.96);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .pic-card.is-wrong {
@@ -132,7 +140,7 @@
 
 @keyframes joyPop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.11); }
+  45% { transform: scale(1.1); }
   100% { transform: scale(1.04); }
 }
 

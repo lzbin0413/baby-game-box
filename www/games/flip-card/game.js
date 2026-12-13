@@ -137,7 +137,8 @@
   }
 
   function spawnSparkles(el) {
-    const rect = el.getBoundingClientRect();
+    const targetEl = el.querySelector ? (el.querySelector('.card-3d') || el) : el;
+    const rect = targetEl.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     for (let i = 0; i < 10; i++) {
@@ -210,22 +211,22 @@
       slot.dataset.index = String(idx);
       slot.innerHTML = `
         <div class="next-badge">先猜这张 👇</div>
-        <div class="card-inner">
-          <div class="card-face card-front">
-            <span class="card-order-dot">${idx + 1}</span>
-            <span class="card-speak-dot" aria-hidden="true">🔊</span>
-            <div class="card-art" style="background:${card.bg}">${card.svg}</div>
-            <div class="card-name">${card.name}</div>
-            ${card.tag ? `<span class="card-sound-tag">${card.tag}</span>` : ''}
-          </div>
-          <div class="card-face card-back ${patClass}">
-            <div class="back-frame" aria-hidden="true"></div>
-            <div class="back-num-circle">${idx + 1}</div>
+        <div class="card-3d">
+          <div class="card-inner">
+            <div class="card-face card-front" style="background:${card.bg}">
+              <div class="card-art">${card.svg}</div>
+            </div>
+            <div class="card-face card-back ${patClass}">
+              <div class="back-frame" aria-hidden="true"></div>
+              <div class="back-num-circle">${idx + 1}</div>
+            </div>
           </div>
         </div>
+        <div class="card-caption">${card.name}</div>
       `;
 
-      slot.addEventListener('click', () => handleCardTap(idx, slot));
+      const card3d = slot.querySelector('.card-3d');
+      card3d.addEventListener('click', () => handleCardTap(idx, slot));
       cardsRow.appendChild(slot);
     });
   }
