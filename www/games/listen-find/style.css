@@ -1,100 +1,234 @@
 .game-shell {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px 22px 22px;
-  background: radial-gradient(circle at 50% 0%, #F7FFFB 0%, #FFF8EE 65%, #FFEED6 100%);
+  padding: 14px 20px 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFFBF2 0%, #FFF4E2 60%, #FFE8CC 100%);
+}
+
+/* 与宝宝翻翻乐完全统一的柔和绘本漂浮装饰气泡 */
+.bg-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+.deco-1 {
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, #FFE0B2, transparent 70%);
+  top: -70px; left: -60px;
+}
+.deco-2 {
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, #FFCCBC, transparent 70%);
+  bottom: -90px; right: -70px;
+}
+.deco-3 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, #C8E6C9, transparent 70%);
+  top: 26%; right: 6%;
+}
+
+.top-bar, .quick-bar, .cards-area, .bottom-bar {
+  position: relative;
+  z-index: 2;
 }
 
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.prompt-banner {
+.top-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(255, 159, 67, 0.3);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(138, 97, 56, 0.1);
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.icon-pill-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-pill-btn.is-muted {
+  background: #F3EAE0;
+  opacity: 0.72;
+}
+
+.step-banner {
   flex: 1;
   text-align: center;
-  padding: 12px 20px;
+  padding: 10px 18px;
   border-radius: var(--radius-pill);
-  background: #FFFFFF;
-  border: 3px solid #A8E6CF;
-  font-size: clamp(20px, 2.8vw, 28px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 3px solid #FFD8A8;
+  font-size: clamp(17px, 2.3vw, 25px);
   font-weight: 900;
   color: var(--text-main);
-  box-shadow: 0 6px 16px rgba(72, 199, 142, 0.14);
-  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(138, 97, 56, 0.08);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: transform 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.2s ease;
 }
 
-.prompt-banner:active {
-  transform: scale(0.96);
+.step-banner.can-replay {
+  cursor: pointer;
+  border-color: #FF9F43;
 }
 
-.stage {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 8px;
-  min-height: 0;
+.step-banner.can-replay:active {
+  transform: scale(0.97);
 }
 
-.cards-grid {
+/* 顶部家长快捷调节栏 */
+.quick-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 3.2vw, 34px);
-  width: 100%;
-  max-width: 1120px;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(255, 183, 77, 0.28);
+  flex-shrink: 0;
 }
 
-.pic-slot {
+.quick-bar.hidden {
+  display: none;
+}
+
+.quick-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.quick-divider {
+  width: 2px;
+  height: 20px;
+  background: rgba(138, 97, 56, 0.16);
+  margin: 0 4px;
+}
+
+.q-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: #FFF6E8;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 800;
+  border: 1.5px solid transparent;
+  transition: all 0.14s ease;
+}
+
+.q-chip:active {
+  transform: scale(0.94);
+}
+
+.q-chip.active {
+  background: #FF9F43;
+  color: #FFF;
+  border-color: #EE8022;
+  box-shadow: 0 3px 8px rgba(255, 159, 67, 0.28);
+}
+
+.q-chip.q-lock {
+  background: #EFE7DE;
+  color: #7D6450;
+}
+
+.cards-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 6px;
+  min-height: 0;
+}
+
+.cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.8vw, 32px);
+  width: 100%;
+  max-width: 1160px;
+}
+
+/* 与宝宝翻翻乐完全一致的卡片尺寸、满幅彩底与外部极小辅助字 */
+.card-slot {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.card-slot.is-dimmed {
+  opacity: 0.45;
+  transform: scale(0.96);
 }
 
 .pic-card {
-  width: clamp(156px, 27vw, 246px);
-  height: clamp(186px, 32vw, 290px);
-  border-radius: 30px;
-  border: 6px solid rgba(255, 255, 255, 0.94);
-  box-shadow: var(--shadow-card);
+  width: clamp(148px, 25vw, 232px);
+  height: clamp(180px, 30vw, 276px);
+  border-radius: 28px;
+  border: 5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 28px rgba(120, 82, 42, 0.16);
   padding: 6%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.cards-grid.count-2 .pic-card {
-  width: clamp(174px, 34vw, 282px);
-  height: clamp(208px, 40vw, 330px);
+.cards-row.count-2 .pic-card {
+  width: clamp(168px, 32vw, 268px);
+  height: clamp(202px, 38vw, 314px);
 }
 
-.cards-grid.count-4 .pic-card {
-  width: clamp(142px, 21vw, 216px);
-  height: clamp(170px, 25vw, 256px);
+.cards-row.count-4 .pic-card {
+  width: clamp(128px, 20vw, 204px);
+  height: clamp(156px, 24.5vw, 246px);
 }
 
-.cards-grid.count-6 .pic-card {
-  width: clamp(126px, 17vw, 188px);
-  height: clamp(150px, 20.5vw, 224px);
+.cards-row.count-5 .pic-card,
+.cards-row.count-6 .pic-card {
+  width: clamp(114px, 15.8vw, 178px);
+  height: clamp(140px, 19.5vw, 218px);
 }
 
 .pic-card:active {
   transform: scale(0.94);
 }
 
-.pic-art {
+.card-art {
   width: 100%;
   height: 100%;
   display: flex;
@@ -102,13 +236,15 @@
   justify-content: center;
 }
 
-.pic-art svg {
+.card-art svg {
   width: 92%;
   height: 92%;
+  max-width: 100%;
+  max-height: 100%;
   filter: drop-shadow(0 6px 10px rgba(74, 55, 40, 0.1));
 }
 
-.pic-caption {
+.card-caption {
   margin-top: 7px;
   height: 18px;
   line-height: 18px;
@@ -122,32 +258,46 @@
 
 .pic-card.is-correct {
   border-color: #48C78E;
-  box-shadow: 0 0 0 9px rgba(72, 199, 142, 0.35), var(--shadow-card);
-  animation: joyPop 0.5s ease;
-}
-
-.pic-slot.is-dimmed {
-  opacity: 0.45;
-  transform: scale(0.96);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 0 0 7px rgba(72, 199, 142, 0.36), 0 16px 30px rgba(47, 168, 113, 0.18);
+  animation: cardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .pic-card.is-wrong {
   border-color: #FFD166;
-  box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.42), var(--shadow-card);
+  box-shadow: 0 0 0 7px rgba(255, 209, 102, 0.5), 0 14px 28px rgba(120, 82, 42, 0.16);
   animation: softWiggle 0.42s ease;
 }
 
-@keyframes joyPop {
+.pic-card.bounce {
+  animation: cardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardPop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.1); }
-  100% { transform: scale(1.04); }
+  40% { transform: scale(1.08) translateY(-6px); }
+  100% { transform: scale(1); }
 }
 
 @keyframes softWiggle {
   0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-9px) rotate(-2deg); }
-  75% { transform: translateX(9px) rotate(2deg); }
+  25% { transform: translateX(-8px) rotate(-2.5deg); }
+  75% { transform: translateX(8px) rotate(2.5deg); }
+}
+
+/* 点击星光飞溅粒子 */
+.tap-spark {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 950;
+  animation: sparkFly 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes sparkFly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
 }
 
 .bottom-bar {
@@ -162,17 +312,23 @@
   display: none;
 }
 
-.big-next-btn {
-  padding: 14px 44px;
+.big-action-btn {
+  padding: 14px 40px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #48C78E, #2FA871);
-  color: #FFF;
-  font-size: clamp(20px, 2.5vw, 26px);
+  font-size: clamp(19px, 2.3vw, 25px);
   font-weight: 900;
-  box-shadow: 0 10px 20px rgba(47, 168, 113, 0.32);
+  color: #FFF;
+  background: linear-gradient(135deg, #FF9F43, #FF7B54);
+  box-shadow: 0 10px 20px rgba(255, 123, 84, 0.34);
+  transition: transform 0.14s ease;
 }
 
-.big-next-btn:active {
+.big-action-btn.green {
+  background: linear-gradient(135deg, #48C78E, #2FA871);
+  box-shadow: 0 10px 20px rgba(47, 168, 113, 0.34);
+}
+
+.big-action-btn:active {
   transform: scale(0.95);
 }
 
@@ -205,7 +361,7 @@
 }
 
 .chip-btn.active {
-  background: #48C78E;
+  background: #FF9F43;
   color: #FFF;
-  border-color: #2FA871;
+  border-color: #EE8022;
 }

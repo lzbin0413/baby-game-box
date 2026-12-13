@@ -180,17 +180,7 @@
     document.querySelectorAll('#quickModeRow .q-chip').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === state.mode);
     });
-    document.querySelectorAll('#quickModeRow .q-chip').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      SoundEngine.playPop();
-      state.mode = btn.dataset.mode;
-      saveSettings();
-      renderSettingsUI();
-      startNewRound();
-    });
-  });
-
-  document.querySelectorAll('#quickCatRow .q-chip').forEach((btn) => {
+    document.querySelectorAll('#quickCatRow .q-chip').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.cat === state.category);
     });
     document.querySelectorAll('#quickCountRow .q-chip').forEach((btn) => {
@@ -516,6 +506,16 @@
       SoundEngine.playSuccess();
       SoundEngine.speak('声音打开啦', 'voice_on.mp3');
     }
+  });
+
+  document.querySelectorAll('#quickModeRow .q-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      SoundEngine.playPop();
+      state.mode = btn.dataset.mode;
+      saveSettings();
+      renderSettingsUI();
+      startNewRound();
+    });
   });
 
   document.querySelectorAll('#quickCatRow .q-chip').forEach((btn) => {
