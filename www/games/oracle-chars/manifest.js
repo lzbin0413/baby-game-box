@@ -11,7 +11,7 @@
     age: '3.5~6岁',
     minAge: 4,
     entry: './games/oracle-chars/index.html',
-    tier: 'free',
+    tier: 'pro',
     permissions: ['audio'],
     requiresPacks: false,
     accent: '#8D5524',

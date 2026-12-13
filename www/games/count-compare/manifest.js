@@ -11,7 +11,7 @@
     age: '2.5~4岁',
     minAge: 2,
     entry: './games/count-compare/index.html',
-    tier: 'free',
+    tier: 'pro',
     permissions: ['audio'],
     requiresPacks: false,
     accent: '#FF8A65',

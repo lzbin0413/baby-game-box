@@ -6,6 +6,8 @@ window.APP_CONFIG = {
   version: '2.9.2',
   otaBaseUrl: '',
   apkBaseUrl: '',
+  // 完整版激活码核销服务（Cloudflare Workers），部署后填入；留空 = 激活入口提示服务未开通
+  entitlementUrl: '',
   repo: 'lzbin0413/baby-game-box',
   apkAssetName: 'baby-game-box.apk'
 };

@@ -693,6 +693,26 @@
         </div>
       </div>
 
+      <!-- 6. 完整版激活 -->
+      <div class="plugin-section" id="activationSection">
+        <div class="plugin-section-title">
+          <span>🔑 完整版激活</span>
+          <span id="activationStateLabel" class="plugin-section-sub">未解锁</span>
+        </div>
+        <div id="activationLockedBox">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="activationCodeInput" type="text" inputmode="latin" autocomplete="off"
+                   placeholder="输入 12 位激活码"
+                   style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1.5px solid #E0C9A6;background:#FFFDF8;font-size:15px;letter-spacing:2px;" />
+            <button id="activationSubmitBtn" class="btn-primary" type="button">激活</button>
+          </div>
+          <div class="age-desc-tip" style="margin-top:6px;">01/02 玩法免费；输入激活码一次解锁全部玩法（需联网一次，之后离线可用）。激活码请向作者购买。</div>
+        </div>
+        <div id="activationUnlockedBox" style="display:none;">
+          <div class="age-desc-tip" id="activationDoneTip" style="margin-top:0;"></div>
+        </div>
+      </div>
+
       <div class="version-bar">
         <span id="currentVersionLabel">当前版本：v2.9.2</span>
         <span id="checkStatusText"></span>
@@ -852,7 +872,7 @@
             return;
           }
           if (!unlocked) {
-            ToddlerGuard.showToast('该扩展玩法暂未解锁');
+            ToddlerGuard.showToast('该玩法属于完整版，请在家长中心 🔑 激活后解锁');
             return;
           }
           SoundEngine.playPop();
@@ -910,6 +930,51 @@
     const updateStatusMsg = document.getElementById('updateStatusMsg');
     const openPermBtn = document.getElementById('openPermBtn');
     const startDownloadBtn = document.getElementById('startDownloadBtn');
+
+    // —— 完整版激活入口 ——
+    const activationStateLabel = document.getElementById('activationStateLabel');
+    const activationLockedBox = document.getElementById('activationLockedBox');
+    const activationUnlockedBox = document.getElementById('activationUnlockedBox');
+    const activationDoneTip = document.getElementById('activationDoneTip');
+    const activationCodeInput = document.getElementById('activationCodeInput');
+    const activationSubmitBtn = document.getElementById('activationSubmitBtn');
+
+    function renderActivationState() {
+      const st = BabyBox.entitlement.getActivationState();
+      if (st.proUnlocked) {
+        activationStateLabel.textContent = '已解锁 ✓';
+        activationLockedBox.style.display = 'none';
+        activationUnlockedBox.style.display = 'block';
+        const when = st.redeemedAt ? new Date(st.redeemedAt).toLocaleDateString() : '';
+        activationDoneTip.textContent = '🎉 完整版已激活' + (st.codeMasked ? '（' + st.codeMasked + ' · ' + when + '）' : '') + '，全部玩法已开放，本设备永久有效。';
+      } else {
+        activationStateLabel.textContent = '未解锁';
+        activationLockedBox.style.display = 'block';
+        activationUnlockedBox.style.display = 'none';
+      }
+    }
+    renderActivationState();
+    BabyBox.on('entitlement:changed', renderActivationState);
+
+    activationSubmitBtn.addEventListener('click', async () => {
+      const code = activationCodeInput.value;
+      if (!code.trim()) return;
+      activationSubmitBtn.disabled = true;
+      activationSubmitBtn.textContent = '核销中…';
+      try {
+        await BabyBox.entitlement.activate(code);
+        activationCodeInput.value = '';
+        renderActivationState();
+        renderGames();
+        ToddlerGuard.showToast('🎉 激活成功，全部玩法已开放！');
+        SoundEngine.playDone();
+      } catch (e) {
+        ToddlerGuard.showToast((e && e.message) || '激活失败');
+      } finally {
+        activationSubmitBtn.disabled = false;
+        activationSubmitBtn.textContent = '激活';
+      }
+    });
 
     currentVersionLabel.textContent = '当前版本：v' + AppUpdater.getCurrentVersion();
 

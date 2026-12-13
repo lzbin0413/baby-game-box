@@ -11,7 +11,7 @@
     age: '3~6岁',
     minAge: 3,
     entry: './games/seasons-story/index.html',
-    tier: 'free',
+    tier: 'pro',
     permissions: ['audio'],
     requiresPacks: false,
     accent: '#2E7D32',
