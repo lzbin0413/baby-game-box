@@ -213,12 +213,20 @@
     );
 
     try {
-      const hit = await Promise.any(probes);
-      const manifest = hit.manifest;
+      // 所有镜像全部探测，取版本号最新的结果——CDN 各镜像缓存不同步，
+      // Promise.any「谁快信谁」会拿到旧缓存导致检查不到更新。
+      const settled = await Promise.allSettled(probes);
+      const hits = settled.filter((s) => s.status === 'fulfilled').map((s) => s.value);
+      if (!hits.length) return null;
+      let best = hits[0];
+      for (const h of hits) {
+        if (isNewer(normalizeVersion(h.manifest.version), normalizeVersion(best.manifest.version))) best = h;
+      }
+      const manifest = best.manifest;
       const remoteVersion = normalizeVersion(manifest.version);
       const reqNative = normalizeVersion(manifest.nativeVersion || '1.0.0');
       const needsNativeApk = !isOtaSupported() || isNewer(reqNative, nativeVersion);
-      const orderedBases = [hit.winnerBase].concat(hit.allBases.filter((b) => b !== hit.winnerBase));
+      const orderedBases = [best.winnerBase].concat(best.allBases.filter((b) => b !== best.winnerBase));
 
       return {
         currentVersion,

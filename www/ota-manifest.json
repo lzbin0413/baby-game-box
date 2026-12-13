@@ -1,9 +1,9 @@
 {
   "version": "2.9.6",
   "nativeVersion": "2.8.0",
-  "generatedAt": "2026-12-13T05:00:36Z",
+  "generatedAt": "2026-12-13T05:14:15Z",
   "fileCount": 73,
-  "totalBytes": 839863,
+  "totalBytes": 840362,
   "files": {
     "core/game-shell.css": {
       "sha256": "ef807b85c59557d14dfec2ca74b9f3d7cda89ef3599e3f08ee7f93fa798615ba",
@@ -294,8 +294,8 @@
       "size": 3798
     },
     "shared/updater.js": {
-      "sha256": "4875707da1a87869e8a4ce0b3b3d38cdfa5a2da9dbbe1fe49565fa161c1c8609",
-      "size": 15272
+      "sha256": "2ac14b680425fa7c22d7a32f89cf2384f13c37affcc39721d5de297a31b951dc",
+      "size": 15771
     }
   }
 }
