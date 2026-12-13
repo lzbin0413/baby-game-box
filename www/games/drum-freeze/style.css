@@ -1,109 +1,162 @@
 /**
- * 击鼓木头人 · 专属舞台、灯笼信号与定身圆环样式
+ * 击鼓木头人 · 国风庭院灯笼与定身大花鼓样式
  */
-.drum-shell {
+.freeze-shell {
+  background: linear-gradient(180deg, #FFFBF0 0%, #FFF1D6 55%, #FFE2BA 100%);
   transition: background 0.35s ease;
 }
 
-.drum-shell.state-dance {
-  background: linear-gradient(180deg, #F1FBF5 0%, #E3F7EC 60%, #D2F2E1 100%);
+.freeze-shell.phase-dance {
+  background: linear-gradient(180deg, #F1FBF4 0%, #E2F7E9 55%, #D2F2DC 100%);
 }
 
-.drum-shell.state-freeze {
-  background: linear-gradient(180deg, #FFF5F5 0%, #FFE4E4 60%, #FFD2D2 100%);
+.freeze-shell.phase-freeze {
+  background: linear-gradient(180deg, #FFF5F5 0%, #FFE4E4 55%, #FFD6D6 100%);
 }
 
-.drum-stage {
+.freeze-stage {
   position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding: 10px 8px;
 }
 
-.lantern-row {
-  width: 100%;
-  max-width: 720px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.stars-hud {
+.lantern-hud {
+  position: absolute;
+  top: 8px;
+  left: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 2px solid #FFE0B2;
-  font-size: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2.5px solid #FFD8A8;
+  box-shadow: 0 5px 12px rgba(138, 97, 56, 0.1);
 }
 
-.star-slot {
-  opacity: 0.25;
-  transform: scale(0.9);
-  transition: all 0.28s cubic-bezier(.34,1.56,.64,1);
-}
-
-.star-slot.lit {
-  opacity: 1;
-  transform: scale(1.16);
-}
-
-.lantern-pill {
-  padding: 8px 20px;
-  border-radius: 999px;
-  font-size: clamp(16px, 2.2vw, 22px);
+.hud-title, .hud-count {
+  font-size: 14px;
   font-weight: 900;
-  background: #FFFDF8;
   color: #4A3728;
-  border: 3px solid #FFD8A8;
-  box-shadow: 0 6px 14px rgba(120, 82, 42, 0.12);
 }
 
-.drum-shell.state-dance .lantern-pill {
-  background: #48C78E;
-  color: #FFFFFF;
-  border-color: #FFFFFF;
+.round-lanterns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.drum-shell.state-freeze .lantern-pill {
-  background: #EF5350;
-  color: #FFFFFF;
-  border-color: #FFFFFF;
-  animation: lanternPulse 0.65s ease-in-out infinite alternate;
+.mini-lantern {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #EFE7DE;
+  border: 2px solid #D7CCC8;
+  transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
 }
 
-@keyframes lanternPulse {
-  0% { transform: scale(1); }
-  100% { transform: scale(1.07); }
+.mini-lantern.lit {
+  background: radial-gradient(circle at 35% 35%, #FFF59D, #FF7043);
+  border-color: #D84315;
+  transform: scale(1.16);
+  box-shadow: 0 0 8px rgba(255, 112, 67, 0.55);
 }
 
-.center-arena {
-  flex: 1;
+.courtyard-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4.5vw, 54px);
+  width: 100%;
+  max-width: 960px;
+}
+
+/* 信号灯笼 */
+.signal-lantern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: lanternSway 3.2s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes lanternSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.lantern-cap {
+  width: 44px;
+  height: 12px;
+  border-radius: 6px;
+  background: #5D4037;
+}
+
+.lantern-body {
+  width: clamp(92px, 13vw, 124px);
+  height: clamp(114px, 16vw, 152px);
+  border-radius: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-height: 0;
+  border: 5px solid #FFD54F;
+  background: #FFCA28;
+  color: #FFFFFF;
+  box-shadow: 0 12px 24px rgba(138, 97, 56, 0.18);
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
-.freeze-ring-wrap {
+.signal-lantern.is-dance .lantern-body {
+  background: radial-gradient(circle at 35% 30%, #69DB9E, #2FA871);
+  border-color: #C8F7DC;
+  box-shadow: 0 0 28px rgba(72, 199, 142, 0.55);
+}
+
+.signal-lantern.is-freeze .lantern-body {
+  background: radial-gradient(circle at 35% 30%, #FF7675, #D63031);
+  border-color: #FFE066;
+  box-shadow: 0 0 34px rgba(231, 76, 60, 0.65);
+  transform: scale(1.08);
+}
+
+.lantern-word {
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.18);
+}
+
+.lantern-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.95;
+}
+
+.lantern-tassel {
+  width: 10px;
+  height: 28px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #FFD54F, #E53935);
+}
+
+/* 中央大花鼓 + 倒计时定身环 */
+.drum-ring-wrap {
   position: relative;
-  width: clamp(200px, 34vw, 268px);
-  height: clamp(200px, 34vw, 268px);
+  width: clamp(208px, 31vw, 272px);
+  height: clamp(208px, 31vw, 272px);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.freeze-ring-svg {
+.hold-ring-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -112,46 +165,53 @@
   pointer-events: none;
 }
 
-.ring-bg {
+.ring-track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.72);
-  stroke-width: 12;
+  stroke: rgba(138, 97, 56, 0.14);
+  stroke-width: 14;
 }
 
-.ring-progress {
+.ring-fill {
   fill: none;
   stroke: #48C78E;
-  stroke-width: 12;
+  stroke-width: 14;
   stroke-linecap: round;
-  stroke-dasharray: 615.75;
-  stroke-dashoffset: 615.75;
+  stroke-dasharray: 729;
+  stroke-dashoffset: 729;
   transition: stroke 0.2s ease;
 }
 
-.drum-shell.state-freeze .ring-progress {
+.freeze-shell.phase-freeze .ring-fill {
   stroke: #FF5252;
 }
 
-.drum-center-btn {
+.big-drum-btn {
   position: relative;
-  width: 78%;
-  height: 78%;
+  width: 82%;
+  height: 82%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FFFDF8 0%, #FFF3E0 100%);
-  border: 6px solid #FFFFFF;
-  box-shadow: 0 16px 32px rgba(120, 82, 42, 0.18);
+  background: rgba(255, 255, 255, 0.88);
+  border: 4px solid #FFE0B2;
+  box-shadow: 0 14px 28px rgba(138, 97, 56, 0.16);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   transition: transform 0.12s cubic-bezier(.34,1.56,.64,1);
 }
 
-.drum-center-btn.beat {
-  transform: scale(1.09);
+.big-drum-btn.beat {
+  transform: scale(1.07);
 }
 
-.drum-center-btn:active {
-  transform: scale(0.94);
+.big-drum-btn.wiggle-warn {
+  animation: drumShake 0.36s ease;
+}
+
+@keyframes drumShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px) rotate(-3deg); }
+  75% { transform: translateX(8px) rotate(3deg); }
 }
 
 .drum-svg {
@@ -159,40 +219,53 @@
   height: 78%;
 }
 
-.freeze-sign {
+.drum-center-label {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgba(239, 83, 80, 0.90);
-  color: #FFFDF8;
-  font-size: clamp(46px, 7vw, 66px);
+  bottom: 14px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 248, 225, 0.94);
+  color: #B71C1C;
+  font-size: 13px;
   font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: 2px;
-  text-shadow: 0 4px 10px rgba(130, 0, 0, 0.35);
 }
 
-.freeze-sign.hidden {
-  display: none;
-}
-
-.still-meter-wrap {
-  width: min(320px, 78vw);
+/* 右侧陪伴小熊 + 动静能量条 */
+.mascot-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  width: clamp(104px, 14vw, 138px);
 }
 
-.still-meter-label {
-  font-size: 13px;
-  font-weight: 800;
-  color: #7D6450;
+.mascot-emoji {
+  font-size: clamp(58px, 8vw, 82px);
+  line-height: 1;
+  filter: drop-shadow(0 8px 12px rgba(120, 82, 42, 0.16));
+  transition: transform 0.18s ease;
 }
 
-.still-meter-track {
+.mascot-box.is-dancing .mascot-emoji {
+  animation: mascotDance 0.52s ease-in-out infinite alternate;
+}
+
+@keyframes mascotDance {
+  0% { transform: translateY(0) rotate(-10deg) scale(1.02); }
+  100% { transform: translateY(-14px) rotate(10deg) scale(1.08); }
+}
+
+.mascot-box.is-frozen .mascot-emoji {
+  transform: scale(0.96);
+  filter: drop-shadow(0 0 14px rgba(255, 82, 82, 0.45));
+}
+
+.motion-meter-wrap {
+  width: 100%;
+  text-align: center;
+}
+
+.motion-meter-track {
   width: 100%;
   height: 12px;
   border-radius: 999px;
@@ -201,24 +274,33 @@
   overflow: hidden;
 }
 
-.still-meter-fill {
+.motion-meter-fill {
   height: 100%;
-  width: 8%;
+  width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #48C78E, #FFB74D, #EF5350);
-  transition: width 0.08s linear;
+  background: linear-gradient(90deg, #48C78E, #FFA726, #FF5252);
+  transition: width 0.12s ease;
 }
 
+.motion-meter-text {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #7D6450;
+}
+
+/* 角落体感小窗 */
 .camera-pip {
   position: absolute;
   right: 12px;
-  bottom: 10px;
-  width: clamp(104px, 15vw, 146px);
+  bottom: 8px;
+  width: clamp(108px, 15vw, 146px);
   aspect-ratio: 4 / 3;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
-  border: 3px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 8px 18px rgba(120, 82, 42, 0.22);
+  border: 3.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 18px rgba(74, 55, 40, 0.22);
   background: #263238;
   pointer-events: none;
 }
@@ -240,9 +322,25 @@
   transform: translateX(-50%);
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(38, 50, 56, 0.75);
-  color: #FFF;
+  background: rgba(38, 50, 56, 0.76);
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+/* 飘浮音符粒子 */
+.float-note {
+  position: fixed;
+  font-size: 24px;
+  font-weight: 900;
+  color: #FF7043;
+  pointer-events: none;
+  z-index: 940;
+  animation: noteFloatUp 0.8s ease-out forwards;
+}
+
+@keyframes noteFloatUp {
+  0% { transform: translate(0, 0) scale(0.8); opacity: 1; }
+  100% { transform: translate(var(--dx), -68px) scale(1.25); opacity: 0; }
 }

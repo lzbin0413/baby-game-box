@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>皮影找影子</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell puppet-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">看看皮影幕布上的黑影子，猜猜它是谁呀？</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar">
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="match" type="button">🎭 一阶·皮影找真身</button>
+        <button class="q-chip" data-mode="puzzle" type="button">🧩 二阶·双拼小木匠</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickCatRow" class="quick-group"></div>
+      <div class="quick-divider"></div>
+      <div id="quickCountRow" class="quick-group">
+        <button class="q-chip" data-count="2" type="button">2选1</button>
+        <button class="q-chip" data-count="3" type="button">3选1</button>
+        <button class="q-chip" data-count="4" type="button">4选1</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <main class="puppet-stage">
+      <!-- 国风发光皮影戏幕布 -->
+      <div id="theaterScreen" class="theater-screen" aria-live="polite">
+        <div class="curtain-top" aria-hidden="true">
+          <span class="curtain-valance"></span>
+          <span class="theater-plaque">皮 影 戏 台</span>
+          <span class="curtain-valance"></span>
+        </div>
+
+        <div id="screenCanvasBox" class="screen-canvas-box">
+          <!-- 一阶剪影容器 -->
+          <div id="shadowSprite" class="shadow-sprite"></div>
+
+          <!-- 二阶双拼容器 -->
+          <div id="puzzleBoard" class="puzzle-board hidden">
+            <div id="puzzleAnchorHalf" class="puzzle-half anchor-half"></div>
+            <div id="puzzleTargetHalf" class="puzzle-half target-half">
+              <div id="puzzleShadowGhost" class="puzzle-shadow-ghost"></div>
+              <span class="puzzle-q">?</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方备选彩色卡片 / 拼图半片 -->
+      <div id="choicesRow" class="cards-row puppet-choices"></div>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="nextBtn" class="big-action-btn green" type="button">下一场皮影 🎭</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">皮影找影子 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">玩法阶段（随年龄档自动推荐）</span>
+        <div id="modeChips" class="chip-row">
+          <button class="chip-btn" data-mode="match" type="button">🎭 一阶 · 幕布找影子（2.5~3.5岁，视觉轮廓辨别）</button>
+          <button class="chip-btn" data-mode="puzzle" type="button">🧩 二阶 · 双拼小木匠（3.5~5岁，空间半幅拼合）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">卡片分类</span>
+        <div id="catChips" class="chip-row"></div>
+      </div>
+
+      <div class="setting-group">
+        <span id="packSettingLabel" class="setting-label">内容包插件（可自由启停）</span>
+        <div id="packChips" class="chip-row"></div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">下方备选数量</span>
+        <div id="countChips" class="chip-row">
+          <button class="chip-btn" data-count="2" type="button">2 选 1</button>
+          <button class="chip-btn" data-count="3" type="button">3 选 1</button>
+          <button class="chip-btn" data-count="4" type="button">4 选 1</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">切题与声音</span>
+        <div class="chip-row">
+          <button id="autoNextToggleBtn" class="chip-btn active" type="button">答对自动下一场：开</button>
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+          <button id="newRoundBtn" class="chip-btn" type="button">立即换一题</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微内核底座与全部内容包插件 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/packs/pack-basic-daily.js"></script>
+  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
+  <script src="../../plugins/packs/pack-numbers-10.js"></script>
+  <script src="../../plugins/packs/pack-letters-az.js"></script>
+  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

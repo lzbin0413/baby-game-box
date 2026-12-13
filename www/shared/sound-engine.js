@@ -154,6 +154,49 @@
     playTone(783.99, 0.11, 0.12, 'sine', 0.22, 987.77);
   }
 
+  function playDrumBeat(accent) {
+    // 国风大花鼓：低沉鼓皮共鸣 + 轻脆木边敲击
+    playTone(accent ? 155 : 132, 0, 0.16, 'sine', accent ? 0.34 : 0.25, 58);
+    playTone(accent ? 260 : 210, 0, 0.07, 'triangle', accent ? 0.16 : 0.10, 95);
+    if (accent) {
+      playTone(680, 0, 0.035, 'triangle', 0.08, 420);
+    }
+  }
+
+  function playGong() {
+    // 铜锣「定！」声：厚重金属泛音
+    playTone(220, 0, 0.55, 'triangle', 0.24, 185);
+    playTone(330, 0.01, 0.48, 'sine', 0.18, 295);
+    playTone(554.37, 0.02, 0.38, 'triangle', 0.10, 510);
+  }
+
+  function playRuleBell() {
+    // 摇铃变规则「叮当！」清脆铜铃声
+    playTone(1046.5, 0, 0.18, 'sine', 0.22);
+    playTone(1318.5, 0.11, 0.22, 'sine', 0.22);
+    playTone(1567.98, 0.22, 0.30, 'triangle', 0.16);
+  }
+
+  function playPentatonicNote(index, timbre) {
+    // 宫(C5) 商(D5) 角(E5) 徵(G5) 羽(A5) 纯五声音阶，任意组合皆和谐悦耳
+    const freqs = [523.25, 587.33, 659.25, 783.99, 880.0];
+    const f = freqs[Math.max(0, Math.min(4, Number(index) || 0))];
+    const inst = timbre || 'bell';
+    if (inst === 'guzheng') {
+      playTone(f, 0, 0.52, 'triangle', 0.28, f * 0.996);
+      playTone(f * 2, 0.01, 0.28, 'sine', 0.11);
+      playTone(f * 3, 0.015, 0.14, 'sine', 0.05);
+    } else if (inst === 'woodfish') {
+      playTone(f * 0.72, 0, 0.14, 'sine', 0.30, f * 0.56);
+      playTone(f * 1.45, 0, 0.06, 'triangle', 0.14, f * 1.12);
+    } else {
+      // 编钟：清越钟鸣 + 金属泛音余韵
+      playTone(f, 0, 0.62, 'sine', 0.26);
+      playTone(f * 2.0, 0, 0.40, 'triangle', 0.10);
+      playTone(f * 2.756, 0.01, 0.24, 'sine', 0.05);
+    }
+  }
+
   function playSparkle() {
     playTone(880, 0, 0.08, 'sine', 0.14);
     playTone(1174.66, 0.06, 0.10, 'sine', 0.14);
@@ -395,6 +438,10 @@
     playSlide,
     playSplash,
     playBite,
+    playDrumBeat,
+    playGong,
+    playRuleBell,
+    playPentatonicNote,
     playSparkle,
     playCelebration,
     speak,

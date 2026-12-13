@@ -12,14 +12,13 @@
   <div class="game-shell sort-shell">
     <div class="bg-deco deco-1" aria-hidden="true"></div>
     <div class="bg-deco deco-2" aria-hidden="true"></div>
-    <div class="bg-deco deco-3" aria-hidden="true"></div>
 
     <header class="top-bar">
       <button id="backHallBtn" class="hold-btn" type="button">
         <span class="hold-label">🏠 大厅</span>
       </button>
 
-      <div id="stepBanner" class="step-banner" role="button" tabindex="0">帮小宝贝找到自己的家吧！</div>
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">把宝贝放进对应的多宝阁格子吧！</div>
 
       <div class="top-right-tools">
         <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
@@ -30,12 +29,13 @@
     </header>
 
     <div id="quickBar" class="quick-bar">
-      <div id="quickRuleRow" class="quick-group">
-        <button class="q-chip" data-rule="category" type="button">🧺 按种类分</button>
-        <button class="q-chip" data-rule="switch" type="button">🔔 规矩变变变</button>
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="category" type="button">一阶·按种类分</button>
+        <button class="q-chip" data-mode="switch" type="button">🔔 二阶·摇铃变规则</button>
+        <button class="q-chip" data-mode="reverse" type="button">🔄 三阶·大小反转</button>
       </div>
-      <div class="quick-divider"></div>
-      <div id="quickBinRow" class="quick-group">
+      <div id="quickBinsDivider" class="quick-divider"></div>
+      <div id="quickBinsRow" class="quick-group">
         <button class="q-chip" data-bins="2" type="button">2个格子</button>
         <button class="q-chip" data-bins="3" type="button">3个格子</button>
       </div>
@@ -43,61 +43,63 @@
     </div>
 
     <main class="sort-stage">
-      <!-- 进度与当前规矩提示牌 -->
+      <!-- 顶部规则牌匾 + 整理进度 -->
       <div class="rule-strip">
-        <span id="ruleBadge" class="rule-badge">🏮 当前规矩：按种类分</span>
-        <span id="progressBadge" class="progress-badge">第 1 / 6 个</span>
+        <div id="rulePlaque" class="rule-plaque">
+          <span id="ruleBellIcon" class="rule-bell">🏮</span>
+          <span id="rulePlaqueText" class="rule-text">当前规矩：按种类放进格子</span>
+        </div>
+        <div id="progressBadge" class="progress-badge">1 / 6</div>
       </div>
 
-      <!-- 中央待分类满幅大卡片（遵守满幅彩底无白框无杂标铁律） -->
-      <div class="active-card-zone">
-        <div id="activeCardSlot" class="card-slot">
-          <button id="activeCardBtn" class="sort-card-face" type="button" aria-label="当前卡片">
-            <div id="activeCardArt" class="card-art"></div>
-          </button>
+      <!-- 中央待整理宝贝卡（支持拖入格子，也支持直接点目标格子） -->
+      <div class="item-stage">
+        <div id="activeCardWrap" class="active-card-wrap">
+          <div id="activeTreasureCard" class="treasure-card" role="button" tabindex="0"></div>
           <div id="activeCardCaption" class="card-caption"></div>
         </div>
       </div>
 
-      <!-- 下方国风多宝阁分类格 -->
-      <div id="binsGrid" class="bins-grid"></div>
+      <!-- 下方国风木质多宝阁收纳格 -->
+      <div id="shelvesRow" class="shelves-row"></div>
+
+      <!-- 摇铃变规则过场遮罩 -->
+      <div id="bellOverlay" class="bell-overlay hidden" aria-live="assertive">
+        <div class="bell-card">
+          <div class="bell-emoji">🔔</div>
+          <h2 id="bellTitle" class="bell-title">叮当！规矩变变变！</h2>
+          <p id="bellDesc" class="bell-desc">现在改按颜色分一分哦！</p>
+        </div>
+      </div>
     </main>
 
     <footer id="bottomBar" class="bottom-bar hidden">
-      <button id="nextRoundBtn" class="big-action-btn green" type="button">再整理一轮 🎉</button>
+      <button id="nextRoundBtn" class="big-action-btn green" type="button">再整理一阁 🎉</button>
     </footer>
-  </div>
-
-  <!-- 规则切换醒目横幅弹窗（规矩变变变专用） -->
-  <div id="ruleSwitchFlash" class="rule-flash hidden" aria-live="polite">
-    <div class="rule-flash-box">
-      <div class="rule-flash-icon">🔔✨</div>
-      <div id="ruleFlashTitle" class="rule-flash-title">换规矩啦！</div>
-      <div id="ruleFlashSub" class="rule-flash-sub">现在按颜色来分一分！</div>
-    </div>
   </div>
 
   <!-- 家长设置弹窗 -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-header">
-        <h2 class="modal-title">多宝阁 · 家长设置</h2>
+        <h2 class="modal-title">多宝阁分一分 · 家长设置</h2>
         <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">玩法模式</span>
-        <div id="ruleChips" class="chip-row">
-          <button class="chip-btn" data-rule="category" type="button">按种类分一分（3岁推荐）</button>
-          <button class="chip-btn" data-rule="switch" type="button">🔔 规矩变变变（先按种类→切按颜色）</button>
+        <span class="setting-label">玩法阶段（随年龄档自动推荐）</span>
+        <div id="modeChips" class="chip-row">
+          <button class="chip-btn" data-mode="category" type="button">一阶 · 按种类归类（2~3岁）</button>
+          <button class="chip-btn" data-mode="switch" type="button">🔔 二阶 · 摇铃变规则（3.5~4.5岁，练灵活切换）</button>
+          <button class="chip-btn" data-mode="reverse" type="button">🔄 三阶 · 大小反转挑战（4.5~5岁，大进小/小进大）</button>
         </div>
       </div>
 
-      <div class="setting-group">
-        <span class="setting-label">多宝阁格子数（按种类模式）</span>
-        <div id="binChips" class="chip-row">
-          <button class="chip-btn" data-bins="2" type="button">2 格（简单推荐）</button>
-          <button class="chip-btn" data-bins="3" type="button">3 格（进阶挑战）</button>
+      <div id="binsSettingGroup" class="setting-group">
+        <span class="setting-label">一阶多宝阁格子数量</span>
+        <div id="binsChips" class="chip-row">
+          <button class="chip-btn" data-bins="2" type="button">2 个格子（入门推荐）</button>
+          <button class="chip-btn" data-bins="3" type="button">3 个格子（进阶分类）</button>
         </div>
       </div>
 
@@ -111,12 +113,13 @@
         <div class="chip-row">
           <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
           <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
-          <button id="newRoundBtn" class="chip-btn" type="button">立即换一轮</button>
+          <button id="newRoundBtn" class="chip-btn" type="button">立即换一轮宝贝</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- 微内核底座与全部内容包插件 -->
   <script src="../../audio/manifest.js"></script>
   <script src="../../shared/toddler-guard.js"></script>
   <script src="../../shared/sound-engine.js"></script>
@@ -124,9 +127,13 @@
   <script src="../../core/harness.js"></script>
   <script src="../../plugins/voices/voice-default.js"></script>
   <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
   <script src="../../plugins/capabilities/cap-eye-care.js"></script>
   <script src="../../plugins/packs/pack-basic-daily.js"></script>
   <script src="../../plugins/packs/pack-advanced-nature.js"></script>
+  <script src="../../plugins/packs/pack-numbers-10.js"></script>
+  <script src="../../plugins/packs/pack-letters-az.js"></script>
+  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

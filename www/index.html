@@ -618,7 +618,7 @@
       <div id="pluginInventoryBox" class="plugin-inventory"></div>
 
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v2.3.0</span>
+        <span id="currentVersionLabel">当前版本：v2.5.0</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -680,6 +680,10 @@
   <script src="./games/flip-card/manifest.js"></script>
   <script src="./games/listen-find/manifest.js"></script>
   <script src="./games/motion-fishing/manifest.js"></script>
+  <script src="./games/drum-freeze/manifest.js"></script>
+  <script src="./games/treasure-sort/manifest.js"></script>
+  <script src="./games/pentatonic-music/manifest.js"></script>
+  <script src="./games/shadow-puppet/manifest.js"></script>
   <script src="./games/registry.js"></script>
 
   <script>
@@ -850,7 +854,11 @@
         const fcR = st.roundsByGame['flip-card'] || 0;
         const lfR = st.roundsByGame['listen-find'] || 0;
         const mfR = st.roundsByGame['motion-fishing'] || 0;
-        roundsSummaryText.textContent = `今日完成：翻翻乐 ${fcR} 局 · 听音找一找 ${lfR} 题 · 体感钓鱼 ${mfR} 条`;
+        const dfR = st.roundsByGame['drum-freeze'] || 0;
+        const tsR = st.roundsByGame['treasure-sort'] || 0;
+        const pmR = st.roundsByGame['pentatonic-music'] || 0;
+        const spR = st.roundsByGame['shadow-puppet'] || 0;
+        roundsSummaryText.textContent = `今日完成：翻翻 ${fcR} · 找图 ${lfR} · 钓鱼 ${mfR} · 木头人 ${dfR} · 多宝阁 ${tsR} · 五音 ${pmR} · 皮影 ${spR}`;
 
         const mistakes = usageCap.getTopMistakes(5);
         mistakesBox.innerHTML = '';

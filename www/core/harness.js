@@ -19,7 +19,11 @@
       defaultPacks: ['basic-daily'],
       usageLimits: { sessionMins: 10, dailyMins: 20, cooldownMins: 5 },
       flipCard: { count: 2, mode: 'free' },
-      listenFind: { count: 2, stage: 'name' }
+      listenFind: { count: 2, stage: 'name' },
+      drumFreeze: { holdSecs: 2, rounds: 3 },
+      treasureSort: { mode: 'category', binCount: 2, totalItems: 5 },
+      pentatonicMusic: { mode: 'free', seqLen: 2 },
+      shadowPuppet: { mode: 'match', count: 2 }
     },
     3: {
       age: 3,
@@ -29,7 +33,11 @@
       defaultPacks: ['basic-daily', 'numbers-10'],
       usageLimits: { sessionMins: 10, dailyMins: 25, cooldownMins: 5 },
       flipCard: { count: 3, mode: 'strict' },
-      listenFind: { count: 3, stage: 'clue' }
+      listenFind: { count: 3, stage: 'clue' },
+      drumFreeze: { holdSecs: 3, rounds: 4 },
+      treasureSort: { mode: 'category', binCount: 2, totalItems: 6 },
+      pentatonicMusic: { mode: 'echo', seqLen: 2 },
+      shadowPuppet: { mode: 'match', count: 3 }
     },
     4: {
       age: 4,
@@ -39,7 +47,11 @@
       defaultPacks: ['basic-daily', 'numbers-10', 'advanced-nature', 'letters-az', 'shapes-plus'],
       usageLimits: { sessionMins: 15, dailyMins: 35, cooldownMins: 5 },
       flipCard: { count: 4, mode: 'shuffle' },
-      listenFind: { count: 3, stage: 'reaction' }
+      listenFind: { count: 3, stage: 'reaction' },
+      drumFreeze: { holdSecs: 3, rounds: 5 },
+      treasureSort: { mode: 'switch', binCount: 2, totalItems: 6 },
+      pentatonicMusic: { mode: 'echo', seqLen: 3 },
+      shadowPuppet: { mode: 'puzzle', count: 3 }
     },
     5: {
       age: 5,
@@ -49,7 +61,11 @@
       defaultPacks: ['basic-daily', 'numbers-10', 'advanced-nature', 'letters-az', 'shapes-plus'],
       usageLimits: { sessionMins: 15, dailyMins: 40, cooldownMins: 5 },
       flipCard: { count: 5, mode: 'shuffle' },
-      listenFind: { count: 4, stage: 'reaction' }
+      listenFind: { count: 4, stage: 'reaction' },
+      drumFreeze: { holdSecs: 4, rounds: 5 },
+      treasureSort: { mode: 'reverse', binCount: 2, totalItems: 6 },
+      pentatonicMusic: { mode: 'echo', seqLen: 4 },
+      shadowPuppet: { mode: 'puzzle', count: 4 }
     }
   };
 
@@ -201,7 +217,7 @@
   function registerGame(manifest) {
     if (!manifest || !manifest.id) return null;
     const normalized = Object.assign({
-      version: '2.3.0',
+      version: '2.5.0',
       tier: 'free',
       permissions: ['audio'],
       requiresPacks: false,
@@ -228,7 +244,7 @@
   function registerPack(pack) {
     if (!pack || !pack.id || !Array.isArray(pack.cards)) return null;
     const normalized = Object.assign({
-      version: '2.3.0',
+      version: '2.5.0',
       tier: 'free',
       minAge: 2,
       defaultEnabled: true
@@ -328,7 +344,7 @@
   function registerVoicePack(voicePack) {
     if (!voicePack || !voicePack.id) return null;
     const normalized = Object.assign({
-      version: '2.3.0',
+      version: '2.5.0',
       tier: 'free',
       baseRelPath: 'audio/'
     }, voicePack);
@@ -365,7 +381,7 @@
   function registerCapability(cap) {
     if (!cap || !cap.id) return null;
     const normalized = Object.assign({
-      version: '2.3.0',
+      version: '2.5.0',
       tier: 'free'
     }, cap);
 
@@ -661,7 +677,7 @@
 
   // ---------------- 8. 暴露微内核 API ----------------
   const api = {
-    version: '2.3.0',
+    version: '2.5.0',
     AGE_PROFILES,
     CATEGORIES,
     on,

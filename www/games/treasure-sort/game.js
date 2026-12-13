@@ -1,46 +1,77 @@
 /**
- * 玩法插件 05 · 多宝阁分一分（基于 BabyBox Harness v2.0）
- * 100% 复用现有 144 张内容包插件：
- * - 「按种类分」训练 2.5~3.5 岁单维分类与概念归属
- * - 「规矩变变变」训练 3.5~5 岁认知灵活性（中途按种类切换为按冷暖颜色分类）
+ * 玩法插件 05 · 多宝阁分一分（基于 BabyBox Harness v2.4）
+ * 复用 186 张共享内容包，支持三阶递进认知训练：
+ * 1. 一阶·按种类分（2~3岁）：多宝阁按分类收纳（动物/果蔬/交通/图形/数字/字母/生活）
+ * 2. 二阶·摇铃变规则（3.5~4.5岁，哈佛经典 DCCS 维度切换）：前3张按种类分，第4张摇响铜铃切换按颜色分（暖色 vs 冷色）
+ * 3. 三阶·大小反转挑战（4.5~5岁）：大宝贝进小格，小宝贝进大格，高阶抑制控制与灵活切换
  */
 (function () {
   const { storage, utils, ui } = window.BabyBox;
   const STORAGE_KEY = 'baby_treasure_sort_v1';
-  const ROUND_TOTAL = 6;
+  const VALID_MODES = ['category', 'switch', 'reverse'];
 
-  const CAT_BINS = {
-    animals:  { key: 'animals',  icon: '🐾', title: '小动物草地', bg: 'linear-gradient(180deg,#F4FBF6 0%,#E2F5E9 100%)', border: '#66BB6A' },
-    fruits:   { key: 'fruits',   icon: '🧺', title: '果蔬小食盒', bg: 'linear-gradient(180deg,#FFFBF2 0%,#FFEEDB 100%)', border: '#FFA726' },
-    vehicles: { key: 'vehicles', icon: '🛤️', title: '交通小驿站', bg: 'linear-gradient(180deg,#F2FAFF 0%,#DCF0FF 100%)', border: '#42A5F5' },
-    life:     { key: 'life',     icon: '🏮', title: '生活百宝箱', bg: 'linear-gradient(180deg,#FFF6FA 0%,#FDE3EE 100%)', border: '#EC407A' }
+  const CATEGORY_BINS = {
+    animals:  { id: 'animals',  icon: '🐾', title: '小动物格', hint: '会跑会游的小动物', accent: '#FF9F43', accentBg: '#FFF3E0' },
+    fruits:   { id: 'fruits',   icon: '🍎', title: '果蔬食盒', hint: '好吃的水果食物',   accent: '#FF6B6B', accentBg: '#FFEBEE' },
+    vehicles: { id: 'vehicles', icon: '🚗', title: '交通驿站', hint: '车船飞机交通工具', accent: '#42A5F5', accentBg: '#E3F2FD' },
+    shapes:   { id: 'shapes',   icon: '🔷', title: '图形宝格', hint: '各种有趣的图形',   accent: '#AB47BC', accentBg: '#F3E5F5' },
+    numbers:  { id: 'numbers',  icon: '🔢', title: '数字算盘', hint: '1到10数字点卡',    accent: '#26A69A', accentBg: '#E0F2F1' },
+    letters:  { id: 'letters',  icon: '🔤', title: '字母书格', hint: '英文字母朋友',     accent: '#5C6BC0', accentBg: '#E8EAF6' },
+    life:     { id: 'life',     icon: '🌿', title: '万物百宝箱', hint: '日常用品与自然', accent: '#66BB6A', accentBg: '#E8F5E9' }
   };
 
   const COLOR_BINS = [
-    { key: 'warm', icon: '🏮', title: '暖色红黄阁', bg: 'linear-gradient(180deg,#FFF8F0 0%,#FFE0CC 100%)', border: '#FF7043' },
-    { key: 'cool', icon: '🌊', title: '冷色蓝绿阁', bg: 'linear-gradient(180deg,#F0FAFF 0%,#D4F1FE 100%)', border: '#29B6F6' }
+    { id: 'warm', icon: '🔴', title: '暖色宝格', hint: '红 · 橙 · 黄 · 粉', accent: '#FF7043', accentBg: '#FFF3E0' },
+    { id: 'cool', icon: '🔵', title: '冷色宝格', hint: '蓝 · 绿 · 紫 · 青', accent: '#29B6F6', accentBg: '#E3F2FD' }
   ];
 
-  // 卡片暖色/冷色判定（按卡片满幅底色自然分组）
-  const WARM_BGS = new Set(['#FFF3E0', '#FFEBEE', '#FFFDE7', '#FCE4EC', '#FFF8E1', '#EFEBE9']);
+  const SIZE_BINS = [
+    { id: 'big',   icon: '📦', title: '大木格', hint: '反转规矩：放小宝贝', accent: '#FF9F43', accentBg: '#FFF3E0' },
+    { id: 'small', icon: '🧺', title: '小木格', hint: '反转规矩：放大宝贝', accent: '#48C78E', accentBg: '#E8F9F0' }
+  ];
+
+  // 视觉色彩绝对清晰无歧义的「暖色 / 冷色」索引表（用于二阶摇铃变规则）
+  const WARM_IDS = new Set([
+    'cat', 'duck', 'chick', 'pig', 'tiger', 'giraffe', 'bee', 'lion', 'crab', 'butterfly',
+    'apple', 'banana', 'strawberry', 'orange', 'peach', 'carrot', 'corn', 'tomato', 'cherry', 'pumpkin', 'pineapple', 'cake', 'pomegranate',
+    'car', 'bus', 'firetruck', 'balloon_air', 'excavator', 'scooter',
+    'square', 'star', 'heart', 'moon', 'rectangle', 'hexagon', 'cross_shape',
+    'red', 'yellow', 'pink', 'orange_color',
+    'flower', 'sunflower', 'mushroom', 'sun', 'fire', 'umbrella', 'house', 'ball', 'candle', 'lamp', 'bell', 'key', 'clock', 'mirror', 'drum', 'shoe', 'hat', 'chair', 'lotus', 'wheat', 'bonfire', 'volcano', 'sand', 'crown', 'gold_coin'
+  ]);
+
+  const COOL_IDS = new Set([
+    'fish', 'frog', 'turtle', 'dragon', 'snake',
+    'grape', 'eggplant', 'milk',
+    'plane', 'boat', 'truck', 'helicopter',
+    'circle', 'triangle', 'diamond', 'oval', 'pentagon', 'semicircle', 'trapezoid', 'spiral',
+    'blue', 'green', 'purple',
+    'tree', 'grass', 'leaf', 'sprout', 'mountain', 'sea', 'rain', 'snow', 'cup', 'toothbrush', 'backpack', 'tshirt', 'pine', 'willow', 'bamboo', 'clover', 'cactus', 'river', 'waterfall', 'spring', 'breeze', 'field', 'island'
+  ]);
 
   function getCardColorGroup(card) {
-    if (card.id === 'red' || card.id === 'yellow' || card.id === 'pink' || card.id === 'orange_color') return 'warm';
-    if (card.id === 'blue' || card.id === 'green' || card.id === 'purple' || card.id === 'white_color') return 'cool';
-    return WARM_BGS.has(String(card.bg || '').toUpperCase()) ? 'warm' : 'cool';
+    if (!card) return null;
+    if (WARM_IDS.has(card.id)) return 'warm';
+    if (COOL_IDS.has(card.id)) return 'cool';
+    return null;
   }
 
+  const ageProfile = BabyBox.getAgeProfile();
   const saved = storage.get(STORAGE_KEY, {});
+  const ageChanged = saved.lastAge !== ageProfile.age;
+
   const state = {
-    ruleMode: saved.ruleMode === 'switch' ? 'switch' : 'category',
-    binCount: saved.binCount === 3 ? 3 : 2,
+    mode: (!ageChanged && VALID_MODES.includes(saved.mode))
+      ? saved.mode
+      : (ageProfile.treasureSort ? ageProfile.treasureSort.mode : 'category'),
+    binCount: (saved.binCount === 3) ? 3 : 2,
     muted: !!saved.muted,
     showQuickBar: typeof saved.showQuickBar === 'boolean' ? saved.showQuickBar : true,
-    activeDimension: 'category', // category | color
-    activeBins: [],
+    activeRule: 'category', // category | color | reverse_size
+    bins: [],
     queue: [],
     pointer: 0,
-    binCounts: {},
+    switchedYet: false,
     busy: false,
     done: false
   };
@@ -48,25 +79,30 @@
   const sched = utils.createScheduler();
   SoundEngine.setMuted(state.muted);
 
-  const ruleBadge = document.getElementById('ruleBadge');
+  const rulePlaque = document.getElementById('rulePlaque');
+  const ruleBellIcon = document.getElementById('ruleBellIcon');
+  const rulePlaqueText = document.getElementById('rulePlaqueText');
   const progressBadge = document.getElementById('progressBadge');
-  const activeCardSlot = document.getElementById('activeCardSlot');
-  const activeCardBtn = document.getElementById('activeCardBtn');
-  const activeCardArt = document.getElementById('activeCardArt');
+  const activeCardWrap = document.getElementById('activeCardWrap');
+  const activeTreasureCard = document.getElementById('activeTreasureCard');
   const activeCardCaption = document.getElementById('activeCardCaption');
-  const binsGrid = document.getElementById('binsGrid');
+  const shelvesRow = document.getElementById('shelvesRow');
+  const bellOverlay = document.getElementById('bellOverlay');
+  const bellTitle = document.getElementById('bellTitle');
+  const bellDesc = document.getElementById('bellDesc');
   const bottomBar = document.getElementById('bottomBar');
   const nextRoundBtn = document.getElementById('nextRoundBtn');
-  const ruleSwitchFlash = document.getElementById('ruleSwitchFlash');
-  const ruleFlashTitle = document.getElementById('ruleFlashTitle');
-  const ruleFlashSub = document.getElementById('ruleFlashSub');
+  const quickBinsRow = document.getElementById('quickBinsRow');
+  const quickBinsDivider = document.getElementById('quickBinsDivider');
+  const binsSettingGroup = document.getElementById('binsSettingGroup');
   const voiceToggleBtn = document.getElementById('voiceToggleBtn');
   const quickBarToggleBtn = document.getElementById('quickBarToggleBtn');
   const newRoundBtn = document.getElementById('newRoundBtn');
 
   function saveSettings() {
     storage.set(STORAGE_KEY, {
-      ruleMode: state.ruleMode,
+      lastAge: BabyBox.getAgeLevel(),
+      mode: state.mode,
       binCount: state.binCount,
       muted: state.muted,
       showQuickBar: state.showQuickBar
@@ -80,249 +116,443 @@
     onMuteChange: (isMuted) => {
       state.muted = isMuted;
       saveSettings();
-      renderControls();
+      syncUI();
     },
-    onPacksChange: () => startRound(),
+    onPacksChange: () => startNewRound(),
     onQuickBarChange: (visible) => {
       state.showQuickBar = visible;
       saveSettings();
-      renderControls();
+      syncUI();
     },
-    onOpenSettings: () => renderControls()
+    onOpenSettings: () => syncUI()
   });
 
-  function renderBins() {
-    binsGrid.className = 'bins-grid' + (state.activeBins.length === 3 ? ' cols-3' : '');
-    binsGrid.innerHTML = '';
+  // ---------------- 生成各阶段题库 ----------------
+  function buildCategoryRound() {
+    const allCards = BabyBox.getCards({ respectEnabledPacks: true });
+    const byCat = {};
+    allCards.forEach((c) => {
+      if (!CATEGORY_BINS[c.category]) return;
+      if (!byCat[c.category]) byCat[c.category] = [];
+      byCat[c.category].push(c);
+    });
 
-    state.activeBins.forEach((bin) => {
+    const eligibleCats = Object.keys(byCat).filter((k) => byCat[k].length >= 3);
+    const chosenCats = utils.shuffle(eligibleCats).slice(0, Math.min(state.binCount, eligibleCats.length));
+    const bins = chosenCats.map((cid) => CATEGORY_BINS[cid]);
+
+    const perBin = chosenCats.length === 3 ? 2 : 3;
+    const queue = [];
+    chosenCats.forEach((cid) => {
+      utils.shuffle(byCat[cid]).slice(0, perBin).forEach((card) => {
+        queue.push({ card, size: 'normal' });
+      });
+    });
+
+    return {
+      bins,
+      queue: utils.shuffle(queue),
+      rule: 'category'
+    };
+  }
+
+  function buildSwitchRound() {
+    // 选出 2 个既有暖色又有冷色的清晰分类（保证前 3 张按种类分、后 3 张无缝切换按颜色分）
+    const allCards = BabyBox.getCards({ respectEnabledPacks: true });
+    const catStats = {};
+    allCards.forEach((c) => {
+      if (!CATEGORY_BINS[c.category]) return;
+      const cg = getCardColorGroup(c);
+      if (!cg) return;
+      if (!catStats[c.category]) catStats[c.category] = { warm: [], cool: [] };
+      catStats[c.category][cg].push(c);
+    });
+
+    const dualCats = Object.keys(catStats).filter(
+      (k) => catStats[k].warm.length >= 2 && catStats[k].cool.length >= 2
+    );
+    const picked = utils.shuffle(dualCats.length >= 2 ? dualCats : ['animals', 'vehicles']).slice(0, 2);
+    const catA = picked[0], catB = picked[1];
+
+    const poolA = catStats[catA] || { warm: [], cool: [] };
+    const poolB = catStats[catB] || { warm: [], cool: [] };
+
+    const warmA = utils.shuffle(poolA.warm).slice(0, 2);
+    const coolA = utils.shuffle(poolA.cool).slice(0, 2);
+    const warmB = utils.shuffle(poolB.warm).slice(0, 2);
+    const coolB = utils.shuffle(poolB.cool).slice(0, 2);
+
+    // 组 6 张：前 3 张涵括 A/B 两类，后 3 张涵括暖/冷两色且跨类别
+    const first3 = utils.shuffle([warmA[0], coolB[0], warmB[0]].filter(Boolean));
+    const last3 = utils.shuffle([coolA[0], warmA[1] || warmB[1], coolB[1] || coolA[1]].filter(Boolean));
+    const seenIds = new Set();
+    const queue = [];
+    first3.concat(last3).forEach((card) => {
+      if (!card || seenIds.has(card.id)) return;
+      seenIds.add(card.id);
+      queue.push({ card, size: 'normal' });
+    });
+
+    return {
+      bins: [CATEGORY_BINS[catA], CATEGORY_BINS[catB]],
+      queue: queue.slice(0, 6),
+      rule: 'category'
+    };
+  }
+
+  function buildReverseSizeRound() {
+    const allCards = BabyBox.getCards({ respectEnabledPacks: true });
+    const chosen = utils.shuffle(allCards).slice(0, 6);
+    const sizes = utils.shuffle(['big', 'big', 'big', 'small', 'small', 'small']);
+    const queue = chosen.map((card, i) => ({ card, size: sizes[i] }));
+    return {
+      bins: SIZE_BINS.slice(),
+      queue,
+      rule: 'reverse_size'
+    };
+  }
+
+  function getExpectedBinId(item) {
+    if (state.activeRule === 'category') return item.card.category;
+    if (state.activeRule === 'color') return getCardColorGroup(item.card);
+    if (state.activeRule === 'reverse_size') {
+      // 反转规则：大宝贝 -> small 木格，小宝贝 -> big 木格！
+      return item.size === 'big' ? 'small' : 'big';
+    }
+    return null;
+  }
+
+  function renderShelves(keepTrays) {
+    const oldTrays = {};
+    if (keepTrays) {
+      shelvesRow.querySelectorAll('.shelf-bin').forEach((el) => {
+        const tray = el.querySelector('.shelf-tray');
+        if (tray) oldTrays[el.dataset.binId] = tray.innerHTML;
+      });
+    }
+
+    shelvesRow.innerHTML = '';
+    state.bins.forEach((bin) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'treasure-bin';
-      btn.dataset.key = bin.key;
-      btn.style.background = bin.bg;
-      btn.style.borderColor = bin.border;
-
-      const count = state.binCounts[bin.key] || 0;
-      const dotsHtml = Array.from({ length: count }).map(() => '<span class="bin-dot"></span>').join('');
+      btn.className = 'shelf-bin';
+      btn.dataset.binId = bin.id;
+      btn.style.setProperty('--bin-accent', bin.accent);
+      btn.style.setProperty('--bin-accent-bg', bin.accentBg);
       btn.innerHTML = `
-        <span class="bin-icon">${bin.icon}</span>
-        <span class="bin-title">${bin.title}</span>
-        <div class="bin-collected">${dotsHtml}</div>
+        <div class="shelf-header">
+          <span class="shelf-icon">${bin.icon}</span>
+          <span class="shelf-title">${bin.title}</span>
+        </div>
+        <div class="shelf-hint">${bin.hint}</div>
+        <div class="shelf-tray">${oldTrays[bin.id] || ''}</div>
       `;
-      btn.addEventListener('click', () => handleBinTap(bin, btn));
-      binsGrid.appendChild(btn);
+      btn.addEventListener('click', () => handleSortAttempt(bin.id, btn));
+      shelvesRow.appendChild(btn);
     });
   }
 
-  function renderCurrentCard(speakIntro) {
-    const card = state.queue[state.pointer];
-    if (!card) return;
-    activeCardSlot.style.visibility = 'visible';
-    activeCardBtn.classList.remove('is-flying', 'is-entering');
-    void activeCardBtn.offsetWidth;
-    activeCardBtn.classList.add('is-entering');
-    activeCardBtn.style.background = card.bg;
-    activeCardArt.innerHTML = card.svg;
-    activeCardCaption.textContent = card.name;
-
-    const isColor = state.activeDimension === 'color';
-    ruleBadge.className = 'rule-badge' + (isColor ? ' is-color-rule' : '');
-    ruleBadge.textContent = isColor ? '🔔 当前规矩：按冷暖颜色分' : '🏮 当前规矩：按种类送回家';
-    progressBadge.textContent = `第 ${state.pointer + 1} / ${state.queue.length} 个`;
-    chrome.setBanner(
-      isColor
-        ? `「${card.name}」是暖色还是冷色？点下面格子！`
-        : `把「${card.name}」送回哪个家呀？`,
-      false
-    );
-
-    if (speakIntro) {
-      SoundEngine.speak(card.name, `${card.id}.mp3`);
+  function updateRulePlaque(switchedFlash) {
+    if (state.activeRule === 'category') {
+      ruleBellIcon.textContent = '🏮';
+      rulePlaqueText.textContent = '当前规矩：按「种类」放进对应格子';
+    } else if (state.activeRule === 'color') {
+      ruleBellIcon.textContent = '🔔';
+      rulePlaqueText.textContent = '新规矩：按「颜色」分（暖色 vs 冷色）！';
+    } else {
+      ruleBellIcon.textContent = '🔄';
+      rulePlaqueText.textContent = '反转规矩：大宝贝进小格，小宝贝进大格！';
+    }
+    if (switchedFlash) {
+      rulePlaque.classList.remove('is-switched');
+      void rulePlaque.offsetWidth;
+      rulePlaque.classList.add('is-switched');
+    } else {
+      rulePlaque.classList.remove('is-switched');
     }
   }
 
-  function showRuleSwitchInterlude(onDone) {
+  function renderCurrentCard() {
+    if (state.pointer >= state.queue.length) {
+      activeCardWrap.classList.add('hidden');
+      return;
+    }
+    const item = state.queue[state.pointer];
+    const card = item.card;
+    progressBadge.textContent = `${state.pointer + 1} / ${state.queue.length}`;
+
+    activeCardWrap.classList.remove('hidden');
+    activeTreasureCard.className = 'treasure-card' +
+      (item.size === 'big' ? ' size-big' : (item.size === 'small' ? ' size-small' : ''));
+    activeTreasureCard.style.background = card.bg;
+
+    const sizeBadge = item.size === 'big'
+      ? '<span class="size-tag-pill">大宝贝</span>'
+      : (item.size === 'small' ? '<span class="size-tag-pill" style="background:#48C78E;">小宝贝</span>' : '');
+    activeTreasureCard.innerHTML = `${sizeBadge}${card.svg}`;
+    activeCardCaption.textContent = card.name;
+  }
+
+  function triggerBellRuleSwitch() {
     const token = sched.currentToken();
     state.busy = true;
-    state.activeDimension = 'color';
-    state.activeBins = COLOR_BINS.slice();
-    state.binCounts = { warm: 0, cool: 0 };
+    state.switchedYet = true;
+    state.activeRule = 'color';
+    state.bins = COLOR_BINS.slice();
 
-    ruleFlashTitle.textContent = '叮咚！换规矩啦！';
-    ruleFlashSub.textContent = '现在按【暖色 / 冷色】来分一分！';
-    ruleSwitchFlash.classList.remove('hidden');
-    SoundEngine.playChime();
+    SoundEngine.playRuleBell();
+    bellTitle.textContent = '叮当！规矩变变变！';
+    bellDesc.textContent = '现在改按「颜色」分（暖色 🔴 vs 冷色 🔵）！';
+    bellOverlay.classList.remove('hidden');
+    chrome.setBanner('🔔 叮当！规矩变啦，现在按颜色分一分！', true);
 
-    let sDone = false, mDone = false;
-    const finishInterlude = () => {
-      if (token !== sched.currentToken() || !sDone || !mDone) return;
-      ruleSwitchFlash.classList.add('hidden');
-      renderBins();
-      state.busy = false;
-      onDone();
-    };
-    sched.schedule(() => { mDone = true; finishInterlude(); }, 1800);
-    SoundEngine.speak('叮咚，换规矩啦！现在按颜色来分一分', 'sort_switch_color.mp3', () => {
-      sDone = true;
-      finishInterlude();
+    let s1 = false;
+    SoundEngine.speak('叮当！规矩变变变，注意看新的分法哦', 'sort_rule_switch.mp3', () => {
+      if (token !== sched.currentToken() || s1) return;
+      s1 = true;
+      renderShelves(false);
+      updateRulePlaque(true);
+      sched.schedule(() => {
+        SoundEngine.speak('新规矩来啦，现在按颜色分一分', 'sort_rule_color.mp3', () => {
+          if (token !== sched.currentToken()) return;
+          bellOverlay.classList.add('hidden');
+          renderCurrentCard();
+          state.busy = false;
+        });
+      }, 280);
     });
   }
 
-  function startRound() {
-    sched.nextToken();
-    SoundEngine.stopSpeech();
-    ruleSwitchFlash.classList.add('hidden');
-    bottomBar.classList.add('hidden');
-    state.done = false;
+  function finishRound() {
+    state.done = true;
     state.busy = false;
-    state.pointer = 0;
-    state.activeDimension = 'category';
-
-    const allCards = BabyBox.getCards();
-    const catKeys = ['animals', 'fruits', 'vehicles', 'life'].filter((k) =>
-      allCards.some((c) => c.category === k)
-    );
-    const desiredBins = state.ruleMode === 'switch' ? 2 : Math.min(state.binCount, catKeys.length);
-    const chosenCatKeys = utils.shuffle(catKeys).slice(0, Math.max(2, desiredBins));
-
-    state.activeBins = chosenCatKeys.map((k) => CAT_BINS[k]);
-    state.binCounts = {};
-    chosenCatKeys.forEach((k) => { state.binCounts[k] = 0; });
-
-    // 为前半段（种类分类）挑平衡卡片
-    const firstPartCount = state.ruleMode === 'switch' ? 3 : ROUND_TOTAL;
-    const catPool = utils.shuffle(allCards.filter((c) => chosenCatKeys.includes(c.category)));
-    const firstPart = catPool.slice(0, firstPartCount);
-
-    let queue = firstPart;
-    if (state.ruleMode === 'switch') {
-      // 后半段（颜色分类）确保暖色和冷色都有代表
-      const usedIds = new Set(firstPart.map((c) => c.id));
-      const rest = utils.shuffle(allCards.filter((c) => !usedIds.has(c.id)));
-      const warms = rest.filter((c) => getCardColorGroup(c) === 'warm').slice(0, 2);
-      const cools = rest.filter((c) => getCardColorGroup(c) === 'cool').slice(0, 2);
-      queue = firstPart.concat(utils.shuffle(warms.concat(cools)).slice(0, 3));
-    }
-
-    state.queue = queue;
-    renderBins();
-    renderControls();
-    renderCurrentCard(false);
-
+    activeCardWrap.classList.add('hidden');
+    bottomBar.classList.remove('hidden');
+    chrome.setBanner('🎉 太棒啦！多宝阁收拾得整整齐齐！', false);
+    SoundEngine.playCelebration();
+    Confetti.burst();
+    BabyBox.emit('game:round_complete', { gameId: 'treasure-sort', mode: state.mode });
     sched.schedule(() => {
-      const first = state.queue[0];
-      if (first) {
-        SoundEngine.speak(`帮小宝贝们找到自己的家吧`, 'sort_start.mp3', () => {
-          if (state.pointer === 0 && !state.done) {
-            SoundEngine.speak(first.name, `${first.id}.mp3`);
-          }
-        });
-      }
-    }, 180);
+      SoundEngine.speak('太棒啦，多宝阁收拾得整整齐齐', 'sort_done.mp3');
+    }, 550);
   }
 
-  function handleBinTap(bin, binEl) {
-    if (state.busy || state.done) return;
-    const card = state.queue[state.pointer];
-    if (!card) return;
-
-    const expectedKey = state.activeDimension === 'color'
-      ? getCardColorGroup(card)
-      : card.category;
-
+  function handleSortAttempt(binId, binEl) {
+    if (state.busy || state.done || state.pointer >= state.queue.length) return;
+    const item = state.queue[state.pointer];
+    const expected = getExpectedBinId(item);
     const token = sched.currentToken();
 
-    if (bin.key === expectedKey) {
+    if (binId === expected) {
       state.busy = true;
-      state.binCounts[bin.key] = (state.binCounts[bin.key] || 0) + 1;
-      binEl.classList.add('is-right');
-      activeCardBtn.classList.add('is-flying');
+      binEl.classList.remove('is-hit');
+      void binEl.offsetWidth;
+      binEl.classList.add('is-hit');
+
+      // 把缩小版宝贝放进多宝阁格子里
+      const tray = binEl.querySelector('.shelf-tray');
+      if (tray) {
+        const mini = document.createElement('div');
+        mini.className = 'tray-mini';
+        mini.style.background = item.card.bg;
+        mini.innerHTML = item.card.svg;
+        tray.appendChild(mini);
+      }
+
       SoundEngine.playSuccess();
       utils.spawnSparkles(binEl);
-      chrome.setBanner(`🎉 真棒！「${card.name}」住进${bin.title}啦！`, false);
+      chrome.setBanner(`🎉 放对啦！${item.card.name}归位啦！`, false);
+      activeCardWrap.classList.add('hidden');
+      state.pointer += 1;
 
       let sDone = false, mDone = false;
-      const advance = () => {
+      const goNext = () => {
         if (token !== sched.currentToken() || !sDone || !mDone) return;
-        renderBins();
-        state.pointer += 1;
-
         if (state.pointer >= state.queue.length) {
-          state.done = true;
-          state.busy = false;
-          activeCardSlot.style.visibility = 'hidden';
-          chrome.setBanner('🏆 太棒啦！多宝阁收拾得整整齐齐！', false);
-          SoundEngine.playCelebration();
-          Confetti.burst();
-          BabyBox.emit('game:round_complete', { gameId: 'treasure-sort', ruleMode: state.ruleMode });
-          SoundEngine.speak('太棒啦，多宝阁收拾得整整齐齐', 'sort_done.mp3', () => {
-            if (token !== sched.currentToken()) return;
-            bottomBar.classList.remove('hidden');
-          });
+          finishRound();
           return;
         }
-
-        // 规矩变变变：第 3 张完成后，响起玉磬切换为按颜色分类！
-        if (state.ruleMode === 'switch' && state.pointer === 3 && state.activeDimension === 'category') {
-          showRuleSwitchInterlude(() => renderCurrentCard(true));
+        // 二阶摇铃变规则：第 3 张分完后摇铃切换成按颜色分！
+        if (state.mode === 'switch' && !state.switchedYet && state.pointer === 3) {
+          triggerBellRuleSwitch();
           return;
         }
-
+        renderCurrentCard();
         state.busy = false;
-        renderCurrentCard(true);
+        chrome.setBanner(
+          state.activeRule === 'color'
+            ? '继续看颜色分进暖色或冷色格吧！'
+            : (state.activeRule === 'reverse_size' ? '记住反转规矩：大进小格，小进大格哦！' : '把下一个宝贝放进对应的格子吧！'),
+          true
+        );
       };
 
-      sched.schedule(() => { mDone = true; advance(); }, 780);
-      SoundEngine.speak(card.speech || card.name, `intro_${card.id}.mp3`, () => {
-        sDone = true;
-        advance();
-      });
+      sched.schedule(() => { mDone = true; goNext(); }, 780);
+      SoundEngine.speak(item.card.name, `${item.card.id}.mp3`, () => { sDone = true; goNext(); });
       return;
     }
 
-    // 点错：温和晃动，不惩罚
-    state.busy = true;
+    // 分错温和提醒
+    BabyBox.emit('card:mistake', { gameId: 'treasure-sort', cardId: item.card.id, name: item.card.name });
     binEl.classList.remove('is-wrong');
     void binEl.offsetWidth;
     binEl.classList.add('is-wrong');
     SoundEngine.playGentleRemind();
-    chrome.setBanner(`再看看标志哦，「${card.name}」应该住哪一格呀？`, false);
 
-    let wsDone = false, wmDone = false;
-    const recover = () => {
-      if (token !== sched.currentToken() || !wsDone || !wmDone) return;
-      binEl.classList.remove('is-wrong');
-      state.busy = false;
-    };
-    sched.schedule(() => { wmDone = true; recover(); }, 750);
-    SoundEngine.speak('再看看标志哦，它应该住哪一格呀', 'sort_wrong.mp3', () => {
-      wsDone = true;
-      recover();
+    const hintMsg = state.activeRule === 'color'
+      ? `规矩变啦，看看${item.card.name}是什么颜色哦！`
+      : (state.activeRule === 'reverse_size'
+        ? '记住反转规矩：大宝贝进小木格，小宝贝进大木格哦！'
+        : `再想想，${item.card.name}应该住进哪个格子呀？`);
+    chrome.setBanner(hintMsg, true);
+    SoundEngine.speak(`这是${item.card.name}哦`, `this_${item.card.id}.mp3`);
+  }
+
+  // ---------------- 中央宝贝卡拖拽入格支持 ----------------
+  (function bindCardDrag() {
+    let dragging = false;
+    let moved = false;
+    let sx = 0, sy = 0;
+    let ghost = null;
+
+    function findBinAt(x, y) {
+      const bins = Array.from(shelvesRow.querySelectorAll('.shelf-bin'));
+      for (const b of bins) {
+        const r = b.getBoundingClientRect();
+        if (x >= r.left - 16 && x <= r.right + 16 && y >= r.top - 16 && y <= r.bottom + 16) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+    function clearHot() {
+      shelvesRow.querySelectorAll('.shelf-bin').forEach((b) => b.classList.remove('is-hot'));
+    }
+
+    function cleanup() {
+      if (ghost) { ghost.remove(); ghost = null; }
+      activeTreasureCard.classList.remove('is-dragging');
+      clearHot();
+      dragging = false;
+    }
+
+    activeTreasureCard.addEventListener('pointerdown', (e) => {
+      if (state.busy || state.done || state.pointer >= state.queue.length) return;
+      dragging = true;
+      moved = false;
+      sx = e.clientX;
+      sy = e.clientY;
+      try { activeTreasureCard.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    activeTreasureCard.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) {
+        moved = true;
+        const item = state.queue[state.pointer];
+        const rect = activeTreasureCard.getBoundingClientRect();
+        activeTreasureCard.classList.add('is-dragging');
+        ghost = document.createElement('div');
+        ghost.className = 'sort-drag-ghost';
+        ghost.style.width = rect.width + 'px';
+        ghost.style.height = rect.height + 'px';
+        ghost.style.background = item.card.bg;
+        ghost.innerHTML = item.card.svg;
+        document.body.appendChild(ghost);
+      }
+      if (ghost) {
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        clearHot();
+        const hit = findBinAt(e.clientX, e.clientY);
+        if (hit) hit.classList.add('is-hot');
+      }
+    });
+
+    activeTreasureCard.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      const hit = moved ? findBinAt(e.clientX, e.clientY) : null;
+      const wasTap = !moved;
+      cleanup();
+      if (hit) {
+        handleSortAttempt(hit.dataset.binId, hit);
+      } else if (wasTap && state.pointer < state.queue.length) {
+        const item = state.queue[state.pointer];
+        SoundEngine.playPop();
+        SoundEngine.speak(item.card.speech || item.card.name, `intro_${item.card.id}.mp3`);
+      }
+    });
+
+    activeTreasureCard.addEventListener('pointercancel', cleanup);
+  })();
+
+  function startNewRound() {
+    sched.nextToken();
+    SoundEngine.stopSpeech();
+    bellOverlay.classList.add('hidden');
+    bottomBar.classList.add('hidden');
+
+    let data;
+    if (state.mode === 'switch') data = buildSwitchRound();
+    else if (state.mode === 'reverse') data = buildReverseSizeRound();
+    else data = buildCategoryRound();
+
+    state.bins = data.bins;
+    state.queue = data.queue;
+    state.activeRule = data.rule;
+    state.pointer = 0;
+    state.switchedYet = false;
+    state.busy = false;
+    state.done = false;
+
+    renderShelves(false);
+    updateRulePlaque(false);
+    renderCurrentCard();
+    syncUI();
+
+    if (state.mode === 'reverse') {
+      chrome.setBanner('🔄 反转挑战！大宝贝进小格，小宝贝进大格！', true);
+      SoundEngine.speak('反转挑战来啦，大宝贝进小格，小宝贝进大格', 'sort_rule_reverse.mp3');
+    } else {
+      chrome.setBanner('🏮 多宝阁整理时间到，把宝贝送回对应的格子吧！', true);
+      SoundEngine.speak('多宝阁整理时间到，把宝贝送回对应的格子吧', 'sort_start_cat.mp3');
+    }
+  }
+
+  if (chrome.bannerEl) {
+    chrome.bannerEl.addEventListener('click', () => {
+      if (state.done || state.busy) return;
+      SoundEngine.playPop();
+      if (state.activeRule === 'color') {
+        SoundEngine.speak('新规矩来啦，现在按颜色分一分', 'sort_rule_color.mp3');
+      } else if (state.activeRule === 'reverse_size') {
+        SoundEngine.speak('反转挑战来啦，大宝贝进小格，小宝贝进大格', 'sort_rule_reverse.mp3');
+      } else {
+        SoundEngine.speak('多宝阁整理时间到，把宝贝送回对应的格子吧', 'sort_start_cat.mp3');
+      }
     });
   }
 
-  activeCardBtn.addEventListener('click', () => {
-    if (state.busy || state.done) return;
-    const card = state.queue[state.pointer];
-    if (!card) return;
-    SoundEngine.playPop();
-    utils.spawnSparkles(activeCardBtn);
-    SoundEngine.speak(card.speech || card.name, `intro_${card.id}.mp3`);
-  });
-
   nextRoundBtn.addEventListener('click', () => {
     SoundEngine.playPop();
-    startRound();
+    startNewRound();
   });
 
-  function renderControls() {
+  function syncUI() {
     chrome.setQuickBarVisible(state.showQuickBar);
     chrome.syncVoiceIcon(state.muted);
-    document.querySelectorAll('#quickRuleRow .q-chip, #ruleChips .chip-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.rule === state.ruleMode);
+    chrome.setSettingsBadge(`⚙️ ${BabyBox.getAgeProfile().short}`);
+
+    const showBinsOpt = state.mode === 'category';
+    if (quickBinsRow) quickBinsRow.classList.toggle('hidden', !showBinsOpt);
+    if (quickBinsDivider) quickBinsDivider.classList.toggle('hidden', !showBinsOpt);
+    if (binsSettingGroup) binsSettingGroup.classList.toggle('hidden', !showBinsOpt);
+
+    document.querySelectorAll('#quickModeRow .q-chip, #modeChips .chip-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
     });
-    document.querySelectorAll('#quickBinRow .q-chip, #binChips .chip-btn').forEach((btn) => {
+    document.querySelectorAll('#quickBinsRow .q-chip, #binsChips .chip-btn').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.bins) === state.binCount);
     });
     voiceToggleBtn.classList.toggle('active', !state.muted);
@@ -331,23 +561,21 @@
     quickBarToggleBtn.textContent = state.showQuickBar ? '顶部快捷栏：显示' : '顶部快捷栏：隐藏';
   }
 
-  document.querySelectorAll('#quickRuleRow .q-chip, #ruleChips .chip-btn').forEach((btn) => {
+  document.querySelectorAll('#quickModeRow .q-chip, #modeChips .chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       SoundEngine.playPop();
-      state.ruleMode = btn.dataset.rule;
+      state.mode = btn.dataset.mode;
       saveSettings();
-      renderControls();
-      startRound();
+      startNewRound();
     });
   });
 
-  document.querySelectorAll('#quickBinRow .q-chip, #binChips .chip-btn').forEach((btn) => {
+  document.querySelectorAll('#quickBinsRow .q-chip, #binsChips .chip-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       SoundEngine.playPop();
       state.binCount = Number(btn.dataset.bins);
       saveSettings();
-      renderControls();
-      startRound();
+      startNewRound();
     });
   });
 
@@ -355,19 +583,19 @@
     state.muted = !state.muted;
     SoundEngine.setMuted(state.muted);
     saveSettings();
-    renderControls();
+    syncUI();
   });
 
   quickBarToggleBtn.addEventListener('click', () => {
     state.showQuickBar = !state.showQuickBar;
     saveSettings();
-    renderControls();
+    syncUI();
   });
 
   newRoundBtn.addEventListener('click', () => {
     chrome.closeSettings();
-    startRound();
+    startNewRound();
   });
 
-  startRound();
+  startNewRound();
 })();

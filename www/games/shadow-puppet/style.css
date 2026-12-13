@@ -1,0 +1,267 @@
+/**
+ * 皮影找影子 · 传统发光戏台幕布 + 剪影滤镜 + 双拼拼合样式
+ */
+.puppet-shell {
+  background: linear-gradient(180deg, #FFF7E8 0%, #FCE9CE 58%, #F3D5AE 100%);
+}
+
+.puppet-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 6px 2px;
+}
+
+/* 传统发光皮影戏台 */
+.theater-screen {
+  position: relative;
+  width: min(460px, 88vw);
+  height: clamp(182px, 34vh, 254px);
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 52%, #FFFDF2 0%, #FFF2C6 65%, #F6D88C 100%);
+  border: 7px solid #8D5524;
+  box-shadow:
+    inset 0 0 28px rgba(230, 140, 40, 0.35),
+    0 12px 26px rgba(93, 55, 22, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.theater-screen.is-drop-hot {
+  border-color: #48C78E;
+  box-shadow: 0 0 0 8px rgba(72, 199, 142, 0.3), inset 0 0 28px rgba(230, 140, 40, 0.28);
+  transform: scale(1.03);
+}
+
+.theater-screen.is-revealed {
+  background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FFF9E6 75%, #FFE8B6 100%);
+  border-color: #48C78E;
+}
+
+.curtain-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  background: linear-gradient(180deg, #C62828, #9A1B1B);
+  padding: 0 12px;
+  border-bottom: 3px solid #FFD54F;
+  flex-shrink: 0;
+}
+
+.curtain-valance {
+  width: 28%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 213, 79, 0.45);
+}
+
+.theater-plaque {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FFF59D;
+  letter-spacing: 3px;
+}
+
+.screen-canvas-box {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+/* 一阶剪影精灵 */
+.shadow-sprite {
+  width: clamp(128px, 24vh, 184px);
+  height: clamp(128px, 24vh, 184px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.45s ease, transform 0.45s cubic-bezier(.34,1.56,.64,1);
+  filter: brightness(0) opacity(0.84) drop-shadow(0 6px 10px rgba(78, 42, 14, 0.32));
+}
+
+.shadow-sprite.hidden {
+  display: none;
+}
+
+.shadow-sprite.is-color {
+  filter: none;
+  transform: scale(1.1);
+}
+
+.shadow-sprite svg {
+  width: 96%;
+  height: 96%;
+}
+
+/* 二阶双拼舞台（左右切半无缝合拢） */
+.puzzle-board {
+  position: relative;
+  width: clamp(148px, 26vh, 200px);
+  height: clamp(148px, 26vh, 200px);
+  display: flex;
+  align-items: stretch;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 3px solid rgba(141, 85, 36, 0.28);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+
+.puzzle-board.hidden {
+  display: none;
+}
+
+.puzzle-board.is-complete {
+  border-color: #48C78E;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 6px rgba(72, 199, 142, 0.3);
+}
+
+.puzzle-half {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.puzzle-half svg {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+}
+
+.anchor-half {
+  border-right: 2.5px dashed rgba(141, 85, 36, 0.42);
+}
+
+.puzzle-board.is-complete .anchor-half {
+  border-right-color: transparent;
+}
+
+.anchor-half svg {
+  left: 0;
+}
+
+.target-half {
+  background: rgba(255, 243, 214, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.target-half svg {
+  left: -100%;
+}
+
+.puzzle-shadow-ghost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  filter: brightness(0) opacity(0.18);
+  pointer-events: none;
+}
+
+.puzzle-q {
+  position: relative;
+  z-index: 2;
+  font-size: 34px;
+  font-weight: 900;
+  color: #D47A20;
+  text-shadow: 0 2px 6px rgba(255, 255, 255, 0.9);
+}
+
+/* 下方备选卡 */
+.puppet-choices {
+  padding-bottom: 4px;
+}
+
+.choice-card {
+  width: clamp(118px, 19vw, 174px);
+  height: clamp(134px, 21vh, 194px);
+  border-radius: 26px;
+  border: 5px solid #FFFFFF;
+  box-shadow: 0 12px 24px rgba(120, 74, 34, 0.16);
+  padding: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.choice-card:active {
+  transform: scale(0.94);
+}
+
+.choice-card.is-dragging {
+  opacity: 0.3;
+  transform: scale(0.92);
+}
+
+.choice-card.is-correct {
+  border-color: #48C78E;
+  box-shadow: 0 0 0 7px rgba(72, 199, 142, 0.35), 0 14px 26px rgba(47, 168, 113, 0.2);
+}
+
+.choice-card.is-wrong {
+  border-color: #FFD166;
+  animation: puppetWiggle 0.4s ease;
+}
+
+@keyframes puppetWiggle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px) rotate(-2.5deg); }
+  75% { transform: translateX(8px) rotate(2.5deg); }
+}
+
+.choice-card svg {
+  width: 92%;
+  height: 92%;
+}
+
+/* 二阶备选拼图右半片卡片 */
+.half-choice-viewport {
+  position: relative;
+  width: 68%;
+  height: 88%;
+  overflow: hidden;
+  border-left: 3px dashed rgba(141, 85, 36, 0.45);
+  border-radius: 0 14px 14px 0;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.half-choice-viewport svg {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+}
+
+.puppet-drag-ghost {
+  position: fixed;
+  z-index: 960;
+  pointer-events: none;
+  border-radius: 24px;
+  border: 5px solid #FFFFFF;
+  box-shadow: 0 20px 38px rgba(74, 55, 40, 0.28);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(1.06);
+}

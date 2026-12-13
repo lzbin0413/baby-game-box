@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>五音小乐师</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell music-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner can-replay" role="button" tabindex="0">点一点编钟，听听好听的中国五音吧！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar">
+      <div id="quickModeRow" class="quick-group">
+        <button class="q-chip" data-mode="free" type="button">🎵 自由弹奏</button>
+        <button class="q-chip" data-mode="echo" type="button">👂 听音仿敲</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickInstRow" class="quick-group">
+        <button class="q-chip" data-inst="bell" type="button">🔔 编钟</button>
+        <button class="q-chip" data-inst="guzheng" type="button">🪕 古筝</button>
+        <button class="q-chip" data-inst="woodfish" type="button">🪵 木鱼</button>
+      </div>
+      <div id="quickLenDivider" class="quick-divider"></div>
+      <div id="quickLenRow" class="quick-group">
+        <button class="q-chip" data-len="2" type="button">2拍</button>
+        <button class="q-chip" data-len="3" type="button">3拍</button>
+        <button class="q-chip" data-len="4" type="button">4拍</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <main class="music-stage">
+      <!-- 听音仿敲节拍进度珠 -->
+      <div id="beatHud" class="beat-hud hidden" aria-live="polite">
+        <span id="beatHudLabel" class="beat-hud-label">听一听，跟着敲</span>
+        <div id="beatDots" class="beat-dots"></div>
+      </div>
+
+      <!-- 国风木架编钟/五音琴键 -->
+      <div class="rack-frame">
+        <div class="rack-beam" aria-hidden="true"></div>
+        <div id="chimesRow" class="chimes-row"></div>
+      </div>
+    </main>
+
+    <footer class="bottom-bar">
+      <button id="demoSongBtn" class="sub-action-btn" type="button">🎶 示范《茉莉花》</button>
+      <button id="replaySeqBtn" class="sub-action-btn hidden" type="button">🔊 再听一遍</button>
+      <button id="nextSeqBtn" class="big-action-btn green hidden" type="button">下一段乐曲 🎵</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">五音小乐师 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">玩法模式</span>
+        <div id="modeChips" class="chip-row">
+          <button class="chip-btn" data-mode="free" type="button">🎵 自由弹奏（2~3岁启蒙乐感）</button>
+          <button class="chip-btn" data-mode="echo" type="button">👂 听音仿敲（3~5岁练听觉记忆）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">民乐音色（纯离线实时合成）</span>
+        <div id="instChips" class="chip-row">
+          <button class="chip-btn" data-inst="bell" type="button">🔔 青铜编钟（清越悠长）</button>
+          <button class="chip-btn" data-inst="guzheng" type="button">🪕 暖音古筝（清脆拨弦）</button>
+          <button class="chip-btn" data-inst="woodfish" type="button">🪵 禅意木鱼（圆润节奏）</button>
+        </div>
+      </div>
+
+      <div id="lenSettingGroup" class="setting-group">
+        <span class="setting-label">听音仿敲拍数</span>
+        <div id="lenChips" class="chip-row">
+          <button class="chip-btn" data-len="2" type="button">2 拍（3岁入门）</button>
+          <button class="chip-btn" data-len="3" type="button">3 拍（4岁进阶）</button>
+          <button class="chip-btn" data-len="4" type="button">4 拍（5岁挑战）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">声音与防误触</span>
+        <div class="chip-row">
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心底座与能力插件 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

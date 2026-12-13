@@ -9,17 +9,16 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="drumShell" class="game-shell drum-shell state-ready">
+  <div id="freezeShell" class="game-shell freeze-shell phase-idle">
     <div class="bg-deco deco-1" aria-hidden="true"></div>
     <div class="bg-deco deco-2" aria-hidden="true"></div>
-    <div class="bg-deco deco-3" aria-hidden="true"></div>
 
     <header class="top-bar">
       <button id="backHallBtn" class="hold-btn" type="button">
         <span class="hold-label">🏠 大厅</span>
       </button>
 
-      <div id="stepBanner" class="step-banner" role="button" tabindex="0">准备敲大花鼓，一起来玩木头人！</div>
+      <div id="stepBanner" class="step-banner" role="button" tabindex="0">点下方「开始击鼓」，鼓响跳舞、灯红定住！</div>
 
       <div class="top-right-tools">
         <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
@@ -31,66 +30,90 @@
 
     <div id="quickBar" class="quick-bar">
       <div id="quickCtrlRow" class="quick-group">
-        <button class="q-chip" data-ctrl="camera" type="button">📷 体感检测</button>
-        <button class="q-chip" data-ctrl="touch" type="button">🥁 触屏敲鼓</button>
+        <button class="q-chip" data-ctrl="camera" type="button">📷 体感定身</button>
+        <button class="q-chip" data-ctrl="touch" type="button">🥁 拍鼓停手</button>
       </div>
       <div class="quick-divider"></div>
       <div id="quickHoldRow" class="quick-group">
-        <button class="q-chip" data-hold="2" type="button">定身2秒</button>
-        <button class="q-chip" data-hold="3" type="button">定身3秒</button>
-        <button class="q-chip" data-hold="5" type="button">定身5秒</button>
+        <button class="q-chip" data-hold="2" type="button">定2秒</button>
+        <button class="q-chip" data-hold="3" type="button">定3秒</button>
+        <button class="q-chip" data-hold="4" type="button">定4秒</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickTolRow" class="quick-group">
+        <button class="q-chip" data-tol="relaxed" type="button">宽松(3岁)</button>
+        <button class="q-chip" data-tol="normal" type="button">标准</button>
+        <button class="q-chip" data-tol="strict" type="button">挑战</button>
       </div>
       <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
     </div>
 
-    <main class="drum-stage">
-      <!-- 顶部灯笼状态灯 + 星星进度 -->
-      <div class="lantern-row">
-        <div id="starsHud" class="stars-hud"></div>
-        <div id="lanternSignal" class="lantern-pill">🏮 准备中</div>
+    <!-- 主舞台：左灯笼信号 + 中央花鼓与定身环 + 右侧小舞者与进度灯笼 -->
+    <main class="freeze-stage">
+      <!-- 顶部通关小灯笼进度 -->
+      <div class="lantern-hud" aria-live="polite">
+        <span class="hud-title">定身通关</span>
+        <div id="roundLanterns" class="round-lanterns"></div>
+        <span id="roundCountText" class="hud-count">0 / 4</span>
       </div>
 
-      <!-- 中央国风大花鼓 / 定身倒计时舞台 -->
-      <div class="center-arena">
-        <div id="freezeRingWrap" class="freeze-ring-wrap">
-          <svg class="freeze-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
-            <circle class="ring-bg" cx="110" cy="110" r="98" />
-            <circle id="freezeRingArc" class="ring-progress" cx="110" cy="110" r="98" />
+      <div class="courtyard-center">
+        <!-- 信号大灯笼 -->
+        <div id="signalLantern" class="signal-lantern is-idle">
+          <div class="lantern-cap"></div>
+          <div class="lantern-body">
+            <span id="lanternWord" class="lantern-word">备</span>
+            <span id="lanternSub" class="lantern-sub">准备开始</span>
+          </div>
+          <div class="lantern-tassel"></div>
+        </div>
+
+        <!-- 中央互动国风大花鼓（带定身倒计时进度环） -->
+        <div class="drum-ring-wrap">
+          <svg class="hold-ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="116" />
+            <circle id="holdRingFill" class="ring-fill" cx="130" cy="130" r="116" />
           </svg>
 
-          <button id="drumCenterBtn" class="drum-center-btn" type="button" aria-label="国风大花鼓">
-            <svg viewBox="0 0 140 140" class="drum-svg">
-              <line id="stickL" x1="22" y1="24" x2="58" y2="50" stroke="#8D6E63" stroke-width="6.5" stroke-linecap="round"/>
-              <circle cx="20" cy="22" r="7.5" fill="#FFD54F" stroke="#F57F17" stroke-width="2.5"/>
-              <line id="stickR" x1="118" y1="24" x2="82" y2="50" stroke="#8D6E63" stroke-width="6.5" stroke-linecap="round"/>
-              <circle cx="120" cy="22" r="7.5" fill="#FFD54F" stroke="#F57F17" stroke-width="2.5"/>
-              <rect x="22" y="54" width="96" height="58" rx="16" fill="#EF5350" stroke="#B71C1C" stroke-width="4.5"/>
-              <ellipse cx="70" cy="54" rx="48" ry="15" fill="#FFF8E1" stroke="#B71C1C" stroke-width="4"/>
-              <polyline points="26,66 47,104 70,66 93,104 114,66" fill="none" stroke="#FFD54F" stroke-width="5.5" stroke-linejoin="round"/>
+          <button id="bigDrumBtn" class="big-drum-btn" type="button" aria-label="国风大花鼓">
+            <svg viewBox="0 0 180 180" class="drum-svg">
+              <ellipse cx="90" cy="140" rx="64" ry="18" fill="rgba(120,60,20,0.18)"/>
+              <path d="M26,64 C20,104 34,136 90,136 C146,136 160,104 154,64 Z" fill="#E53935" stroke="#9A1B1B" stroke-width="5"/>
+              <path d="M30,82 L52,126 L72,82 L90,128 L108,82 L128,126 L150,82" fill="none" stroke="#FFD54F" stroke-width="5" stroke-linejoin="round"/>
+              <circle cx="46" cy="108" r="5" fill="#FFF9C4"/>
+              <circle cx="90" cy="110" r="6" fill="#FFF9C4"/>
+              <circle cx="134" cy="108" r="5" fill="#FFF9C4"/>
+              <ellipse cx="90" cy="64" rx="64" ry="26" fill="#FFF8E1" stroke="#B71C1C" stroke-width="5"/>
+              <ellipse cx="90" cy="64" rx="48" ry="18" fill="none" stroke="#FFB74D" stroke-width="3" stroke-dasharray="8 6"/>
+              <circle cx="90" cy="64" r="13" fill="#FF7043" opacity="0.24"/>
             </svg>
-            <div id="freezeSign" class="freeze-sign hidden">定！</div>
+            <span id="drumCenterLabel" class="drum-center-label">点我敲鼓</span>
           </button>
         </div>
 
-        <!-- 实时动静能量条（让宝宝直观看见自己有没有稳住） -->
-        <div id="stillMeterWrap" class="still-meter-wrap">
-          <span id="stillMeterLabel" class="still-meter-label">动静感应条</span>
-          <div class="still-meter-track">
-            <div id="stillMeterFill" class="still-meter-fill"></div>
+        <!-- 陪伴小熊木偶（舞动/定身反馈） -->
+        <div id="mascotBox" class="mascot-box">
+          <div id="mascotEmoji" class="mascot-emoji">🐻</div>
+          <div id="motionMeterWrap" class="motion-meter-wrap">
+            <div class="motion-meter-track">
+              <div id="motionMeterFill" class="motion-meter-fill"></div>
+            </div>
+            <span id="motionMeterText" class="motion-meter-text">准备就绪</span>
           </div>
         </div>
       </div>
 
-      <!-- 角落镜像预览小窗 -->
+      <!-- 角落体感小窗 -->
       <div id="cameraPipBox" class="camera-pip hidden">
         <canvas id="pipCanvas" width="144" height="108"></canvas>
-        <div id="pipBadge" class="pip-badge">体感检测中</div>
+        <div id="pipBadge" class="pip-badge">体感监测中</div>
       </div>
     </main>
 
     <footer class="bottom-bar">
-      <button id="startRoundBtn" class="big-action-btn" type="button">🥁 开始击鼓！</button>
-      <button id="nextRoundBtn" class="big-action-btn green hidden" type="button">再玩一轮 🎉</button>
+      <button id="startBtn" class="big-action-btn" type="button">🥁 开始击鼓！</button>
+      <button id="manualFreezeBtn" class="sub-action-btn hidden" type="button">✋ 家长立刻喊「定！」</button>
+      <button id="replayBtn" class="big-action-btn green hidden" type="button">再玩一轮 🎉</button>
     </footer>
   </div>
 
@@ -103,28 +126,28 @@
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">检测方式</span>
+        <span class="setting-label">玩法方式</span>
         <div id="ctrlChips" class="chip-row">
-          <button class="chip-btn" data-ctrl="camera" type="button">📷 摄像头体感检测（推荐）</button>
-          <button class="chip-btn" data-ctrl="touch" type="button">🥁 触屏敲鼓模式（无镜头/暗光）</button>
+          <button class="chip-btn" data-ctrl="camera" type="button">📷 摄像头体感定身（推荐全身动起来）</button>
+          <button class="chip-btn" data-ctrl="touch" type="button">🥁 拍鼓停手模式（暗光/无镜头可用）</button>
         </div>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">喊「定！」后需静止时长</span>
+        <span class="setting-label">红灯定身坚持时间</span>
         <div id="holdChips" class="chip-row">
-          <button class="chip-btn" data-hold="2" type="button">2 秒（2.5岁启蒙）</button>
-          <button class="chip-btn" data-hold="3" type="button">3 秒（3岁推荐）</button>
-          <button class="chip-btn" data-hold="5" type="button">5 秒（4岁进阶）</button>
+          <button class="chip-btn" data-hold="2" type="button">2 秒（2~3岁入门）</button>
+          <button class="chip-btn" data-hold="3" type="button">3 秒（3~4岁推荐）</button>
+          <button class="chip-btn" data-hold="4" type="button">4 秒（5岁挑战）</button>
         </div>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">定身判定宽松度</span>
+        <span class="setting-label">体感定身宽容度（越小越严格）</span>
         <div id="tolChips" class="chip-row">
-          <button class="chip-btn" data-tol="easy" type="button">宽松（允许轻微呼吸晃动）</button>
-          <button class="chip-btn" data-tol="normal" type="button">标准（推荐）</button>
-          <button class="chip-btn" data-tol="strict" type="button">严格（小雕塑挑战）</button>
+          <button class="chip-btn" data-tol="relaxed" type="button">宽松（允许轻微晃动，3岁推荐）</button>
+          <button class="chip-btn" data-tol="normal" type="button">标准（稳稳站住）</button>
+          <button class="chip-btn" data-tol="strict" type="button">挑战（完全静止）</button>
         </div>
       </div>
 
@@ -139,6 +162,7 @@
     </div>
   </div>
 
+  <!-- 核心底座与能力插件 -->
   <script src="../../audio/manifest.js"></script>
   <script src="../../shared/toddler-guard.js"></script>
   <script src="../../shared/sound-engine.js"></script>
@@ -146,6 +170,7 @@
   <script src="../../core/harness.js"></script>
   <script src="../../plugins/voices/voice-default.js"></script>
   <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
   <script src="../../plugins/capabilities/cap-eye-care.js"></script>
   <script src="../../plugins/capabilities/cap-camera-motion.js"></script>
   <script src="./game.js"></script>
