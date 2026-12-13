@@ -11,7 +11,7 @@
     age: '2.5~5岁',
     minAge: 3,
     entry: './games/treasure-sort/index.html',
-    tier: 'pro',
+    tier: 'free',
     permissions: ['audio'],
     requiresPacks: true,
     accent: '#D47A20',

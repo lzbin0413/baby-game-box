@@ -10,7 +10,7 @@
     subtitle: '说出小情绪 · 煮汤吹吹气 · 学会平静表达',
     age: '2.5~6岁',
     entry: './games/emotion-soup/index.html',
-    tier: 'pro',
+    tier: 'free',
     permissions: ['audio'],
     requiresPacks: false,
     accent: '#26A69A',

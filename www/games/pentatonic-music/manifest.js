@@ -11,7 +11,7 @@
     age: '2~5岁',
     minAge: 2,
     entry: './games/pentatonic-music/index.html',
-    tier: 'pro',
+    tier: 'free',
     permissions: ['audio'],
     requiresPacks: false,
     accent: '#C67D3B',

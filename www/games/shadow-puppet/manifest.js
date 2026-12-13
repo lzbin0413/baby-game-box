@@ -11,7 +11,7 @@
     age: '2.5~5岁',
     minAge: 3,
     entry: './games/shadow-puppet/index.html',
-    tier: 'pro',
+    tier: 'free',
     permissions: ['audio'],
     requiresPacks: true,
     accent: '#8D5524',
