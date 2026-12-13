@@ -14,10 +14,16 @@
   let speechSeq = 0;
   let cachedZhVoice = null;
   let audioBase = '../../audio/';
+  let fallbackAudioBase = '../../audio/';
 
   function setAudioBase(path) {
     if (!path) return;
     audioBase = path.endsWith('/') ? path : path + '/';
+  }
+
+  function setFallbackAudioBase(path) {
+    if (!path) return;
+    fallbackAudioBase = path.endsWith('/') ? path : path + '/';
   }
 
   function ensureCtx() {
@@ -135,6 +141,17 @@
   function playSlide() {
     playTone(392.0, 0, 0.16, 'sine', 0.16, 587.33);
     playTone(587.33, 0.12, 0.18, 'triangle', 0.10, 493.88);
+  }
+
+  function playSplash() {
+    playTone(300, 0, 0.11, 'sine', 0.22, 680);
+    playTone(520, 0.06, 0.14, 'triangle', 0.16, 260);
+    playTone(760, 0.11, 0.12, 'sine', 0.12, 980);
+  }
+
+  function playBite() {
+    playTone(587.33, 0, 0.10, 'sine', 0.22, 783.99);
+    playTone(783.99, 0.11, 0.12, 'sine', 0.22, 987.77);
   }
 
   function playSparkle() {
@@ -303,28 +320,47 @@
 
     const validUrl = resolveManifestKey(audioKeyOrUrl);
     if (validUrl) {
-      const audio = new Audio(validUrl);
-      audio.volume = 1.0;
-      currentAudio = audio;
-      let fellBack = false;
+      const filename = audioKeyOrUrl.split('/').pop();
+      const tryUrls = [validUrl];
+      if (!audioKeyOrUrl.includes('/') && fallbackAudioBase && fallbackAudioBase !== audioBase) {
+        tryUrls.push(fallbackAudioBase + filename);
+      }
 
-      audio.onended = () => {
-        if (currentAudio === audio) currentAudio = null;
-        doneOnce();
-      };
-
-      const fallbackOnce = () => {
-        if (fellBack || seq !== speechSeq) return;
-        fellBack = true;
-        if (currentAudio === audio) currentAudio = null;
-        if (endTimer) {
-          clearTimeout(endTimer);
-          endTimer = null;
+      let urlIdx = 0;
+      const playCandidate = () => {
+        if (seq !== speechSeq) return;
+        if (urlIdx >= tryUrls.length) {
+          if (endTimer) {
+            clearTimeout(endTimer);
+            endTimer = null;
+          }
+          speakTTS(text, wasSpeakingWeb, seq, doneOnce);
+          return;
         }
-        speakTTS(text, wasSpeakingWeb, seq, doneOnce);
-      };
+        const url = tryUrls[urlIdx++];
+        const audio = new Audio(url);
+        audio.volume = 1.0;
+        currentAudio = audio;
+        let errored = false;
 
-      audio.addEventListener('error', fallbackOnce, { once: true });
+        audio.onended = () => {
+          if (currentAudio === audio) currentAudio = null;
+          doneOnce();
+        };
+
+        const onFail = () => {
+          if (errored || seq !== speechSeq) return;
+          errored = true;
+          if (currentAudio === audio) currentAudio = null;
+          playCandidate();
+        };
+
+        audio.addEventListener('error', onFail, { once: true });
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(onFail);
+        }
+      };
 
       // 安全兜底超时，防止极端情况下音频解码卡住
       endTimer = setTimeout(() => {
@@ -332,10 +368,7 @@
         doneOnce();
       }, Math.max(5500, String(text).length * 450 + 2500));
 
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(fallbackOnce);
-      }
+      playCandidate();
       return;
     }
 
@@ -353,12 +386,15 @@
 
   global.SoundEngine = {
     setAudioBase,
+    setFallbackAudioBase,
     unlockAudio,
     playPop,
     playFlip,
     playSuccess,
     playGentleRemind,
     playSlide,
+    playSplash,
+    playBite,
     playSparkle,
     playCelebration,
     speak,

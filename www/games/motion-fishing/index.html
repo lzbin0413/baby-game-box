@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>体感小渔夫</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell fishing-shell">
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner" role="button" tabindex="0">挥挥小手移动鱼钩，一起来钓鱼吧！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 家长快捷条：控制方式 / 镜头安装位置 / 一键居中校准 / 防误触 -->
+    <div id="quickBar" class="quick-bar">
+      <div id="quickCtrlRow" class="quick-group">
+        <button class="q-chip" data-ctrl="camera" type="button">📷 体感+触屏</button>
+        <button class="q-chip" data-ctrl="touch" type="button">👆 仅触屏</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickMountRow" class="quick-group">
+        <button class="q-chip" data-mount="top-center" type="button">顶部居中镜头</button>
+        <button class="q-chip" data-mount="left-edge" type="button">左边框镜头</button>
+        <button class="q-chip" data-mount="right-edge" type="button">右边框镜头</button>
+      </div>
+      <button id="quickCalibrateBtn" class="q-chip q-cal" type="button">🎯 居中校准</button>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <!-- 池塘互动主画布 -->
+    <main class="pond-stage">
+      <canvas id="pondCanvas" class="pond-canvas"></canvas>
+
+      <!-- 左上角小水桶进度 -->
+      <div class="bucket-hud" aria-live="polite">
+        <span class="bucket-icon">🪣</span>
+        <div id="bucketSlots" class="bucket-slots"></div>
+        <span id="bucketCountText" class="bucket-count">0 / 5</span>
+      </div>
+
+      <!-- 右下角体感镜像小窗（仅开启摄像头体感且允许预览时显示） -->
+      <div id="cameraPipBox" class="camera-pip hidden">
+        <canvas id="pipCanvas" width="144" height="108"></canvas>
+        <div id="pipBadge" class="pip-badge">挥手控制</div>
+      </div>
+
+      <!-- 咬钩超大起竿提醒浮钮（既可体感抬手，也可直接点它拉起来） -->
+      <button id="pullActionBtn" class="pull-float-btn hidden" type="button">⬆️ 咬钩啦！抬手拉起</button>
+
+      <!-- 装满一桶庆祝按钮 -->
+      <div id="bucketFullOverlay" class="bucket-full-bar hidden">
+        <button id="nextBucketBtn" class="big-action-btn green" type="button">再钓一桶 🎣</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">体感钓鱼 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">控制方式</span>
+        <div id="ctrlChips" class="chip-row">
+          <button class="chip-btn" data-ctrl="camera" type="button">📷 摄像头体感 + 触屏（推荐）</button>
+          <button class="chip-btn" data-ctrl="touch" type="button">👆 纯触屏拖动（暗光/无镜头）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">平板横屏镜头位置（自动偏置补偿）</span>
+        <div id="mountChips" class="chip-row">
+          <button class="chip-btn" data-mount="top-center" type="button">顶部居中镜头（推荐）</button>
+          <button class="chip-btn" data-mount="left-edge" type="button">左侧边框镜头</button>
+          <button class="chip-btn" data-mount="right-edge" type="button">右侧边框镜头</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">体感灵敏度</span>
+        <div id="sensChips" class="chip-row">
+          <button class="chip-btn" data-sens="high" type="button">高灵敏（轻轻挥手）</button>
+          <button class="chip-btn" data-sens="medium" type="button">标准（推荐）</button>
+          <button class="chip-btn" data-sens="low" type="button">稳重（大幅动作）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">校准与画面</span>
+        <div class="chip-row">
+          <button id="modalCalibrateBtn" class="chip-btn" type="button">🎯 立即居中校准</button>
+          <button id="pipToggleBtn" class="chip-btn active" type="button">角落镜像小窗：显示</button>
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微内核底座与能力插件 -->
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/capabilities/cap-camera-motion.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

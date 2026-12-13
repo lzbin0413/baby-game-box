@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 批量生成全套离线中文语音 MP3 + 自动刷新 www/audio/manifest.js
-- 自动解析 www/shared/cards.js（144张卡片）及全套系统交互提示音
+- 自动扫描 www/plugins/packs/pack-*.js（全部内容包插件 186 张卡片 + clue 谜面 + 16 组互动反应配方）及系统交互提示音
 - 默认 --engine auto：优先用微软 edge-tts 温柔中文女声（带 3 次重试），遇限流自动降级 gTTS，确保 100% 出声不缺片
 - 默认跳过已存在文件，保护爸爸妈妈自己录制的 MP3
 
@@ -22,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PACKS_DIR = ROOT / "www" / "plugins" / "packs"
 CARDS_JS = ROOT / "www" / "shared" / "cards.js"
 AUDIO_DIR = ROOT / "www" / "audio"
 MANIFEST_JS = AUDIO_DIR / "manifest.js"
@@ -40,22 +41,64 @@ SYSTEM_PROMPTS = [
     ("voice_on.mp3", "声音打开啦！"),
     ("shuffle_start.mp3", "看好卡片要动啦，眼睛盯紧哦！"),
     ("shuffle_done.mp3", "停好啦，猜猜它们都是谁呀！"),
+    ("rest_time.mp3", "小眼睛玩累啦，我们看看远处休息一会儿吧！"),
+    ("daily_limit.mp3", "今天已经玩够啦，小眼睛要休息，明天再来玩吧！"),
+    ("fish_start.mp3", "挥挥小手移动鱼钩，一起来钓小鱼吧！"),
+    ("fish_bite.mp3", "咬钩啦！快抬手拉起来！"),
+    ("fish_bucket_full.mp3", "太棒啦，小水桶装满啦！"),
+    ("catch_goldfish.mp3", "哇，钓到一条红色的小金鱼！"),
+    ("catch_bluefish.mp3", "哇，钓到一条蓝色的小热带鱼！"),
+    ("catch_yellowfish.mp3", "哇，钓到一条黄色的小丑鱼！"),
+    ("catch_crab.mp3", "哇，钓到一只挥着钳子的小螃蟹！"),
+    ("catch_octopus.mp3", "哇，钓到一只八条腿的粉章鱼！"),
+    ("catch_starfish.mp3", "哇，钓到一颗黄色的小海星！"),
+    ("catch_turtle.mp3", "哇，钓到一只绿壳小海龟！"),
+    ("catch_whale.mp3", "哇，钓到一只蓝白小鲸鱼！"),
     ("welcome.mp3", "你好呀宝宝，欢迎来到宝宝游戏盒！"),
 ]
 
 
 def parse_cards():
-    text = CARDS_JS.read_text(encoding="utf-8")
-    pattern = re.compile(r"id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'[\s\S]*?speech:\s*'([^']*)'")
-    matches = pattern.findall(text)
+    pattern = re.compile(
+        r"id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'[\s\S]*?speech:\s*'([^']*)'(?:\s*,\s*clue:\s*'([^']*)')?"
+    )
+    seen = set()
+    matches = []
+
+    pack_files = sorted(
+        p for p in PACKS_DIR.glob("pack-*.js") if p.name != "pack-reactions.js"
+    ) if PACKS_DIR.exists() else []
+    sources = pack_files if pack_files else ([CARDS_JS] if CARDS_JS.exists() else [])
+
+    for src in sources:
+        text = src.read_text(encoding="utf-8")
+        for cid, name, speech, clue in pattern.findall(text):
+            if cid in seen:
+                continue
+            seen.add(cid)
+            matches.append((cid, name, speech, clue or ""))
+
     if not matches:
-        raise RuntimeError(f"未能从 {CARDS_JS} 解析到卡片数据")
+        raise RuntimeError(f"未能从 {PACKS_DIR} 或 {CARDS_JS} 解析到卡片数据")
     return matches
 
 
-def build_tasks(cards, mode):
+def parse_reactions():
+    rx_path = PACKS_DIR / "pack-reactions.js"
+    if not rx_path.exists():
+        return []
+    text = rx_path.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"id:\s*'([^']+)'[\s\S]*?prompt:\s*'([^']+)'[\s\S]*?resultSpeech:\s*'([^']+)'"
+    )
+    return pattern.findall(text)
+
+
+def build_tasks(cards, mode, reactions=None):
     tasks = []
-    for cid, name, speech in cards:
+    for item in cards:
+        cid, name, speech = item[0], item[1], item[2]
+        clue = item[3] if len(item) > 3 else ""
         tasks.append((f"{cid}.mp3", name))
         if speech:
             tasks.append((f"intro_{cid}.mp3", speech))
@@ -63,7 +106,12 @@ def build_tasks(cards, mode):
             tasks.append((f"find_{cid}.mp3", f"{name}在哪里呀？"))
             tasks.append((f"where_{cid}.mp3", f"{name}藏在哪一张呀？"))
             tasks.append((f"this_{cid}.mp3", f"这是{name}哦"))
+            if clue:
+                tasks.append((f"clue_{cid}.mp3", clue))
     if mode == "full":
+        for rid, prompt, res_speech in (reactions or []):
+            tasks.append((f"react_q_{rid}.mp3", prompt))
+            tasks.append((f"react_res_{rid}.mp3", res_speech))
         tasks.extend(SYSTEM_PROMPTS)
     return tasks
 
@@ -105,7 +153,7 @@ async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fal
         sys.exit(1)
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    sem = asyncio.Semaphore(8)
+    sem = asyncio.Semaphore(12)
     generated = 0
     skipped = 0
     failed = []
@@ -127,7 +175,7 @@ async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fal
                             generated += 1
                             return
                     except Exception:
-                        await asyncio.sleep(0.6 * (attempt + 1))
+                        await asyncio.sleep(0.5 * (attempt + 1))
 
             if allow_gtts_fallback and has_gtts:
                 for attempt in range(3):
@@ -137,7 +185,7 @@ async def gen_with_auto_or_edge(tasks, voice, rate, pitch, force, allow_gtts_fal
                             generated += 1
                             return
                     except Exception:
-                        await asyncio.sleep(0.8 * (attempt + 1))
+                        await asyncio.sleep(0.7 * (attempt + 1))
 
             failed.append(filename)
 
@@ -189,13 +237,13 @@ def main():
         return
 
     cards = parse_cards()
-    tasks = build_tasks(cards, args.mode)
-    print(f"已解析 {len(cards)} 张卡片，准备处理 {len(tasks)} 条离线语音（引擎：{args.engine}）...")
+    reactions = parse_reactions()
+    tasks = build_tasks(cards, args.mode, reactions)
+    print(f"已解析 {len(cards)} 张卡片 + {len(reactions)} 组互动反应，准备处理 {len(tasks)} 条离线语音（引擎：{args.engine}）...")
 
     if args.engine == "say":
         gen_with_macos_say(tasks, args.voice or "Tingting", 165, args.force)
     elif args.engine == "gtts":
-        # 仅走 gTTS
         AUDIO_DIR.mkdir(parents=True, exist_ok=True)
         for fn, txt in tasks:
             out_path = AUDIO_DIR / fn

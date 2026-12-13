@@ -1,0 +1,248 @@
+/**
+ * 击鼓木头人 · 专属舞台、灯笼信号与定身圆环样式
+ */
+.drum-shell {
+  transition: background 0.35s ease;
+}
+
+.drum-shell.state-dance {
+  background: linear-gradient(180deg, #F1FBF5 0%, #E3F7EC 60%, #D2F2E1 100%);
+}
+
+.drum-shell.state-freeze {
+  background: linear-gradient(180deg, #FFF5F5 0%, #FFE4E4 60%, #FFD2D2 100%);
+}
+
+.drum-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px;
+}
+
+.lantern-row {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stars-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 2px solid #FFE0B2;
+  font-size: 22px;
+}
+
+.star-slot {
+  opacity: 0.25;
+  transform: scale(0.9);
+  transition: all 0.28s cubic-bezier(.34,1.56,.64,1);
+}
+
+.star-slot.lit {
+  opacity: 1;
+  transform: scale(1.16);
+}
+
+.lantern-pill {
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 900;
+  background: #FFFDF8;
+  color: #4A3728;
+  border: 3px solid #FFD8A8;
+  box-shadow: 0 6px 14px rgba(120, 82, 42, 0.12);
+}
+
+.drum-shell.state-dance .lantern-pill {
+  background: #48C78E;
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+}
+
+.drum-shell.state-freeze .lantern-pill {
+  background: #EF5350;
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+  animation: lanternPulse 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes lanternPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.07); }
+}
+
+.center-arena {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 0;
+}
+
+.freeze-ring-wrap {
+  position: relative;
+  width: clamp(200px, 34vw, 268px);
+  height: clamp(200px, 34vw, 268px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.freeze-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 12;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: #48C78E;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 615.75;
+  stroke-dashoffset: 615.75;
+  transition: stroke 0.2s ease;
+}
+
+.drum-shell.state-freeze .ring-progress {
+  stroke: #FF5252;
+}
+
+.drum-center-btn {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFDF8 0%, #FFF3E0 100%);
+  border: 6px solid #FFFFFF;
+  box-shadow: 0 16px 32px rgba(120, 82, 42, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s cubic-bezier(.34,1.56,.64,1);
+}
+
+.drum-center-btn.beat {
+  transform: scale(1.09);
+}
+
+.drum-center-btn:active {
+  transform: scale(0.94);
+}
+
+.drum-svg {
+  width: 78%;
+  height: 78%;
+}
+
+.freeze-sign {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(239, 83, 80, 0.90);
+  color: #FFFDF8;
+  font-size: clamp(46px, 7vw, 66px);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 2px;
+  text-shadow: 0 4px 10px rgba(130, 0, 0, 0.35);
+}
+
+.freeze-sign.hidden {
+  display: none;
+}
+
+.still-meter-wrap {
+  width: min(320px, 78vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.still-meter-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #7D6450;
+}
+
+.still-meter-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #FFE0B2;
+  overflow: hidden;
+}
+
+.still-meter-fill {
+  height: 100%;
+  width: 8%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #48C78E, #FFB74D, #EF5350);
+  transition: width 0.08s linear;
+}
+
+.camera-pip {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: clamp(104px, 15vw, 146px);
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 18px rgba(120, 82, 42, 0.22);
+  background: #263238;
+  pointer-events: none;
+}
+
+.camera-pip.hidden {
+  display: none;
+}
+
+.camera-pip canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pip-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(38, 50, 56, 0.75);
+  color: #FFF;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}

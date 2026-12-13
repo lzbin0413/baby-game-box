@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>静心小汤锅</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="emoShell" class="game-shell emo-shell theme-neutral">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+    <div class="bg-deco deco-3" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner" role="button" tabindex="0">你现在心里是什么小天气呀？</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 三步进度指示条（1 说心情 -> 2 慢慢降温 -> 3 说出需要） -->
+    <div class="step-dots-bar">
+      <span id="dotStep1" class="step-pill active">① 说出心情</span>
+      <span class="step-arrow">→</span>
+      <span id="dotStep2" class="step-pill">② 静心小仪式</span>
+      <span class="step-arrow">→</span>
+      <span id="dotStep3" class="step-pill">③ 我想要什么</span>
+    </div>
+
+    <main class="emo-stage">
+      <!-- 阶段 1：选出此刻心情（把哭闹翻译成情绪命名） -->
+      <section id="viewPick" class="emo-view">
+        <div id="moodGrid" class="mood-grid"></div>
+      </section>
+
+      <!-- 阶段 2：专属国风降温小仪式（生气煮汤吹气 / 难过雨滴开花 / 害怕点灯笼 / 开心放花灯） -->
+      <section id="viewRitual" class="emo-view hidden">
+        <div id="ritualCanvasWrap" class="ritual-stage">
+          <div id="ritualScene" class="ritual-scene"></div>
+          <div id="ritualCounter" class="ritual-counter"></div>
+          <button id="ritualActionBtn" class="big-action-btn ritual-btn hidden" type="button"></button>
+        </div>
+      </section>
+
+      <!-- 阶段 3：表达需求卡（把情绪转化为给爸爸妈妈的一句话） -->
+      <section id="viewNeeds" class="emo-view hidden">
+        <div id="needsGrid" class="needs-grid"></div>
+        <div id="parentCareTip" class="parent-care-tip"></div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button id="backToPickBtn" class="sub-action-btn hidden" type="button">🔄 换一种心情</button>
+      <button id="finishAllBtn" class="big-action-btn green hidden" type="button">我舒服多啦 💛 再来一次</button>
+    </footer>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">静心小汤锅 · 家长引导说明</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">3 岁宝宝哭闹期怎么用最有效？</span>
+        <div class="parent-guide-box">
+          1. <strong>平时玩熟（最关键）</strong>：在宝宝开心平静时当故事游戏玩，记住「生气→煮汤吹气→要抱抱」流程。<br/>
+          2. <strong>情绪来时用</strong>：不要在哭得最凶时强行讲道理，轻声问「要不要一起给小火球煮碗消气汤？」。<br/>
+          3. <strong>先接纳再引导</strong>：等她点出需求卡（比如「想要大抱抱」），先抱 10 秒平复，再一起想办法。
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">深呼吸吹气次数（生气汤）</span>
+        <div id="breathChips" class="chip-row">
+          <button class="chip-btn" data-breaths="2" type="button">吹 2 口气（快速降温）</button>
+          <button class="chip-btn" data-breaths="3" type="button">吹 3 口气（3岁推荐）</button>
+          <button class="chip-btn" data-breaths="4" type="button">吹 4 口气（深度静心）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">声音开关</span>
+        <div class="chip-row">
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

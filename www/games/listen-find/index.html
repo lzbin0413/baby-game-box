@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>听音找一找</title>
   <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="game-shell">
-    <!-- 与宝宝翻翻乐统一的柔和绘本漂浮装饰 -->
     <div class="bg-deco deco-1" aria-hidden="true"></div>
     <div class="bg-deco deco-2" aria-hidden="true"></div>
     <div class="bg-deco deco-3" aria-hidden="true"></div>
@@ -29,17 +29,14 @@
       </div>
     </header>
 
-    <!-- 统一顶部家长快捷栏（分类/张数一键切换，点防误触可一键隐藏） -->
     <div id="quickBar" class="quick-bar">
-      <div id="quickCatRow" class="quick-group">
-        <button class="q-chip" data-cat="all" type="button">混合</button>
-        <button class="q-chip" data-cat="animals" type="button">动物</button>
-        <button class="q-chip" data-cat="fruits" type="button">水果</button>
-        <button class="q-chip" data-cat="vehicles" type="button">交通</button>
-        <button class="q-chip" data-cat="shapes" type="button">图形</button>
-        <button class="q-chip" data-cat="colors" type="button">颜色</button>
-        <button class="q-chip" data-cat="life" type="button">生活</button>
+      <div id="quickStageRow" class="quick-group">
+        <button class="q-chip" data-stage="name" type="button">一阶·听名</button>
+        <button class="q-chip" data-stage="clue" type="button">二阶·用途猜谜</button>
+        <button class="q-chip" data-stage="reaction" type="button">✨ 三阶·互动反应</button>
       </div>
+      <div id="quickCatDivider" class="quick-divider"></div>
+      <div id="quickCatRow" class="quick-group"></div>
       <div class="quick-divider"></div>
       <div id="quickCountRow" class="quick-group">
         <button class="q-chip" data-count="2" type="button">2张</button>
@@ -51,7 +48,28 @@
       <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
     </div>
 
-    <main class="cards-area">
+    <main class="cards-area lf-stage-col">
+      <!-- 三阶互动反应舞台（仅 reaction 模式显示） -->
+      <div id="reactionArena" class="reaction-arena hidden" aria-live="polite">
+        <div class="reaction-item">
+          <div id="reactionSubjectCard" class="reaction-card"></div>
+          <div id="reactionSubjectName" class="reaction-caption"></div>
+        </div>
+        <div class="reaction-op">+</div>
+        <div class="reaction-item">
+          <div id="reactionDropSlot" class="reaction-drop-slot">
+            <span class="drop-q">?</span>
+            <span class="drop-tip">点或拖卡片过来</span>
+          </div>
+          <div id="reactionDropName" class="reaction-caption"></div>
+        </div>
+        <div class="reaction-op">=</div>
+        <div class="reaction-item">
+          <div id="reactionResultOrb" class="reaction-result-orb">✨</div>
+          <div id="reactionResultCaption" class="reaction-caption">会发生什么？</div>
+        </div>
+      </div>
+
       <div id="cardsGrid" class="cards-row"></div>
     </main>
 
@@ -69,29 +87,26 @@
       </div>
 
       <div class="setting-group">
+        <span class="setting-label">玩法进阶阶段（随年龄档自动推荐）</span>
+        <div id="stageChips" class="chip-row">
+          <button class="chip-btn" data-stage="name" type="button">一阶 · 听名找图（2岁）</button>
+          <button class="chip-btn" data-stage="clue" type="button">二阶 · 听用途/特征猜谜（3岁）</button>
+          <button class="chip-btn" data-stage="reaction" type="button">✨ 三阶 · 卡片互动反应（4~5岁）</button>
+        </div>
+      </div>
+
+      <div id="catSettingGroup" class="setting-group">
         <span class="setting-label">卡片分类</span>
-        <div id="catChips" class="chip-row">
-          <button class="chip-btn" data-cat="all" type="button">混合</button>
-          <button class="chip-btn" data-cat="animals" type="button">动物</button>
-          <button class="chip-btn" data-cat="fruits" type="button">果蔬美食</button>
-          <button class="chip-btn" data-cat="vehicles" type="button">交通工具</button>
-          <button class="chip-btn" data-cat="shapes" type="button">基础图形</button>
-          <button class="chip-btn" data-cat="colors" type="button">颜色气球</button>
-          <button class="chip-btn" data-cat="life" type="button">生活与自然</button>
-        </div>
+        <div id="catChips" class="chip-row"></div>
       </div>
 
       <div class="setting-group">
-        <span id="levelSettingLabel" class="setting-label">词库难度（3岁推荐「基础」）</span>
-        <div id="levelChips" class="chip-row">
-          <button class="chip-btn" data-level="basic" type="button">基础（3岁日常，推荐）</button>
-          <button class="chip-btn" data-level="all" type="button">含进阶（扩展认知）</button>
-          <button class="chip-btn" data-level="advanced" type="button">仅进阶</button>
-        </div>
+        <span id="packSettingLabel" class="setting-label">内容包插件（可自由启停）</span>
+        <div id="packChips" class="chip-row"></div>
       </div>
 
       <div class="setting-group">
-        <span class="setting-label">卡片数量</span>
+        <span class="setting-label">备选卡片数量</span>
         <div id="countChips" class="chip-row">
           <button class="chip-btn" data-count="2" type="button">2 张</button>
           <button class="chip-btn" data-count="3" type="button">3 张</button>
@@ -121,11 +136,22 @@
     </div>
   </div>
 
+  <!-- 核心底座与全量插件 -->
   <script src="../../audio/manifest.js"></script>
   <script src="../../shared/toddler-guard.js"></script>
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
-  <script src="../../shared/cards.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/packs/pack-basic-daily.js"></script>
+  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
+  <script src="../../plugins/packs/pack-numbers-10.js"></script>
+  <script src="../../plugins/packs/pack-letters-az.js"></script>
+  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
+  <script src="../../plugins/packs/pack-reactions.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

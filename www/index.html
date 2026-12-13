@@ -7,6 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./shared/base.css" />
+  <link rel="stylesheet" href="./core/game-shell.css" />
   <style>
     .hall-wrap {
       width: 100%;
@@ -54,13 +55,19 @@
       margin: 2px 0 0;
       font-size: 14px;
       color: var(--text-soft);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
       gap: 10px;
+    }
+
+    .age-pill-btn {
+      border-color: rgba(255, 159, 67, 0.55);
+      background: #FFF6E8;
+      color: #C96A12;
     }
 
     .update-badge-btn {
@@ -88,12 +95,13 @@
       justify-content: center;
       gap: 24px;
       width: 100%;
-      max-width: 980px;
+      max-width: 1080px;
     }
 
     .game-tile {
-      width: min(320px, 86vw);
-      padding: 28px 24px 24px;
+      position: relative;
+      width: min(300px, 86vw);
+      padding: 26px 22px 22px;
       border-radius: 32px;
       background: #FFFFFF;
       border: 4px solid #FFE2BE;
@@ -109,26 +117,43 @@
       transform: scale(0.95);
     }
 
+    .game-tile.is-locked {
+      opacity: 0.78;
+      border-color: #E0D5C8;
+    }
+
+    .game-tier-badge {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: #FFF3E0;
+      color: #E67E22;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
     .game-icon-box {
-      width: 132px;
-      height: 132px;
+      width: 126px;
+      height: 126px;
       border-radius: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .game-name {
       margin: 0 0 8px;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 900;
       color: var(--text-main);
     }
 
     .game-desc {
       margin: 0 0 18px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--text-soft);
     }
@@ -137,25 +162,225 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 34px;
+      padding: 12px 32px;
       border-radius: var(--radius-pill);
       background: linear-gradient(135deg, #48C78E, #2FA871);
       color: #FFF;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       box-shadow: 0 8px 16px rgba(47, 168, 113, 0.28);
     }
 
-    .info-list {
-      margin: 0;
-      padding-left: 20px;
-      line-height: 1.85;
+    .game-tile.is-locked .play-pill {
+      background: #BDB2A7;
+      box-shadow: none;
+    }
+
+    /* 家长控制中心模块卡片 */
+    .plugin-section {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFF9F0;
+      border: 1.5px solid #FFE2BE;
+    }
+
+    .plugin-section-title {
+      font-size: 14px;
+      font-weight: 800;
       color: var(--text-main);
-      font-size: 15px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plugin-section-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .age-desc-tip {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8A7360;
+      line-height: 1.5;
+    }
+
+    .mini-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .mini-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1.5px solid #EBD7C0;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mini-chip.active {
+      background: #FF9F43;
+      border-color: #EE8022;
+      color: #FFFFFF;
+    }
+
+    .mini-chip.green-active {
+      background: #48C78E;
+      border-color: #2FA871;
+      color: #FFFFFF;
+    }
+
+    /* 本地成长统计看板 */
+    .usage-progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #EFE4D6;
+      overflow: hidden;
+      margin: 6px 0 8px;
+    }
+
+    .usage-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #48C78E, #FF9F43);
+      transition: width 0.25s ease;
+    }
+
+    .chart-7d {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      height: 68px;
+      margin-top: 10px;
+      padding: 8px 8px 4px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #F0DFC8;
+    }
+
+    .chart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 24px;
+      min-height: 4px;
+      border-radius: 6px 6px 2px 2px;
+      background: #FFB74D;
+    }
+
+    .chart-bar.is-today {
+      background: #48C78E;
+    }
+
+    .chart-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #8A7360;
+    }
+
+    .mistakes-list {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mistake-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFEBEE;
+      color: #C62828;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .plugin-inventory {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .mirror-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mirror-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mirror-toggle-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 800;
+      background: #EAE0D5;
+      color: var(--text-soft);
+    }
+
+    .mirror-toggle-btn.active {
+      background: var(--green);
+      color: #FFF;
+    }
+
+    .mirror-input-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .mirror-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #EBD7C0;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .mirror-input:focus {
+      border-color: var(--accent);
+    }
+
+    .mirror-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-soft);
     }
 
     .version-bar {
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 10px 14px;
       border-radius: 14px;
       background: var(--bg-warm);
@@ -169,7 +394,7 @@
     }
 
     .info-actions {
-      margin-top: 16px;
+      margin-top: 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
@@ -254,73 +479,6 @@
       color: var(--text-soft);
     }
 
-
-    .mirror-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: #FFF9F0;
-      border: 1.5px solid #FFE2BE;
-    }
-
-    .mirror-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .mirror-label {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .mirror-toggle-btn {
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 13px;
-      font-weight: 800;
-      background: #EAE0D5;
-      color: var(--text-soft);
-    }
-
-    .mirror-toggle-btn.active {
-      background: var(--green);
-      color: #FFF;
-    }
-
-    .mirror-input-row {
-      margin-top: 8px;
-      display: flex;
-      gap: 8px;
-    }
-
-    .mirror-input {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1.5px solid #EBD7C0;
-      background: #FFFFFF;
-      color: var(--text-main);
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    .mirror-input:focus {
-      border-color: var(--accent);
-    }
-
-    .mirror-hint {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--text-soft);
-    }
-
     .hidden {
       display: none !important;
     }
@@ -339,17 +497,21 @@
         </div>
         <div>
           <h1 class="brand-title">宝宝游戏盒</h1>
-          <p class="brand-sub">纯离线 · 零广告 · 亲子启蒙</p>
+          <p id="brandSubText" class="brand-sub">纯离线 · 拟书护眼 · 3岁档</p>
         </div>
       </div>
 
       <div class="top-actions">
+        <button id="ageBadgeBtn" class="hold-btn age-pill-btn" type="button">
+          <span id="ageBadgeText" class="hold-label">🎂 3岁档</span>
+        </button>
+
         <button id="updateBadgeBtn" class="hold-btn update-badge-btn hidden" type="button">
           <span id="updateBadgeText" class="hold-label">⬆️ 新版本</span>
         </button>
 
         <button id="parentInfoBtn" class="hold-btn" type="button">
-          <span class="hold-label">🔒 家长说明</span>
+          <span class="hold-label">🔒 家长中心</span>
         </button>
       </div>
     </header>
@@ -359,20 +521,89 @@
     </main>
   </div>
 
-  <!-- 家长说明弹窗 -->
+  <!-- 家长控制中心弹窗 -->
   <div id="parentModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-header">
-        <h2 class="modal-title">家长说明</h2>
+        <h2 class="modal-title">家长控制中心</h2>
         <button id="closeModalBtn" class="modal-close" type="button">✕</button>
       </div>
-      <ul class="info-list">
-        <li><strong>离线运行：</strong>所有图案与语音均内嵌在本地，外出断网可放心给宝宝玩。</li>
-        <li><strong>自动检查更新：</strong>每次打开大厅会在后台静默检测 GitHub 新版本，有更新时会在右上角出现「⬆️ 新版本」长按入口，不打扰宝宝。</li>
-        <li><strong>防误触保护：</strong>已锁定双指缩放与误触返回；「返回大厅」「家长设置」「更新」均需长按 1.2 秒解锁。</li>
-        <li><strong>替换爸妈录音：</strong>在项目 <code>www/audio/</code> 放入对应 <code>{id}.mp3</code> 后运行 <code>gen_audio.py --manifest-only</code> 重新打包即可生效。</li>
-      </ul>
-      <div class="mirror-box">
+
+      <!-- 1. 认知年龄档位总控 -->
+      <div class="plugin-section">
+        <div class="plugin-section-title">
+          <span>🎂 认知年龄档位（一键联动词库与难度）</span>
+          <span id="ageSummaryLabel" class="plugin-section-sub">3岁 · 生活与数感</span>
+        </div>
+        <div id="ageLevelChips" class="mini-chip-row">
+          <button class="mini-chip" data-age="2" type="button">2岁档</button>
+          <button class="mini-chip" data-age="3" type="button">3岁档（推荐）</button>
+          <button class="mini-chip" data-age="4" type="button">4岁档</button>
+          <button class="mini-chip" data-age="5" type="button">5岁档</button>
+        </div>
+        <div id="ageDescTip" class="age-desc-tip"></div>
+      </div>
+
+      <!-- 2. 拟书化护眼与硬件显示 -->
+      <div class="plugin-section">
+        <div class="plugin-section-title">
+          <span>📖 拟书化护眼与显示控制</span>
+          <span id="paperLuxLabel" class="plugin-section-sub">宣纸柔光</span>
+        </div>
+        <div id="paperModeChips" class="mini-chip-row">
+          <button class="mini-chip" data-paper="book" type="button">宣纸拟书（推荐）</button>
+          <button class="mini-chip" data-paper="soft" type="button">柔和护眼</button>
+          <button class="mini-chip" data-paper="off" type="button">关闭滤镜</button>
+        </div>
+        <div class="mini-chip-row" style="margin-top:8px;">
+          <button id="autoBrightToggleBtn" class="mini-chip green-active" type="button">环境光自动护眼亮度：开</button>
+          <button id="lock60HzToggleBtn" class="mini-chip green-active" type="button">平稳 60Hz 绘本刷新率：开</button>
+        </div>
+      </div>
+
+      <!-- 3. 科学使用管控与本地成长看板 -->
+      <div class="plugin-section">
+        <div class="plugin-section-title">
+          <span>⏱️ 科学护眼限时与本地统计</span>
+          <span id="usageTodaySummary" class="plugin-section-sub">今日已用 0 分钟</span>
+        </div>
+        <div class="usage-progress-track">
+          <div id="usageProgressFill" class="usage-progress-fill"></div>
+        </div>
+        <div id="usagePresetChips" class="mini-chip-row">
+          <button class="mini-chip" data-preset="age" type="button">按年龄科学推荐</button>
+          <button class="mini-chip" data-preset="strict" type="button">严控(10分/日20分)</button>
+          <button class="mini-chip" data-preset="relax" type="button">宽松(15分/日40分)</button>
+          <button class="mini-chip" data-preset="off" type="button">暂不限时</button>
+        </div>
+        <div id="chart7dBox" class="chart-7d" aria-label="近7天使用时长"></div>
+        <div id="roundsSummaryText" class="age-desc-tip"></div>
+        <div id="mistakesBox" class="mistakes-list"></div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+          <button id="resetStatsBtn" class="mini-chip" type="button" style="font-size:12px;">重置本地统计</button>
+        </div>
+      </div>
+
+      <!-- 4. 内容包插件精细开关 -->
+      <div class="plugin-section">
+        <div class="plugin-section-title">
+          <span>📦 内容包插件（可单独微调）</span>
+          <span id="lobbyPackSummary" class="plugin-section-sub"></span>
+        </div>
+        <div id="lobbyPackChips" class="mini-chip-row"></div>
+      </div>
+
+      <!-- 5. 语音包插件 -->
+      <div class="plugin-section">
+        <div class="plugin-section-title">
+          <span>🎙️ 语音包插件</span>
+          <span class="plugin-section-sub">支持自录覆盖</span>
+        </div>
+        <div id="voicePackChips" class="mini-chip-row"></div>
+      </div>
+
+      <!-- 6. 国内加速更新 -->
+      <div class="plugin-section">
         <div class="mirror-row">
           <span class="mirror-label">🚀 国内加速镜像（更新提速）</span>
           <button id="mirrorToggleBtn" class="mirror-toggle-btn active" type="button">已开启</button>
@@ -384,8 +615,10 @@
         <div id="mirrorHintText" class="mirror-hint">默认自动轮询内置加速节点，如节点失效可在此粘贴新前缀。</div>
       </div>
 
+      <div id="pluginInventoryBox" class="plugin-inventory"></div>
+
       <div class="version-bar">
-        <span id="currentVersionLabel">当前版本：v1.7.2</span>
+        <span id="currentVersionLabel">当前版本：v2.3.0</span>
         <span id="checkStatusText"></span>
       </div>
       <div class="info-actions">
@@ -395,7 +628,7 @@
     </div>
   </div>
 
-  <!-- 发现新版本弹窗（仅家长长按或手动检查后弹出） -->
+  <!-- 发现新版本弹窗 -->
   <div id="updateModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-header">
@@ -421,38 +654,83 @@
     </div>
   </div>
 
+  <!-- 微内核底座与五类插件加载 -->
   <script src="./shared/app-config.js"></script>
   <script src="./audio/manifest.js"></script>
   <script src="./shared/toddler-guard.js"></script>
   <script src="./shared/sound-engine.js"></script>
   <script src="./shared/updater.js"></script>
+  <script src="./core/harness.js"></script>
+
+  <!-- 能力插件 -->
+  <script src="./plugins/capabilities/cap-entitlement.js"></script>
+  <script src="./plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="./plugins/capabilities/cap-eye-care.js"></script>
+  <script src="./plugins/capabilities/cap-camera-motion.js"></script>
+  <!-- 语音包插件 -->
+  <script src="./plugins/voices/voice-default.js"></script>
+  <!-- 内容包与互动反应插件 -->
+  <script src="./plugins/packs/pack-basic-daily.js"></script>
+  <script src="./plugins/packs/pack-advanced-nature.js"></script>
+  <script src="./plugins/packs/pack-numbers-10.js"></script>
+  <script src="./plugins/packs/pack-letters-az.js"></script>
+  <script src="./plugins/packs/pack-shapes-plus.js"></script>
+  <script src="./plugins/packs/pack-reactions.js"></script>
+  <!-- 玩法插件清单 -->
+  <script src="./games/flip-card/manifest.js"></script>
+  <script src="./games/listen-find/manifest.js"></script>
+  <script src="./games/motion-fishing/manifest.js"></script>
   <script src="./games/registry.js"></script>
+
   <script>
     ToddlerGuard.init();
-    SoundEngine.setAudioBase('./audio/');
+    const activeVoice = BabyBox.getActiveVoicePack();
+    SoundEngine.setAudioBase('./' + (activeVoice.baseRelPath || 'audio/'));
+    if (typeof SoundEngine.setFallbackAudioBase === 'function') {
+      SoundEngine.setFallbackAudioBase('./audio/');
+    }
 
+    const brandSubText = document.getElementById('brandSubText');
+    const ageBadgeBtn = document.getElementById('ageBadgeBtn');
+    const ageBadgeText = document.getElementById('ageBadgeText');
     const grid = document.getElementById('gamesGrid');
-    const games = window.GAME_REGISTRY || [];
 
-    games.forEach((game) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'game-tile';
-      card.innerHTML = `
-        <div class="game-icon-box" style="background:${game.bg}">${game.iconSvg}</div>
-        <h2 class="game-name">${game.title}</h2>
-        <p class="game-desc">${game.subtitle}</p>
-        <span class="play-pill">开始玩 ▶</span>
-      `;
-      card.addEventListener('click', () => {
-        SoundEngine.playPop();
-        setTimeout(() => {
-          window.location.href = game.entry;
-        }, 120);
+    function syncHeaderAge() {
+      const prof = BabyBox.getAgeProfile();
+      ageBadgeText.textContent = `🎂 ${prof.short}`;
+      brandSubText.textContent = `纯离线 · 拟书护眼 · ${prof.label}`;
+    }
+    syncHeaderAge();
+
+    function renderGames() {
+      grid.innerHTML = '';
+      BabyBox.getGames().forEach((game) => {
+        const unlocked = BabyBox.entitlement.isUnlocked(game);
+        const badge = BabyBox.entitlement.getBadge(game);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'game-tile' + (unlocked ? '' : ' is-locked');
+        card.innerHTML = `
+          ${badge ? `<span class="game-tier-badge">${badge}</span>` : ''}
+          <div class="game-icon-box" style="background:${game.bg}">${game.iconSvg}</div>
+          <h2 class="game-name">${game.title}</h2>
+          <p class="game-desc">${game.subtitle}</p>
+          <span class="play-pill">${unlocked ? '开始玩 ▶' : '🔒 未解锁'}</span>
+        `;
+        card.addEventListener('click', () => {
+          if (!unlocked) {
+            ToddlerGuard.showToast('该扩展玩法暂未解锁');
+            return;
+          }
+          SoundEngine.playPop();
+          setTimeout(() => { window.location.href = game.entry; }, 120);
+        });
+        grid.appendChild(card);
       });
-      grid.appendChild(card);
-    });
+    }
+    renderGames();
 
+    // 家长控制中心 DOM
     const modal = document.getElementById('parentModal');
     const closeBtn = document.getElementById('closeModalBtn');
     const parentBtn = document.getElementById('parentInfoBtn');
@@ -460,6 +738,28 @@
     const currentVersionLabel = document.getElementById('currentVersionLabel');
     const checkStatusText = document.getElementById('checkStatusText');
     const manualCheckBtn = document.getElementById('manualCheckBtn');
+
+    const ageLevelChips = document.getElementById('ageLevelChips');
+    const ageSummaryLabel = document.getElementById('ageSummaryLabel');
+    const ageDescTip = document.getElementById('ageDescTip');
+
+    const paperModeChips = document.getElementById('paperModeChips');
+    const paperLuxLabel = document.getElementById('paperLuxLabel');
+    const autoBrightToggleBtn = document.getElementById('autoBrightToggleBtn');
+    const lock60HzToggleBtn = document.getElementById('lock60HzToggleBtn');
+
+    const usageTodaySummary = document.getElementById('usageTodaySummary');
+    const usageProgressFill = document.getElementById('usageProgressFill');
+    const usagePresetChips = document.getElementById('usagePresetChips');
+    const chart7dBox = document.getElementById('chart7dBox');
+    const roundsSummaryText = document.getElementById('roundsSummaryText');
+    const mistakesBox = document.getElementById('mistakesBox');
+    const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+    const lobbyPackChips = document.getElementById('lobbyPackChips');
+    const lobbyPackSummary = document.getElementById('lobbyPackSummary');
+    const voicePackChips = document.getElementById('voicePackChips');
+    const pluginInventoryBox = document.getElementById('pluginInventoryBox');
 
     const updateBadgeBtn = document.getElementById('updateBadgeBtn');
     const updateBadgeText = document.getElementById('updateBadgeText');
@@ -483,6 +783,215 @@
 
     currentVersionLabel.textContent = '当前版本：v' + AppUpdater.getCurrentVersion();
 
+    function renderPluginControls() {
+      // 1. 年龄档位
+      const prof = BabyBox.getAgeProfile();
+      syncHeaderAge();
+      ageSummaryLabel.textContent = prof.label;
+      ageDescTip.textContent = prof.desc;
+      ageLevelChips.querySelectorAll('.mini-chip').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.age) === prof.age);
+      });
+
+      // 2. 拟书化护眼显示
+      const paperCap = BabyBox.getCapability('paper-eye');
+      if (paperCap) {
+        const pCfg = paperCap.getConfig();
+        paperModeChips.querySelectorAll('.mini-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.paper === pCfg.paperMode);
+        });
+        const lux = paperCap.getAmbientLux();
+        paperLuxLabel.textContent = paperCap.hasNativeDisplay()
+          ? (lux >= 0 ? `环境光 ${Math.round(lux)} Lux` : '硬件护眼已接管')
+          : '网页宣纸渲染模式';
+        autoBrightToggleBtn.classList.toggle('green-active', !!pCfg.autoBrightness);
+        autoBrightToggleBtn.textContent = pCfg.autoBrightness ? '环境光自动护眼亮度：开' : '环境光自动护眼亮度：关';
+        lock60HzToggleBtn.classList.toggle('green-active', !!pCfg.lock60Hz);
+        lock60HzToggleBtn.textContent = pCfg.lock60Hz ? '平稳 60Hz 绘本刷新率：开' : '平稳 60Hz 绘本刷新率：关';
+      }
+
+      // 3. 科学使用管控与成长统计看板
+      const usageCap = BabyBox.getCapability('usage-guard');
+      if (usageCap) {
+        const st = usageCap.getTodayStats();
+        const lim = usageCap.getLimits();
+        usageTodaySummary.textContent = lim.enabled
+          ? `今日 ${st.usedMinutes} / ${st.dailyLimitMins} 分钟（单次限 ${st.sessionLimitMins} 分）`
+          : `今日已用 ${st.usedMinutes} 分钟（未开启限时）`;
+        const pct = lim.enabled && st.dailyLimitMins > 0
+          ? Math.min(100, Math.round((st.usedSeconds / (st.dailyLimitMins * 60)) * 100))
+          : 0;
+        usageProgressFill.style.width = pct + '%';
+
+        // 预设按钮高亮
+        let activePreset = 'age';
+        if (!lim.enabled) activePreset = 'off';
+        else if (lim.custom && lim.sessionMins === 10 && lim.dailyMins === 20) activePreset = 'strict';
+        else if (lim.custom && lim.sessionMins === 15 && lim.dailyMins === 40) activePreset = 'relax';
+        usagePresetChips.querySelectorAll('.mini-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === activePreset);
+        });
+
+        // 近7天柱状图
+        const days = usageCap.getLast7Days();
+        const maxMin = Math.max(10, ...days.map((d) => d.minutes));
+        chart7dBox.innerHTML = '';
+        days.forEach((d, idx) => {
+          const col = document.createElement('div');
+          col.className = 'chart-col';
+          const barH = Math.max(4, Math.round((d.minutes / maxMin) * 40));
+          col.innerHTML = `
+            <div class="chart-bar${idx === days.length - 1 ? ' is-today' : ''}" style="height:${barH}px" title="${d.dateStr}: ${d.minutes}分钟"></div>
+            <span class="chart-lbl">${idx === days.length - 1 ? '今天' : d.shortLabel.slice(3)}</span>
+          `;
+          chart7dBox.appendChild(col);
+        });
+
+        const fcR = st.roundsByGame['flip-card'] || 0;
+        const lfR = st.roundsByGame['listen-find'] || 0;
+        const mfR = st.roundsByGame['motion-fishing'] || 0;
+        roundsSummaryText.textContent = `今日完成：翻翻乐 ${fcR} 局 · 听音找一找 ${lfR} 题 · 体感钓鱼 ${mfR} 条`;
+
+        const mistakes = usageCap.getTopMistakes(5);
+        mistakesBox.innerHTML = '';
+        if (mistakes.length) {
+          const tip = document.createElement('span');
+          tip.className = 'plugin-section-sub';
+          tip.style.width = '100%';
+          tip.textContent = '最需陪伴巩固的卡片（常点错 Top 5）：';
+          mistakesBox.appendChild(tip);
+          mistakes.forEach((m) => {
+            const pill = document.createElement('span');
+            pill.className = 'mistake-pill';
+            pill.textContent = `${m.name} (${m.count}次)`;
+            mistakesBox.appendChild(pill);
+          });
+        } else {
+          const empty = document.createElement('span');
+          empty.className = 'plugin-section-sub';
+          empty.textContent = '暂无常错卡片记录，宝宝表现很棒！';
+          mistakesBox.appendChild(empty);
+        }
+      }
+
+      // 4. 内容包插件开关
+      lobbyPackChips.innerHTML = '';
+      BabyBox.getPacks().forEach((pack) => {
+        const enabled = BabyBox.isPackEnabled(pack.id);
+        const unlocked = BabyBox.entitlement.isUnlocked(pack);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-chip' + (enabled ? ' active' : '');
+        btn.textContent = `${unlocked ? (enabled ? '✓ ' : '+ ') : '🔒 '}${pack.title} (${pack.cards.length}张)`;
+        btn.addEventListener('click', () => {
+          if (!unlocked) {
+            ToddlerGuard.showToast('该扩展内容包暂未解锁');
+            return;
+          }
+          const ok = BabyBox.setPackEnabled(pack.id, !enabled);
+          if (!ok) {
+            ToddlerGuard.showToast('至少需要开启 1 个内容包哦');
+            return;
+          }
+          renderPluginControls();
+        });
+        lobbyPackChips.appendChild(btn);
+      });
+      lobbyPackSummary.textContent = `当前启用 ${BabyBox.getCards().length} 张 / 共 ${BabyBox.getCards({ respectEnabledPacks: false }).length} 张`;
+
+      // 5. 语音包插件
+      voicePackChips.innerHTML = '';
+      const activeVp = BabyBox.getActiveVoicePack();
+      BabyBox.getVoicePacks().forEach((vp) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-chip' + (vp.id === activeVp.id ? ' active' : '');
+        btn.textContent = vp.title;
+        btn.addEventListener('click', () => {
+          BabyBox.setActiveVoicePack(vp.id);
+          SoundEngine.setAudioBase('./' + (vp.baseRelPath || 'audio/'));
+          renderPluginControls();
+          ToddlerGuard.showToast(`已切换语音包：${vp.title}`);
+        });
+        voicePackChips.appendChild(btn);
+      });
+
+      pluginInventoryBox.textContent =
+        `微内核 v${BabyBox.version} 已挂载：` +
+        `${BabyBox.getGames().length} 玩法 · ` +
+        `${BabyBox.getPacks().length} 内容包 · ` +
+        `${BabyBox.getReactions().length} 互动反应 · ` +
+        `${BabyBox.getCapabilities().length} 能力插件`;
+    }
+
+    // 绑定年龄档位点击
+    ageLevelChips.querySelectorAll('.mini-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const age = Number(btn.dataset.age);
+        const prof = BabyBox.setAgeLevel(age);
+        SoundEngine.playPop();
+        renderPluginControls();
+        ToddlerGuard.showToast(`已切换至「${prof.label}」，词库与难度已联动`);
+      });
+    });
+
+    // 绑定拟书护眼设置
+    paperModeChips.querySelectorAll('.mini-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const paperCap = BabyBox.getCapability('paper-eye');
+        if (!paperCap) return;
+        paperCap.setConfig({ paperMode: btn.dataset.paper });
+        renderPluginControls();
+      });
+    });
+
+    autoBrightToggleBtn.addEventListener('click', () => {
+      const paperCap = BabyBox.getCapability('paper-eye');
+      if (!paperCap) return;
+      const cur = paperCap.getConfig();
+      paperCap.setConfig({ autoBrightness: !cur.autoBrightness });
+      renderPluginControls();
+    });
+
+    lock60HzToggleBtn.addEventListener('click', () => {
+      const paperCap = BabyBox.getCapability('paper-eye');
+      if (!paperCap) return;
+      const cur = paperCap.getConfig();
+      paperCap.setConfig({ lock60Hz: !cur.lock60Hz });
+      renderPluginControls();
+    });
+
+    // 绑定科学限时预设
+    usagePresetChips.querySelectorAll('.mini-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const usageCap = BabyBox.getCapability('usage-guard');
+        if (!usageCap) return;
+        const p = btn.dataset.preset;
+        if (p === 'age') {
+          const ul = BabyBox.getAgeProfile().usageLimits;
+          usageCap.setLimits({ enabled: true, custom: false, sessionMins: ul.sessionMins, dailyMins: ul.dailyMins, cooldownMins: ul.cooldownMins });
+          ToddlerGuard.showToast(`已恢复年龄科学建议：单次${ul.sessionMins}分 / 每日${ul.dailyMins}分`);
+        } else if (p === 'strict') {
+          usageCap.setLimits({ enabled: true, custom: true, sessionMins: 10, dailyMins: 20, cooldownMins: 5 });
+          ToddlerGuard.showToast('已设为严控：单次10分钟 / 每日20分钟');
+        } else if (p === 'relax') {
+          usageCap.setLimits({ enabled: true, custom: true, sessionMins: 15, dailyMins: 40, cooldownMins: 5 });
+          ToddlerGuard.showToast('已设为宽松：单次15分钟 / 每日40分钟');
+        } else {
+          usageCap.setLimits({ enabled: false, custom: true });
+          ToddlerGuard.showToast('已暂时关闭护眼限时');
+        }
+        renderPluginControls();
+      });
+    });
+
+    resetStatsBtn.addEventListener('click', () => {
+      const usageCap = BabyBox.getCapability('usage-guard');
+      if (usageCap) usageCap.resetStats();
+      renderPluginControls();
+      ToddlerGuard.showToast('已重置本地使用时长与错题统计');
+    });
+
     function renderMirrorUI() {
       const cfg = AppUpdater.getMirrorConfig();
       mirrorToggleBtn.classList.toggle('active', cfg.enabled);
@@ -493,7 +1002,6 @@
         ? (cfg.customPrefix ? `优先使用自定义镜像：${cfg.activePrefix}` : '已开启：自动轮询内置国内加速节点，失败自动切换。')
         : '已关闭：直接连接 GitHub 检查与下载。';
     }
-
     renderMirrorUI();
 
     mirrorToggleBtn.addEventListener('click', () => {
@@ -515,7 +1023,7 @@
       updateVersionSummary.textContent = `当前 v${info.currentVersion} → 最新 v${info.latestVersion}`;
       updateChannelInfo.textContent = mCfg.enabled
         ? '下载通道：国内加速镜像（失败自动切备用节点）'
-        : '下载通道：GitHub 直连（可在家长说明里开启加速镜像）';
+        : '下载通道：GitHub 直连（可在家长中心里开启加速镜像）';
       updateNotes.textContent = info.notes || '包含最新游戏内容与优化改进。';
       updateProgressWrap.classList.remove('show');
       updateProgressFill.style.width = '0%';
@@ -528,15 +1036,11 @@
     }
 
     AppUpdater.configure({
-      onStatus: (text) => {
-        checkStatusText.textContent = text;
-      },
+      onStatus: (text) => { checkStatusText.textContent = text; },
       onUpdateFound: (info, openImmediately) => {
         updateBadgeText.textContent = `⬆️ v${info.latestVersion}`;
         updateBadgeBtn.classList.remove('hidden');
-        if (openImmediately) {
-          openUpdateModal(info);
-        }
+        if (openImmediately) openUpdateModal(info);
       },
       onDownloadStart: (label) => {
         startDownloadBtn.disabled = true;
@@ -572,13 +1076,23 @@
       }
     });
 
+    function openParentCenter() {
+      checkStatusText.textContent = '';
+      renderPluginControls();
+      renderMirrorUI();
+      modal.classList.add('open');
+    }
+
     ToddlerGuard.bindLongPress(parentBtn, {
       duration: 1200,
-      hint: '家长说明：请按住不放 1 秒打开',
-      onTrigger: () => {
-        checkStatusText.textContent = '';
-        modal.classList.add('open');
-      }
+      hint: '家长中心：请按住不放 1 秒打开',
+      onTrigger: openParentCenter
+    });
+
+    ToddlerGuard.bindLongPress(ageBadgeBtn, {
+      duration: 900,
+      hint: '切换年龄档位：请按住不放 1 秒打开',
+      onTrigger: openParentCenter
     });
 
     ToddlerGuard.bindLongPress(updateBadgeBtn, {
@@ -602,23 +1116,11 @@
       SoundEngine.speak('你好呀宝宝，欢迎来到宝宝游戏盒', 'welcome.mp3');
     });
 
-    manualCheckBtn.addEventListener('click', () => {
-      AppUpdater.checkForUpdate({ silent: false });
-    });
+    manualCheckBtn.addEventListener('click', () => AppUpdater.checkForUpdate({ silent: false }));
+    startDownloadBtn.addEventListener('click', () => AppUpdater.startDownload());
+    browserDownloadBtn.addEventListener('click', () => AppUpdater.openInBrowser());
+    openPermBtn.addEventListener('click', () => AppUpdater.openPermissionSettings());
 
-    startDownloadBtn.addEventListener('click', () => {
-      AppUpdater.startDownload();
-    });
-
-    browserDownloadBtn.addEventListener('click', () => {
-      AppUpdater.openInBrowser();
-    });
-
-    openPermBtn.addEventListener('click', () => {
-      AppUpdater.openPermissionSettings();
-    });
-
-    // 每次打开大厅静默检查更新（延迟 1.2s，不阻塞画面渲染，离线静默跳过）
     setTimeout(() => {
       AppUpdater.checkForUpdate({ silent: true });
     }, 1200);

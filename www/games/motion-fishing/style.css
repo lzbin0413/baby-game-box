@@ -1,0 +1,159 @@
+/**
+ * 体感小渔夫 · 池塘舞台、水桶 HUD 与摄像头镜像小窗样式
+ */
+.fishing-shell {
+  background: linear-gradient(180deg, #E1F5FE 0%, #B3E5FC 40%, #81D4FA 100%);
+  padding-bottom: 12px;
+}
+
+.q-chip.q-cal {
+  background: #E8F9F0;
+  color: #1F7A52;
+  border-color: rgba(72, 199, 142, 0.45);
+}
+
+.pond-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 32px rgba(2, 119, 189, 0.22);
+  background: #4FC3F7;
+  touch-action: none;
+}
+
+.pond-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 左上角小水桶计数 HUD */
+.bucket-hud {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2.5px solid #FFD8A8;
+  box-shadow: 0 6px 14px rgba(0, 77, 128, 0.14);
+  pointer-events: none;
+}
+
+.bucket-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.bucket-slots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bucket-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #EFE7DE;
+  border: 2px solid #D7CCC8;
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), background 0.2s ease;
+}
+
+.bucket-dot.filled {
+  background: #FF9F43;
+  border-color: #E65100;
+  transform: scale(1.14);
+}
+
+.bucket-count {
+  font-size: 15px;
+  font-weight: 900;
+  color: #4A3728;
+  margin-left: 2px;
+}
+
+/* 右下角体感镜像预览小窗 */
+.camera-pip {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: clamp(112px, 16vw, 152px);
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 3.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 20px rgba(0, 50, 90, 0.28);
+  background: #263238;
+  pointer-events: none;
+}
+
+.camera-pip.hidden {
+  display: none;
+}
+
+.camera-pip canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pip-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(38, 50, 56, 0.72);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 咬钩大号起竿浮钮 */
+.pull-float-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  padding: 14px 34px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FF9F43, #FF5252);
+  color: #FFFFFF;
+  font-size: clamp(20px, 2.8vw, 28px);
+  font-weight: 900;
+  border: 4px solid #FFFDF8;
+  box-shadow: 0 12px 26px rgba(255, 82, 82, 0.42);
+  animation: bitePulse 0.65s ease-in-out infinite alternate;
+  z-index: 6;
+}
+
+.pull-float-btn.hidden {
+  display: none;
+}
+
+@keyframes bitePulse {
+  0% { transform: translateX(-50%) scale(1); }
+  100% { transform: translateX(-50%) scale(1.08); }
+}
+
+.bucket-full-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 8;
+}
+
+.bucket-full-bar.hidden {
+  display: none;
+}

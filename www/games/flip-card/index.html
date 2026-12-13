@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>宝宝翻翻乐</title>
   <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="game-shell">
-    <!-- 柔和绘本漂浮装饰 -->
     <div class="bg-deco deco-1" aria-hidden="true"></div>
     <div class="bg-deco deco-2" aria-hidden="true"></div>
     <div class="bg-deco deco-3" aria-hidden="true"></div>
@@ -29,7 +29,6 @@
       </div>
     </header>
 
-    <!-- 轻量快捷状态栏（未上宝宝锁时可直接点切模式/分类/张数，方便家长随时调） -->
     <div id="quickBar" class="quick-bar">
       <div id="quickModeRow" class="quick-group">
         <button class="q-chip" data-mode="strict" type="button">按顺序猜</button>
@@ -37,16 +36,13 @@
         <button class="q-chip" data-mode="find" type="button">听音找图</button>
         <button class="q-chip" data-mode="shuffle" type="button">👀 移动盯牌</button>
       </div>
-      <div class="quick-divider"></div>
-      <div id="quickCatRow" class="quick-group">
-        <button class="q-chip" data-cat="all" type="button">混合</button>
-        <button class="q-chip" data-cat="animals" type="button">动物</button>
-        <button class="q-chip" data-cat="fruits" type="button">水果</button>
-        <button class="q-chip" data-cat="vehicles" type="button">交通</button>
-        <button class="q-chip" data-cat="shapes" type="button">图形</button>
-        <button class="q-chip" data-cat="colors" type="button">颜色</button>
-        <button class="q-chip" data-cat="life" type="button">生活</button>
+      <div id="quickShuffleQuizWrap" class="quick-group hidden">
+        <div class="quick-divider"></div>
+        <button class="q-chip" data-squiz="find" type="button">🔊 听音考刚动过的</button>
+        <button class="q-chip" data-squiz="free" type="button">✋ 自由翻猜</button>
       </div>
+      <div class="quick-divider"></div>
+      <div id="quickCatRow" class="quick-group"></div>
       <div class="quick-divider"></div>
       <div id="quickCountRow" class="quick-group">
         <button class="q-chip" data-count="2" type="button">2张</button>
@@ -96,26 +92,22 @@
         </div>
       </div>
 
-      <div class="setting-group">
-        <span class="setting-label">卡片分类</span>
-        <div id="catChips" class="chip-row">
-          <button class="chip-btn" data-cat="all" type="button">混合</button>
-          <button class="chip-btn" data-cat="animals" type="button">动物</button>
-          <button class="chip-btn" data-cat="fruits" type="button">果蔬美食</button>
-          <button class="chip-btn" data-cat="vehicles" type="button">交通工具</button>
-          <button class="chip-btn" data-cat="shapes" type="button">基础图形</button>
-          <button class="chip-btn" data-cat="colors" type="button">颜色气球</button>
-          <button class="chip-btn" data-cat="life" type="button">生活与自然</button>
+      <div id="shuffleQuizGroup" class="setting-group">
+        <span class="setting-label">移动盯牌 · 换位后玩法</span>
+        <div id="shuffleQuizChips" class="chip-row">
+          <button class="chip-btn" data-squiz="find" type="button">听音找刚动过的卡（推荐进阶）</button>
+          <button class="chip-btn" data-squiz="free" type="button">自由翻猜（亲子口头猜）</button>
         </div>
       </div>
 
       <div class="setting-group">
-        <span id="levelSettingLabel" class="setting-label">词库难度（3岁推荐「基础」）</span>
-        <div id="levelChips" class="chip-row">
-          <button class="chip-btn" data-level="basic" type="button">基础（3岁日常，推荐）</button>
-          <button class="chip-btn" data-level="all" type="button">含进阶（扩展认知）</button>
-          <button class="chip-btn" data-level="advanced" type="button">仅进阶</button>
-        </div>
+        <span class="setting-label">卡片分类</span>
+        <div id="catChips" class="chip-row"></div>
+      </div>
+
+      <div class="setting-group">
+        <span id="packSettingLabel" class="setting-label">内容包插件（可自由启停）</span>
+        <div id="packChips" class="chip-row"></div>
       </div>
 
       <div class="setting-group">
@@ -141,11 +133,21 @@
     </div>
   </div>
 
+  <!-- 核心底座与插件按标准顺序加载 -->
   <script src="../../audio/manifest.js"></script>
   <script src="../../shared/toddler-guard.js"></script>
   <script src="../../shared/sound-engine.js"></script>
   <script src="../../shared/confetti.js"></script>
-  <script src="../../shared/cards.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-paper-eye.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/packs/pack-basic-daily.js"></script>
+  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
+  <script src="../../plugins/packs/pack-numbers-10.js"></script>
+  <script src="../../plugins/packs/pack-letters-az.js"></script>
+  <script src="../../plugins/packs/pack-shapes-plus.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

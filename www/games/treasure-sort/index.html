@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>多宝阁分一分</title>
+  <link rel="stylesheet" href="../../shared/base.css" />
+  <link rel="stylesheet" href="../../core/game-shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell sort-shell">
+    <div class="bg-deco deco-1" aria-hidden="true"></div>
+    <div class="bg-deco deco-2" aria-hidden="true"></div>
+    <div class="bg-deco deco-3" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <button id="backHallBtn" class="hold-btn" type="button">
+        <span class="hold-label">🏠 大厅</span>
+      </button>
+
+      <div id="stepBanner" class="step-banner" role="button" tabindex="0">帮小宝贝找到自己的家吧！</div>
+
+      <div class="top-right-tools">
+        <button id="quickVoiceBtn" class="icon-pill-btn" type="button" aria-label="声音开关">🔊</button>
+        <button id="settingsBtn" class="hold-btn" type="button">
+          <span class="hold-label">⚙️ 设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="quickBar" class="quick-bar">
+      <div id="quickRuleRow" class="quick-group">
+        <button class="q-chip" data-rule="category" type="button">🧺 按种类分</button>
+        <button class="q-chip" data-rule="switch" type="button">🔔 规矩变变变</button>
+      </div>
+      <div class="quick-divider"></div>
+      <div id="quickBinRow" class="quick-group">
+        <button class="q-chip" data-bins="2" type="button">2个格子</button>
+        <button class="q-chip" data-bins="3" type="button">3个格子</button>
+      </div>
+      <button id="lockBarBtn" class="q-chip q-lock" type="button" title="隐藏快捷栏防止宝宝误点">🔒 防误触</button>
+    </div>
+
+    <main class="sort-stage">
+      <!-- 进度与当前规矩提示牌 -->
+      <div class="rule-strip">
+        <span id="ruleBadge" class="rule-badge">🏮 当前规矩：按种类分</span>
+        <span id="progressBadge" class="progress-badge">第 1 / 6 个</span>
+      </div>
+
+      <!-- 中央待分类满幅大卡片（遵守满幅彩底无白框无杂标铁律） -->
+      <div class="active-card-zone">
+        <div id="activeCardSlot" class="card-slot">
+          <button id="activeCardBtn" class="sort-card-face" type="button" aria-label="当前卡片">
+            <div id="activeCardArt" class="card-art"></div>
+          </button>
+          <div id="activeCardCaption" class="card-caption"></div>
+        </div>
+      </div>
+
+      <!-- 下方国风多宝阁分类格 -->
+      <div id="binsGrid" class="bins-grid"></div>
+    </main>
+
+    <footer id="bottomBar" class="bottom-bar hidden">
+      <button id="nextRoundBtn" class="big-action-btn green" type="button">再整理一轮 🎉</button>
+    </footer>
+  </div>
+
+  <!-- 规则切换醒目横幅弹窗（规矩变变变专用） -->
+  <div id="ruleSwitchFlash" class="rule-flash hidden" aria-live="polite">
+    <div class="rule-flash-box">
+      <div class="rule-flash-icon">🔔✨</div>
+      <div id="ruleFlashTitle" class="rule-flash-title">换规矩啦！</div>
+      <div id="ruleFlashSub" class="rule-flash-sub">现在按颜色来分一分！</div>
+    </div>
+  </div>
+
+  <!-- 家长设置弹窗 -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">多宝阁 · 家长设置</h2>
+        <button id="closeSettingsBtn" class="modal-close" type="button">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">玩法模式</span>
+        <div id="ruleChips" class="chip-row">
+          <button class="chip-btn" data-rule="category" type="button">按种类分一分（3岁推荐）</button>
+          <button class="chip-btn" data-rule="switch" type="button">🔔 规矩变变变（先按种类→切按颜色）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">多宝阁格子数（按种类模式）</span>
+        <div id="binChips" class="chip-row">
+          <button class="chip-btn" data-bins="2" type="button">2 格（简单推荐）</button>
+          <button class="chip-btn" data-bins="3" type="button">3 格（进阶挑战）</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span id="packSettingLabel" class="setting-label">内容包插件（可自由启停）</span>
+        <div id="packChips" class="chip-row"></div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">声音与防误触</span>
+        <div class="chip-row">
+          <button id="voiceToggleBtn" class="chip-btn active" type="button">语音与音效：开</button>
+          <button id="quickBarToggleBtn" class="chip-btn active" type="button">顶部快捷栏：显示</button>
+          <button id="newRoundBtn" class="chip-btn" type="button">立即换一轮</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../audio/manifest.js"></script>
+  <script src="../../shared/toddler-guard.js"></script>
+  <script src="../../shared/sound-engine.js"></script>
+  <script src="../../shared/confetti.js"></script>
+  <script src="../../core/harness.js"></script>
+  <script src="../../plugins/voices/voice-default.js"></script>
+  <script src="../../plugins/capabilities/cap-entitlement.js"></script>
+  <script src="../../plugins/capabilities/cap-eye-care.js"></script>
+  <script src="../../plugins/packs/pack-basic-daily.js"></script>
+  <script src="../../plugins/packs/pack-advanced-nature.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

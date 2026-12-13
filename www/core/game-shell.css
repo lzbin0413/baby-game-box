@@ -1,0 +1,459 @@
+/**
+ * 宝宝游戏盒 · 统一游戏外壳样式（www/core/game-shell.css）
+ * 所有小游戏插件共用此舞台、顶栏、快捷栏、满幅卡片与家长弹窗，不再各自复制粘贴。
+ */
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 20px 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFFBF2 0%, #FFF4E2 60%, #FFE8CC 100%);
+}
+
+/* 柔和绘本漂浮装饰气泡 */
+.bg-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+.deco-1 {
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, #FFE0B2, transparent 70%);
+  top: -70px; left: -60px;
+}
+.deco-2 {
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, #FFCCBC, transparent 70%);
+  bottom: -90px; right: -70px;
+}
+.deco-3 {
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, #C8E6C9, transparent 70%);
+  top: 26%; right: 6%;
+}
+
+.top-bar, .quick-bar, .cards-area, .bottom-bar {
+  position: relative;
+  z-index: 2;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.top-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(255, 159, 67, 0.3);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(138, 97, 56, 0.1);
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.icon-pill-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-pill-btn.is-muted {
+  background: #F3EAE0;
+  opacity: 0.72;
+}
+
+.step-banner {
+  flex: 1;
+  text-align: center;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 3px solid #FFD8A8;
+  font-size: clamp(17px, 2.3vw, 25px);
+  font-weight: 900;
+  color: var(--text-main, #4A3728);
+  box-shadow: 0 6px 16px rgba(138, 97, 56, 0.08);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+
+.step-banner.can-replay {
+  cursor: pointer;
+  border-color: #FF9F43;
+}
+
+.step-banner.can-replay:active {
+  transform: scale(0.97);
+}
+
+/* 顶部家长快捷调节栏 */
+.quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(255, 183, 77, 0.28);
+  flex-shrink: 0;
+}
+
+.quick-bar.hidden,
+.quick-group.hidden,
+.setting-group.hidden,
+.bottom-bar.hidden {
+  display: none;
+}
+
+.quick-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.quick-divider {
+  width: 2px;
+  height: 20px;
+  background: rgba(138, 97, 56, 0.16);
+  margin: 0 4px;
+}
+
+.q-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill, 999px);
+  background: #FFF6E8;
+  color: var(--text-soft, #8A7360);
+  font-size: 13px;
+  font-weight: 800;
+  border: 1.5px solid transparent;
+  transition: all 0.14s ease;
+}
+
+.q-chip:active {
+  transform: scale(0.94);
+}
+
+.q-chip.active {
+  background: #FF9F43;
+  color: #FFF;
+  border-color: #EE8022;
+  box-shadow: 0 3px 8px rgba(255, 159, 67, 0.28);
+}
+
+.q-chip.q-lock {
+  background: #EFE7DE;
+  color: #7D6450;
+}
+
+/* 统一卡片区与响应尺寸（2~6张） */
+.cards-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 6px;
+  min-height: 0;
+}
+
+.cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.8vw, 32px);
+  width: 100%;
+  max-width: 1160px;
+}
+
+.card-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-art svg {
+  width: 92%;
+  height: 92%;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 6px 10px rgba(74, 55, 40, 0.1));
+}
+
+.card-caption {
+  margin-top: 7px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(138, 115, 96, 0.72);
+  letter-spacing: 1px;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* 点击星光飞溅粒子 */
+.tap-spark {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 950;
+  animation: sparkFly 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes sparkFly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
+}
+
+.bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-shrink: 0;
+  min-height: 64px;
+}
+
+.sub-action-btn {
+  padding: 13px 24px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 900;
+  color: #D47A20;
+  background: #FFFFFF;
+  border: 3px solid #FFD8A8;
+  box-shadow: 0 8px 16px rgba(138, 97, 56, 0.12);
+  transition: transform 0.14s ease;
+}
+
+.sub-action-btn:active {
+  transform: scale(0.95);
+}
+
+.sub-action-btn.hidden {
+  display: none;
+}
+
+.big-action-btn {
+  padding: 14px 36px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: clamp(19px, 2.3vw, 25px);
+  font-weight: 900;
+  color: #FFF;
+  background: linear-gradient(135deg, #FF9F43, #FF7B54);
+  box-shadow: 0 10px 20px rgba(255, 123, 84, 0.34);
+  transition: transform 0.14s ease;
+}
+
+.big-action-btn.green {
+  background: linear-gradient(135deg, #48C78E, #2FA871);
+  box-shadow: 0 10px 20px rgba(47, 168, 113, 0.34);
+}
+
+.big-action-btn:active {
+  transform: scale(0.95);
+}
+
+.big-action-btn.hidden {
+  display: none;
+}
+
+/* 家长设置面板 */
+.setting-group {
+  margin-bottom: 18px;
+}
+
+.setting-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-soft, #8A7360);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip-btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--bg-warm, #FFF3E0);
+  color: var(--text-main, #4A3728);
+  font-size: 15px;
+  font-weight: 800;
+  border: 2px solid transparent;
+}
+
+.chip-btn.active {
+  background: #FF9F43;
+  color: #FFF;
+  border-color: #EE8022;
+}
+
+/* 护眼计时插件温和休息遮罩（由 cap-eye-care.js 动态注入，所有游戏自动生效） */
+.eyecare-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(58, 43, 30, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.eyecare-card {
+  width: min(460px, 92vw);
+  background: #FFFDF8;
+  border: 5px solid #FFE0B2;
+  border-radius: 32px;
+  padding: 30px 26px;
+  text-align: center;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
+}
+
+.eyecare-emoji {
+  font-size: 62px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.eyecare-title {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #4A3728;
+}
+
+.eyecare-desc {
+  margin: 0 0 22px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #8A7360;
+  font-weight: 700;
+}
+
+/* ==================== 拟书化护眼渲染层（由 cap-paper-eye.js 全局托管） ==================== */
+html.paper-mode-book body {
+  filter: contrast(0.93) saturate(0.92);
+}
+
+html.paper-mode-soft body {
+  filter: contrast(0.96) saturate(0.95);
+}
+
+#babybox-paper-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+html.paper-mode-book #babybox-paper-veil {
+  opacity: 1;
+  background-color: rgba(247, 232, 198, 0.14);
+  background-image:
+    radial-gradient(rgba(160, 120, 72, 0.045) 1px, transparent 0),
+    radial-gradient(rgba(130, 95, 52, 0.035) 1px, transparent 0);
+  background-size: 22px 22px, 13px 13px;
+  background-position: 0 0, 7px 9px;
+}
+
+html.paper-mode-soft #babybox-paper-veil {
+  opacity: 1;
+  background-color: rgba(255, 236, 196, 0.08);
+}
+
+/* ==================== 科学使用管控防绕过遮罩与家长口算解锁 ==================== */
+.eyecare-countdown {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #FFF3E0;
+  color: #D47A20;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.eyecare-math-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #FFF9F0;
+  border: 2px solid #FFE2BE;
+}
+
+.eyecare-math-box.hidden {
+  display: none;
+}
+
+.eyecare-math-q {
+  font-size: 20px;
+  font-weight: 900;
+  color: #4A3728;
+  margin-bottom: 12px;
+}
+
+.eyecare-math-opts {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eyecare-math-btn {
+  min-width: 68px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #FFD8A8;
+  font-size: 18px;
+  font-weight: 900;
+  color: #4A3728;
+}
+
+.eyecare-math-btn:active {
+  transform: scale(0.94);
+}
