@@ -132,6 +132,11 @@
     playTone(349.23, 0.11, 0.16, 'triangle', 0.16, 310);
   }
 
+  function playSlide() {
+    playTone(392.0, 0, 0.16, 'sine', 0.16, 587.33);
+    playTone(587.33, 0.12, 0.18, 'triangle', 0.10, 493.88);
+  }
+
   function playSparkle() {
     playTone(880, 0, 0.08, 'sine', 0.14);
     playTone(1174.66, 0.06, 0.10, 'sine', 0.14);
@@ -353,6 +358,7 @@
     playFlip,
     playSuccess,
     playGentleRemind,
+    playSlide,
     playSparkle,
     playCelebration,
     speak,

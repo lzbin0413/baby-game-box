@@ -38,6 +38,8 @@ SYSTEM_PROMPTS = [
     ("order_5.mp3", "从第五张开始猜哦！"),
     ("order_6.mp3", "从第六张开始猜哦！"),
     ("voice_on.mp3", "声音打开啦！"),
+    ("shuffle_start.mp3", "看好卡片要动啦，眼睛盯紧哦！"),
+    ("shuffle_done.mp3", "停好啦，猜猜它们都是谁呀！"),
     ("welcome.mp3", "你好呀宝宝，欢迎来到宝宝游戏盒！"),
 ]
 

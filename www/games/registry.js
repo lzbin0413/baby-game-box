@@ -6,7 +6,7 @@ window.GAME_REGISTRY = [
   {
     id: 'flip-card',
     title: '宝宝翻翻乐',
-    subtitle: '彩纹卡背 · 完整发声 · 听音翻猜',
+    subtitle: '顺序翻猜 · 移动盯牌 · 专注力启蒙',
     age: '2~4岁',
     entry: './games/flip-card/index.html',
     accent: '#FF9F43',

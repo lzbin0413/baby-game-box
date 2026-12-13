@@ -573,3 +573,31 @@
   color: #FFF;
   border-color: #EE8022;
 }
+
+/* 移动盯牌模式：统一纯抽象底纹卡背（不可靠颜色作弊，专注盯轨迹）+ 换位平滑抬升 */
+.card-slot.is-moving {
+  will-change: transform;
+  pointer-events: none;
+}
+
+.card-slot.is-moving .card-face {
+  box-shadow: 0 22px 38px rgba(120, 82, 42, 0.28);
+}
+
+.card-slot.is-moving .card-back {
+  border-color: #FFF4B8;
+}
+
+.back-shuffle {
+  --back-accent: #E67E22;
+  background-color: #FFB347;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.34) 18%, transparent 20%),
+    radial-gradient(rgba(255, 255, 255, 0.22) 18%, transparent 20%);
+  background-position: 0 0, 14px 14px;
+  background-size: 28px 28px;
+}
+
+.setting-group.hidden {
+  display: none;
+}
